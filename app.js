@@ -27,6 +27,11 @@ const STR = {
     newTag: 'புதியது',
     oldTag: 'பழையது',
     offTag: '% தள்ளுபடி',
+    outOfStockTag: 'கையிருப்பு இல்லை',
+    outOfStockBtn: '❌ Out of Stock',
+    lowStock: '⚡ {n} பிரதி மட்டுமே உள்ளது!',
+    inStock: '✅ கையிருப்பில் உள்ளது ({n})',
+    stockLimitToast: 'கையிருப்பில் {n} பிரதி மட்டுமே உள்ளது!',
     addToCart: '🛒 கூடையில் சேர்',
     addedToast: 'கூடையில் சேர்க்கப்பட்டது!',
     noBooks: 'பொருத்தமான புத்தகங்கள் எதுவும் இல்லை.',
@@ -75,6 +80,11 @@ const STR = {
     newTag: 'NEW',
     oldTag: 'OLD / USED',
     offTag: '% OFF',
+    outOfStockTag: 'OUT OF STOCK',
+    outOfStockBtn: '❌ Out of Stock',
+    lowStock: '⚡ Only {n} left in stock!',
+    inStock: '✅ In Stock ({n})',
+    stockLimitToast: 'Only {n} available in stock!',
     addToCart: '🛒 Add to Cart',
     addedToast: 'Added to cart!',
     noBooks: 'No matching books found.',
@@ -106,6 +116,10 @@ let lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ta';
 let activeCond = 'all';
 let activeCat = 'all';
 let cart = loadCart();
+
+function getStock(b) {
+  return (typeof b.stock === 'number' && b.stock >= 0) ? b.stock : 1;
+}
 
 function loadCart() {
   try {
@@ -184,7 +198,7 @@ function renderCoverHtml(b) {
   if (b.image) {
     return '<img class="book-cover-img" src="' + esc(b.image) + '" alt="' + esc(bookTitle(b)) + '" loading="lazy" />';
   }
-  return '<div class="book-cover-art" style="background:linear-gradient(145deg,' + (b.color || '#7c2d12') + ',#0f172a);">' +
+  return '<div class="book-cover-art" style="background:linear-gradient(145deg,' + (b.color || '#8c2d19') + ',#0f172a);">' +
     '<div style="font-size:1.5rem;opacity:0.65;">📖</div>' +
     '<div class="cover-art-title">' + esc(bookTitle(b)) + '</div>' +
     '<div class="cover-art-author">' + esc(bookAuthor(b)) + '</div>' +
@@ -211,26 +225,37 @@ function renderBooks() {
   }
 
   grid.innerHTML = list.map(function (b) {
+    const st = getStock(b);
+    const isOut = st <= 0;
     const off = b.mrp > b.price ? Math.round(((b.mrp - b.price) / b.mrp) * 100) : 0;
     const condBadge = b.condition === 'new'
       ? '<span class="cond-badge badge-new">' + t('newTag') + '</span>'
       : '<span class="cond-badge badge-old">' + t('oldTag') + '</span>';
 
-    return '<div class="book-card">' +
+    const stockLine = isOut
+      ? '<div class="stock-note-out">' + t('outOfStockTag') + '</div>'
+      : (st <= 3 ? '<div class="stock-note-low">' + t('lowStock').replace('{n}', st) + '</div>' : '');
+
+    return '<div class="book-card ' + (isOut ? 'out-of-stock' : '') + '">' +
       '<div class="book-cover-wrap" onclick="openBookModal(\'' + b.id + '\')">' +
         renderCoverHtml(b) + condBadge +
-        (off > 0 ? '<span class="off-badge">' + off + t('offTag') + '</span>' : '') +
+        (isOut
+          ? '<div class="stock-overlay">' + t('outOfStockTag') + '</div>'
+          : (off > 0 ? '<span class="off-badge">' + off + t('offTag') + '</span>' : '')) +
       '</div>' +
       '<div class="book-info">' +
         '<span class="book-cat">' + esc(t('cats')[b.category] || b.category) + '</span>' +
         '<div class="book-title" onclick="openBookModal(\'' + b.id + '\')">' + esc(bookTitle(b)) + '</div>' +
         '<div class="book-author">' + esc(bookAuthor(b)) + '</div>' +
         '<div class="book-cond-note">' + esc(bookCondNote(b)) + '</div>' +
+        stockLine +
         '<div class="price-row">' +
           '<span class="price-now">₹' + b.price + '</span>' +
           (b.mrp > b.price ? '<span class="price-mrp">₹' + b.mrp + '</span>' : '') +
         '</div>' +
-        '<button type="button" class="add-btn" onclick="addToCart(\'' + b.id + '\')">' + t('addToCart') + '</button>' +
+        (isOut
+          ? '<button type="button" class="add-btn" disabled>' + t('outOfStockBtn') + '</button>'
+          : '<button type="button" class="add-btn" onclick="addToCart(\'' + b.id + '\')">' + t('addToCart') + '</button>') +
       '</div>' +
     '</div>';
   }).join('');
@@ -239,7 +264,15 @@ function renderBooks() {
 function openBookModal(id) {
   const b = BOOKS.find(function (x) { return x.id === id; });
   if (!b) return;
+  const st = getStock(b);
+  const isOut = st <= 0;
   const off = b.mrp > b.price ? Math.round(((b.mrp - b.price) / b.mrp) * 100) : 0;
+  const stockStatus = isOut
+    ? '<div class="stock-note-out">' + t('outOfStockBtn') + '</div>'
+    : (st <= 3
+      ? '<div class="stock-note-low">' + t('lowStock').replace('{n}', st) + '</div>'
+      : '<div class="stock-note-ok">' + t('inStock').replace('{n}', st) + '</div>');
+
   document.getElementById('modalBody').innerHTML =
     '<div class="modal-grid">' +
       '<div class="modal-cover">' + renderCoverHtml(b) + '</div>' +
@@ -249,13 +282,16 @@ function openBookModal(id) {
         '<p class="book-author">' + esc(bookAuthor(b)) + '</p>' +
       '</div>' +
       '<div class="book-cond-note">' + esc(bookCondNote(b)) + '</div>' +
+      stockStatus +
       '<p style="font-size:0.94rem;">' + esc(bookDesc(b)) + '</p>' +
       '<div class="price-row">' +
         '<span class="price-now" style="font-size:1.4rem;">₹' + b.price + '</span>' +
         (b.mrp > b.price ? '<span class="price-mrp">₹' + b.mrp + '</span>' : '') +
         (off > 0 ? '<span style="color:#dc2626;font-weight:700;font-size:0.85rem;">(' + off + t('offTag') + ')</span>' : '') +
       '</div>' +
-      '<button type="button" class="add-btn" onclick="addToCart(\'' + b.id + '\'); closeBookModal();">' + t('addToCart') + '</button>' +
+      (isOut
+        ? '<button type="button" class="add-btn" disabled>' + t('outOfStockBtn') + '</button>'
+        : '<button type="button" class="add-btn" onclick="addToCart(\'' + b.id + '\'); closeBookModal();">' + t('addToCart') + '</button>') +
     '</div>';
   document.getElementById('bookModal').classList.add('open');
 }
@@ -263,16 +299,43 @@ function openBookModal(id) {
 function closeBookModal() { document.getElementById('bookModal').classList.remove('open'); }
 
 function addToCart(id) {
-  cart[id] = (cart[id] || 0) + 1;
+  const b = BOOKS.find(function (x) { return x.id === id; });
+  if (!b) return;
+  const st = getStock(b);
+  if (st <= 0) { showToast(t('outOfStockBtn')); return; }
+  const cur = cart[id] || 0;
+  if (cur >= st) {
+    showToast(t('stockLimitToast').replace('{n}', st));
+    return;
+  }
+  cart[id] = cur + 1;
   saveCart();
   showToast(t('addedToast'));
 }
 
 function changeQty(id, delta) {
-  cart[id] = (cart[id] || 0) + delta;
-  if (cart[id] <= 0) delete cart[id];
+  const b = BOOKS.find(function (x) { return x.id === id; });
+  const st = b ? getStock(b) : 0;
+  const next = (cart[id] || 0) + delta;
+  if (next > st) {
+    showToast(t('stockLimitToast').replace('{n}', st));
+    return;
+  }
+  if (next <= 0) delete cart[id];
+  else cart[id] = next;
   saveCart();
   renderCart();
+}
+
+function syncCartWithStock() {
+  let changed = false;
+  Object.keys(cart).forEach(function (id) {
+    const b = BOOKS.find(function (x) { return x.id === id; });
+    const st = b ? getStock(b) : 0;
+    if (st <= 0) { delete cart[id]; changed = true; }
+    else if (cart[id] > st) { cart[id] = st; changed = true; }
+  });
+  if (changed) saveCart();
 }
 
 function updateCartBadge() {
@@ -281,6 +344,7 @@ function updateCartBadge() {
 }
 
 function openCart() {
+  syncCartWithStock();
   renderCart();
   document.getElementById('cartOverlay').classList.add('open');
   document.getElementById('cartDrawer').classList.add('open');
@@ -295,9 +359,10 @@ function calcCartTotals() {
   let subtotal = 0, mrpTotal = 0;
   Object.entries(cart).forEach(function (e) {
     const b = BOOKS.find(function (x) { return x.id === e[0]; });
-    if (!b) return;
-    subtotal += b.price * e[1];
-    mrpTotal += (b.mrp || b.price) * e[1];
+    if (!b || getStock(b) <= 0) return;
+    const qty = Math.min(e[1], getStock(b));
+    subtotal += b.price * qty;
+    mrpTotal += (b.mrp || b.price) * qty;
   });
   const delivery = subtotal === 0 ? 0 : (subtotal >= STORE_CONFIG.freeShippingAbove ? 0 : STORE_CONFIG.shippingFee);
   return { subtotal: subtotal, mrpTotal: mrpTotal, savings: Math.max(0, mrpTotal - subtotal), delivery: delivery, total: subtotal + delivery };
@@ -308,7 +373,8 @@ function renderCart() {
   const footerEl = document.getElementById('cartFooter');
   const summaryEl = document.getElementById('cartSummary');
   const entries = Object.entries(cart).filter(function (e) {
-    return BOOKS.some(function (b) { return b.id === e[0]; });
+    const b = BOOKS.find(function (x) { return x.id === e[0]; });
+    return b && getStock(b) > 0;
   });
 
   if (entries.length === 0) {
@@ -320,7 +386,7 @@ function renderCart() {
   footerEl.style.display = 'block';
   itemsEl.innerHTML = entries.map(function (e) {
     const b = BOOKS.find(function (x) { return x.id === e[0]; });
-    const qty = e[1];
+    const qty = Math.min(e[1], getStock(b));
     return '<div class="cart-item">' +
       '<div>' +
         '<div style="font-weight:700;font-size:0.92rem;">' + esc(bookTitle(b)) + '</div>' +
@@ -380,6 +446,7 @@ function copyUpiId() {
 
 function submitWhatsAppOrder(e) {
   e.preventDefault();
+  syncCartWithStock();
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
   const addr = document.getElementById('custAddress').value.trim();
@@ -389,8 +456,8 @@ function submitWhatsAppOrder(e) {
   const lines = [];
   Object.entries(cart).forEach(function (entry, idx) {
     const b = BOOKS.find(function (x) { return x.id === entry[0]; });
-    if (!b) return;
-    const qty = entry[1];
+    if (!b || getStock(b) <= 0) return;
+    const qty = Math.min(entry[1], getStock(b));
     const cond = b.condition === 'new' ? t('newTag') : t('oldTag');
     lines.push((idx + 1) + '. ' + bookTitle(b) + ' [' + cond + '] x ' + qty + ' = ₹' + (b.price * qty));
   });
@@ -424,6 +491,7 @@ function showToast(msg) {
   toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
 }
 
+syncCartWithStock();
 applyLang();
 renderFilters();
 renderBooks();
