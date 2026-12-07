@@ -10,15 +10,15 @@ const STORE_CONFIG = {
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
-    "id": "b_1796650483172",
+    "id": "b_1796651385894",
     "condition": "old",
     "category": "history",
     "titleTa": "மோடி அரசாங்கம்",
     "titleEn": "Modi Arasangam",
-    "authorTa": "சீத்தாராம் யெச்சூரி",
+    "authorTa": "சீதாராம் யெச்சூரி",
     "authorEn": "Sitaram Yechury",
-    "price": 140,
-    "mrp": 150,
+    "price": 120,
+    "mrp": 160,
     "condNoteTa": "புதிய நிலையில் உள்ளது",
     "condNoteEn": "Very good condition",
     "descTa": "",
