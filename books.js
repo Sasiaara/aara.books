@@ -10,8 +10,8 @@ const STORE_CONFIG = {
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
-    "id": "b_1796655790892",
-    "condition": "new",
+    "id": "b_1796656374395",
+    "condition": "old",
     "category": "novel",
     "titleTa": "பொழுதுபோக்குப் பௌதீகம்",
     "titleEn": "Pozhuthupokku Poutheegam",
