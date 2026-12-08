@@ -15,9 +15,12 @@ const STR = {
     condAll: 'அனைத்தும்',
     condNew: '✨ புதியது (New)',
     condOld: '📜 பழையது (Old)',
+    condVintage: '🏛️ விண்டேஜ் (Vintage)',
     cats: {
       all: 'அனைத்துப் பிரிவுகள்',
       novel: 'நாவல் & இலக்கியம்',
+      shortstories: 'சிறுகதைகள்',
+      essays: 'கட்டுரைகள்',
       selfhelp: 'சுயமுன்னேற்றம்',
       education: 'கல்வி & தேர்வு',
       history: 'வரலாறு & மரபு',
@@ -26,6 +29,7 @@ const STR = {
     results: 'புத்தகங்கள் உள்ளன',
     newTag: 'புதியது',
     oldTag: 'பழையது',
+    vintageTag: 'விண்டேஜ்',
     offTag: '% தள்ளுபடி',
     outOfStockTag: 'கையிருப்பு இல்லை',
     outOfStockBtn: '❌ Out of Stock',
@@ -68,9 +72,12 @@ const STR = {
     condAll: 'All Books',
     condNew: '✨ Brand New',
     condOld: '📜 Old / Used',
+    condVintage: '🏛️ Vintage',
     cats: {
       all: 'All Categories',
       novel: 'Novels & Literature',
+      shortstories: 'Short Stories',
+      essays: 'Essays',
       selfhelp: 'Self-Help',
       education: 'Education & Exams',
       history: 'History & Heritage',
@@ -79,6 +86,7 @@ const STR = {
     results: 'books found',
     newTag: 'NEW',
     oldTag: 'OLD / USED',
+    vintageTag: 'VINTAGE',
     offTag: '% OFF',
     outOfStockTag: 'OUT OF STOCK',
     outOfStockBtn: '❌ Out of Stock',
@@ -145,6 +153,18 @@ function bookAuthor(b) { return lang === 'ta' ? b.authorTa : b.authorEn; }
 function bookCondNote(b) { return lang === 'ta' ? b.condNoteTa : b.condNoteEn; }
 function bookDesc(b) { return lang === 'ta' ? b.descTa : b.descEn; }
 
+function condLabel(cond) {
+  if (cond === 'new') return t('newTag');
+  if (cond === 'vintage') return t('vintageTag');
+  return t('oldTag');
+}
+
+function condBadgeClass(cond) {
+  if (cond === 'new') return 'badge-new';
+  if (cond === 'vintage') return 'badge-vintage';
+  return 'badge-old';
+}
+
 function toggleLang() {
   lang = lang === 'ta' ? 'en' : 'ta';
   localStorage.setItem(LANG_KEY, lang);
@@ -179,7 +199,12 @@ function applyLang() {
 
 function renderFilters() {
   const condBox = document.getElementById('condTabs');
-  const conds = [['all', t('condAll')], ['new', t('condNew')], ['old', t('condOld')]];
+  const conds = [
+    ['all', t('condAll')],
+    ['new', t('condNew')],
+    ['old', t('condOld')],
+    ['vintage', t('condVintage')]
+  ];
   condBox.innerHTML = conds.map(function (c) {
     return '<button type="button" class="tab-btn ' + (activeCond === c[0] ? 'active' : '') + '" onclick="setCond(\'' + c[0] + '\')">' + c[1] + '</button>';
   }).join('');
@@ -228,9 +253,7 @@ function renderBooks() {
     const st = getStock(b);
     const isOut = st <= 0;
     const off = b.mrp > b.price ? Math.round(((b.mrp - b.price) / b.mrp) * 100) : 0;
-    const condBadge = b.condition === 'new'
-      ? '<span class="cond-badge badge-new">' + t('newTag') + '</span>'
-      : '<span class="cond-badge badge-old">' + t('oldTag') + '</span>';
+    const condBadge = '<span class="cond-badge ' + condBadgeClass(b.condition) + '">' + condLabel(b.condition) + '</span>';
 
     const stockLine = isOut
       ? '<div class="stock-note-out">' + t('outOfStockTag') + '</div>'
@@ -277,7 +300,7 @@ function openBookModal(id) {
     '<div class="modal-grid">' +
       '<div class="modal-cover">' + renderCoverHtml(b) + '</div>' +
       '<div>' +
-        '<span class="book-cat">' + esc(t('cats')[b.category]) + ' • ' + (b.condition === 'new' ? t('newTag') : t('oldTag')) + '</span>' +
+        '<span class="book-cat">' + esc(t('cats')[b.category] || b.category) + ' • ' + condLabel(b.condition) + '</span>' +
         '<h2 style="margin:4px 0;">' + esc(bookTitle(b)) + '</h2>' +
         '<p class="book-author">' + esc(bookAuthor(b)) + '</p>' +
       '</div>' +
@@ -390,7 +413,7 @@ function renderCart() {
     return '<div class="cart-item">' +
       '<div>' +
         '<div style="font-weight:700;font-size:0.92rem;">' + esc(bookTitle(b)) + '</div>' +
-        '<div style="font-size:0.8rem;color:#64748b;">' + (b.condition === 'new' ? t('newTag') : t('oldTag')) + ' • ₹' + b.price + '</div>' +
+        '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + '</div>' +
       '</div>' +
       '<div class="qty-box">' +
         '<button type="button" class="qty-btn" onclick="changeQty(\'' + b.id + '\', -1)">-</button>' +
@@ -458,7 +481,7 @@ function submitWhatsAppOrder(e) {
     const b = BOOKS.find(function (x) { return x.id === entry[0]; });
     if (!b || getStock(b) <= 0) return;
     const qty = Math.min(entry[1], getStock(b));
-    const cond = b.condition === 'new' ? t('newTag') : t('oldTag');
+    const cond = condLabel(b.condition);
     lines.push((idx + 1) + '. ' + bookTitle(b) + ' [' + cond + '] x ' + qty + ' = ₹' + (b.price * qty));
   });
 
@@ -496,4 +519,3 @@ applyLang();
 renderFilters();
 renderBooks();
 updateCartBadge();
-// END_OF_APP_JS

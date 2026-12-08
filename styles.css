@@ -8,6 +8,7 @@
   --accent: #0f766e;
   --new-badge: #15803d;
   --old-badge: #c2410c;
+  --vintage-badge: #6d28d9;
   --border: #e7e0d6;
   --wa: #16a34a;
 }
@@ -227,6 +228,7 @@ body {
 
 .badge-new { background: var(--new-badge); }
 .badge-old { background: var(--old-badge); }
+.badge-vintage { background: var(--vintage-badge); }
 
 .off-badge {
   position: absolute;
@@ -562,4 +564,3 @@ body {
     font-size: 0.88rem;
   }
 }
-/* END_OF_STYLES_CSS */
