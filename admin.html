@@ -67,12 +67,15 @@
             <select id="bCond">
               <option value="new">✨ புதியது (New)</option>
               <option value="old">📜 பழையது (Old / Used)</option>
+              <option value="vintage">🏛️ விண்டேஜ் (Vintage)</option>
             </select>
           </div>
           <div class="fg">
             <label>பிரிவு (Category)</label>
             <select id="bCat">
               <option value="novel">நாவல் & இலக்கியம்</option>
+              <option value="shortstories">சிறுகதைகள்</option>
+              <option value="essays">கட்டுரைகள்</option>
               <option value="selfhelp">சுயமுன்னேற்றம்</option>
               <option value="education">கல்வி & தேர்வு</option>
               <option value="history">வரலாறு & மரபு</option>
@@ -141,6 +144,11 @@
 
     function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
     function getStock(b) { return (typeof b.stock === 'number' && b.stock >= 0) ? b.stock : 1; }
+    function condLabel(cond) {
+      if (cond === 'new') return 'புதியது';
+      if (cond === 'vintage') return 'விண்டேஜ்';
+      return 'பழையது';
+    }
 
     function persistDraft() {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({ cfg: cfg, booksList: booksList }));
@@ -292,7 +300,7 @@
         div.innerHTML =
           '<div>' +
             '<strong>' + esc(b.titleTa) + '</strong>' +
-            '<div style="font-size:0.8rem;color:#64748b;">' + (b.condition === 'new' ? 'புதியது' : 'பழையது') + ' • ₹' + b.price + '</div>' +
+            '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + '</div>' +
             '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
           '</div>' +
           '<div class="row-actions">' +
