@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ஆரா புத்தகங்கள் - Admin (Stock & Books)</title>
+  <title>ஆரா புத்தகங்கள் - Admin (Multi-Photo, Single Link & Combo Builder)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, "Noto Sans Tamil", sans-serif; }
     body { background: #f8fafc; color: #1e293b; padding: 16px; line-height: 1.5; }
-    .wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 16px; }
+    .wrap { max-width: 940px; margin: 0 auto; display: grid; gap: 16px; }
     .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .top h1 { font-size: 1.35rem; color: #8c2d19; }
+    .top h1 { font-size: 1.3rem; color: #8c2d19; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn { padding: 9px 14px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+    .tab-btn.active { background: #8c2d19; color: #fff; border-color: #8c2d19; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #0f172a; }
+    .card h2 { font-size: 1.06rem; margin-bottom: 12px; color: #0f172a; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
     .stat-box { padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; background: #f8fafc; }
@@ -19,183 +22,455 @@
     .stat-box span { font-size: 0.78rem; color: #64748b; }
     .fg { margin-bottom: 10px; }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
-    .btn { padding: 9px 13px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .btn { padding: 9px 13px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-block; }
     .btn-primary { background: #8c2d19; color: #fff; }
     .btn-green { background: #15803d; color: #fff; }
     .btn-blue { background: #1d4ed8; color: #fff; }
     .btn-red { background: #fee2e2; color: #dc2626; }
     .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .btn-fb { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
     .book-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-    .stock-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; margin-top: 4px; }
+    .book-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .row-thumb { width: 44px; height: 56px; object-fit: contain; border-radius: 6px; border: 1px solid #e2e8f0; background: #f8fafc; flex-shrink: 0; }
+    .stock-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; margin-top: 4px; }
     .st-ok { background: #dcfce7; color: #15803d; }
     .st-low { background: #fef3c7; color: #b45309; }
     .st-out { background: #fee2e2; color: #dc2626; }
-    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .qty-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; font-weight: 800; cursor: pointer; }
-    .code-box { width: 100%; height: 180px; font-family: monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; }
-    @media (max-width: 550px) { .grid2 { grid-template-columns: 1fr; } }
+    .code-box { width: 100%; height: 220px; font-family: monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; }
+
+    /* Multi-photo strip */
+    .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .photo-card { width: 96px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; background: #fff; text-align: center; }
+    .photo-card img { width: 100%; height: 95px; object-fit: contain; border-radius: 4px; background: #f8fafc; }
+    .photo-card-btns { display: flex; justify-content: space-between; margin-top: 4px; gap: 2px; }
+    .photo-mini-btn { flex: 1; font-size: 0.72rem; padding: 3px 2px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px; cursor: pointer; font-weight: 700; }
+
+    /* Combo picker */
+    .combo-picker { max-height: 280px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; display: grid; gap: 6px; background: #f8fafc; }
+    .pick-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .pick-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: #8c2d19; flex-shrink: 0; }
+    .pick-thumb { width: 36px; height: 46px; object-fit: contain; border-radius: 4px; background: #f1f5f9; flex-shrink: 0; border: 1px solid #e2e8f0; }
+
+    /* Link preview box */
+    .link-preview-box { margin-top: 10px; margin-bottom: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; display: none; flex-direction: column; gap: 8px; }
+    .link-preview-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .link-preview-row input { flex: 1; min-width: 220px; background: #fff; font-size: 0.82rem; font-family: monospace; }
+
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; font-weight: 600; display: none; z-index: 99; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+    .toast.show { display: block; }
+
+    @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>🛠️ ஆரா புத்தகங்கள் — Admin & Stock</h1>
-      <a href="./index.html" class="btn btn-gray" style="text-decoration:none;">🏪 கடைக்குச் செல்</a>
+      <h1>🛠️ ஆரா புத்தகங்கள் — Admin & FB Link Builder</h1>
+      <a href="./index.html" class="btn btn-gray">🏪 கடைக்குச் செல்</a>
     </div>
 
-    <!-- Store Settings -->
+    <!-- Website URL for Generating Facebook Ad Links -->
     <div class="card">
-      <h2>1. கடை அமைப்புகள் (Store Settings)</h2>
-      <div class="grid2">
-        <div class="fg"><label>WhatsApp எண் (91 உடன்)</label><input id="cfgWa" /></div>
-        <div class="fg"><label>UPI ID (GPay / PhonePe)</label><input id="cfgUpi" /></div>
-        <div class="fg"><label>UPI பெயர்</label><input id="cfgUpiName" /></div>
-        <div class="fg"><label>இலவச டெலிவரி (₹ மேல்)</label><input type="number" id="cfgFree" /></div>
-        <div class="fg"><label>டெலிவரி கட்டணம் (₹)</label><input type="number" id="cfgFee" /></div>
+      <div class="fg" style="margin-bottom:0;">
+        <label>🌐 உங்கள் வெப்சைட் URL (Facebook Ad லிங்க் உருவாக்க)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="cfgSiteUrl" placeholder="உதா: https://yourusername.github.io/aarabooks/index.html" style="flex:1;min-width:240px;" onchange="saveSettings(true)" />
+          <button type="button" class="btn btn-blue" onclick="saveSettings()">சேமி</button>
+        </div>
+        <small style="color:#64748b;">உங்கள் நேரடி வெப்சைட் URL (GitHub Pages / Domain) இங்கே இருந்தால், தனி புத்தகம் & காம்போ லிங்க்குகள் சரியாக உருவாகும்.</small>
       </div>
-      <button class="btn btn-blue" onclick="saveSettings()">அமைப்புகளைப் புதுப்பி</button>
     </div>
 
-    <!-- Add / Edit Book Form -->
-    <div class="card">
-      <h2 id="formTitle">2. புதிய புத்தகம் சேர்க்க</h2>
-      <form id="bookForm" onsubmit="saveBook(event)">
-        <div class="grid2">
-          <div class="fg">
-            <label>புத்தக நிலை (Condition)</label>
-            <select id="bCond">
-              <option value="new">✨ புதியது (New)</option>
-              <option value="old">📜 பழையது (Old / Used)</option>
-              <option value="vintage">🏛️ விண்டேஜ் (Vintage)</option>
-            </select>
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('books')">📚 புத்தகங்கள் & தனி லிங்க்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('combos')">🎁 FB காம்போ லிங்க் (3, 4+ புத்தகங்கள்)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('settings')">⚙️ கடை அமைப்புகள்</button>
+      <button type="button" class="tab-btn" onclick="switchTab('export')">💾 GitHub Export (books.js)</button>
+    </div>
+
+    <!-- TAB 1: SINGLE BOOKS & MULTI-PHOTO -->
+    <div id="tab-books" style="display:grid;gap:16px;">
+      <div class="card">
+        <h2 id="formTitle">➕ புதிய புத்தகம் சேர்க்க (ஒன்றுக்கு மேற்பட்ட ஃபோட்டோக்கள்)</h2>
+        <form id="bookForm" onsubmit="saveBook(event)">
+          <div class="grid2">
+            <div class="fg">
+              <label>புத்தக நிலை (Condition)</label>
+              <select id="bCond">
+                <option value="new">✨ புதியது (New)</option>
+                <option value="old">📜 பழையது (Old / Used)</option>
+                <option value="vintage">🏛️ விண்டேஜ் (Vintage)</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>பிரிவு (Category)</label>
+              <select id="bCat">
+                <option value="novel">நாவல் & இலக்கியம்</option>
+                <option value="shortstories">சிறுகதைகள்</option>
+                <option value="essays">கட்டுரைகள்</option>
+                <option value="selfhelp">சுயமுன்னேற்றம்</option>
+                <option value="education">கல்வி & தேர்வு</option>
+                <option value="history">வரலாறு & மரபு</option>
+                <option value="kids">சிறுவர் நூல்கள்</option>
+              </select>
+            </div>
+            <div class="fg"><label>புத்தகப் பெயர் (தமிழ்) *</label><input id="bTitleTa" required /></div>
+            <div class="fg"><label>Book Title (English) *</label><input id="bTitleEn" required /></div>
+            <div class="fg"><label>ஆசிரியர் (தமிழ்) *</label><input id="bAuthorTa" required /></div>
+            <div class="fg"><label>Author (English) *</label><input id="bAuthorEn" required /></div>
+            <div class="fg"><label>விற்பனை விலை (₹) *</label><input type="number" id="bPrice" required min="1" /></div>
+            <div class="fg"><label>அசல் விலை / MRP (₹)</label><input type="number" id="bMrp" min="0" /></div>
+            <div class="fg"><label>ஸ்டாக் எண்ணிக்கை (Stock) *</label><input type="number" id="bStock" value="1" min="0" required /></div>
+            <div class="fg"><label>நிலை குறிப்பு (தமிழ்)</label><input id="bNoteTa" placeholder="உதா: நல்ல நிலையில் உள்ளது" /></div>
           </div>
-          <div class="fg">
-            <label>பிரிவு (Category)</label>
-            <select id="bCat">
-              <option value="novel">நாவல் & இலக்கியம்</option>
-              <option value="shortstories">சிறுகதைகள்</option>
-              <option value="essays">கட்டுரைகள்</option>
-              <option value="selfhelp">சுயமுன்னேற்றம்</option>
-              <option value="education">கல்வி & தேர்வு</option>
-              <option value="history">வரலாறு & மரபு</option>
-              <option value="kids">சிறுவர் நூல்கள்</option>
-            </select>
+          <div class="grid2">
+            <div class="fg"><label>Condition Note (English)</label><input id="bNoteEn" placeholder="e.g. Good condition" /></div>
+            <div class="fg"><label>அட்டை நிறம் (படம் இல்லாவிட்டால்)</label><input type="color" id="bColor" value="#8c2d19" style="height:40px;" /></div>
           </div>
-          <div class="fg"><label>புத்தகப் பெயர் (தமிழ்) *</label><input id="bTitleTa" required /></div>
-          <div class="fg"><label>Book Title (English) *</label><input id="bTitleEn" required /></div>
-          <div class="fg"><label>ஆசிரியர் (தமிழ்) *</label><input id="bAuthorTa" required /></div>
-          <div class="fg"><label>Author (English) *</label><input id="bAuthorEn" required /></div>
-          <div class="fg"><label>விற்பனை விலை (₹) *</label><input type="number" id="bPrice" required min="1" /></div>
-          <div class="fg"><label>அசல் விலை / MRP (₹)</label><input type="number" id="bMrp" min="0" /></div>
-          <div class="fg"><label>ஸ்டாக் எண்ணிக்கை (Stock) *</label><input type="number" id="bStock" value="1" min="0" required /></div>
-          <div class="fg"><label>நிலை குறிப்பு (தமிழ்)</label><input id="bNoteTa" placeholder="உதா: நல்ல நிலை" /></div>
-        </div>
-        <div class="grid2">
-          <div class="fg"><label>Condition Note (English)</label><input id="bNoteEn" placeholder="e.g. Good Condition" /></div>
-          <div class="fg"><label>அட்டை நிறம்</label><input type="color" id="bColor" value="#8c2d19" style="height:40px;" /></div>
-        </div>
-        <div class="fg"><label>விளக்கம் (தமிழ்)</label><textarea id="bDescTa" rows="2"></textarea></div>
-        <div class="fg"><label>Description (English)</label><textarea id="bDescEn" rows="2"></textarea></div>
-        <div class="grid2">
-          <div class="fg"><label>படம் Path / URL (விருப்பம்)</label><input id="bImage" placeholder="உதா: images/book1.jpg" /></div>
-          <div class="fg"><label>அல்லது போட்டோ Upload செய்ய:</label><input type="file" accept="image/*" onchange="handlePhoto(event)" /></div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button type="submit" class="btn btn-primary" id="bSubmitBtn">புத்தகத்தைச் சேர்</button>
-          <button type="button" class="btn btn-gray" id="bCancelBtn" style="display:none;" onclick="resetBookForm()">ரத்து</button>
-        </div>
-      </form>
-    </div>
+          <div class="fg"><label>விளக்கம் (தமிழ்)</label><textarea id="bDescTa" rows="2"></textarea></div>
+          <div class="fg"><label>Description (English)</label><textarea id="bDescEn" rows="2"></textarea></div>
 
-    <!-- Books & Stock List -->
-    <div class="card">
-      <h2>3. ஸ்டாக் & புத்தகப் பட்டியல்</h2>
-      <div class="grid3" id="stockSummary"></div>
-      <div id="bookList"></div>
-    </div>
+          <!-- Multi-Photo Uploader -->
+          <div class="fg" style="background:#f8fafc;border:1px dashed #cbd5e1;padding:12px;border-radius:10px;">
+            <label>📷 புத்தகப் படங்கள் (ஒரே புத்தகத்திற்கு 2, 3, 4 ஃபோட்டோக்கள் சேர்க்கலாம்)</label>
+            <div class="grid2">
+              <div>
+                <input type="file" id="bMultiFiles" accept="image/*" multiple onchange="handleMultiPhotos(event, 'book')" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="bImageUrlInput" placeholder="அல்லது படத்தின் URL / Path இங்கே..." />
+                <button type="button" class="btn btn-gray" onclick="addImageUrl('book')">+ சேர்</button>
+              </div>
+            </div>
+            <div id="bookPhotoStrip" class="photo-strip"></div>
+          </div>
 
-    <!-- Export books.js -->
-    <div class="card">
-      <h2>4. GitHub-ல் மாற்ற (`books.js`)</h2>
-      <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">
-        ஸ்டாக் அல்லது புத்தகம் மாற்றிய பிறகு, <b>Copy books.js</b> அழுத்தி GitHub-ல் உள்ள <b>books.js</b> கோப்பில் Paste செய்து Commit செய்யவும்.
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="btn btn-green" onclick="copyCode()">📋 Copy books.js</button>
-        <button class="btn btn-blue" onclick="downloadCode()">📥 Download books.js</button>
-        <button class="btn btn-gray" onclick="resetFromLive()">🔄 பழையதை மீண்டும் ஏற்று</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="bSubmitBtn">புத்தகத்தைச் சேர்</button>
+            <button type="button" class="btn btn-gray" id="bCancelBtn" style="display:none;" onclick="resetBookForm()">ரத்து</button>
+          </div>
+        </form>
       </div>
-      <textarea id="codeOutput" class="code-box" readonly></textarea>
+
+      <div class="card">
+        <h2>📋 புத்தகப் பட்டியல் & தனி புத்தக லிங்க் (Single Book FB Link)</h2>
+        <div class="grid3" id="stockSummary"></div>
+
+        <!-- Single Book Link Preview Box -->
+        <div id="singleBookLinkBox" class="link-preview-box">
+          <strong id="singleBookLinkTitle" style="color:#15803d;font-size:0.86rem;"></strong>
+          <div class="link-preview-row">
+            <input id="singleBookLinkUrl" readonly />
+            <button type="button" class="btn btn-green" onclick="copyTextFrom('singleBookLinkUrl')">📋 காப்பி</button>
+            <a id="singleBookLinkTest" href="#" target="_blank" class="btn btn-gray">👁️ Preview</a>
+          </div>
+        </div>
+
+        <div class="fg"><input id="adminBookSearch" placeholder="🔍 புத்தகம் தேட..." oninput="renderList()" /></div>
+        <div id="bookList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COMBO BUILDER (3, 4+ BOOKS) -->
+    <div id="tab-combos" style="display:none;gap:16px;">
+      <div class="card">
+        <h2 id="comboFormTitle">🎁 பேஸ்புக் விளம்பரக் காம்போ (3, 4 அல்லது பல புத்தகங்கள்)</h2>
+        <div class="fg">
+          <label>1. காம்போவில் சேர்க்க வேண்டிய புத்தகங்களை Tick செய்யவும்:</label>
+          <input id="comboBookSearch" placeholder="🔍 புத்தகம் தேடி Tick செய்யவும்..." oninput="renderComboPicker()" style="margin-bottom:8px;" />
+          <div id="comboBookPicker" class="combo-picker"></div>
+          <div id="comboCalcInfo" style="margin-top:8px;font-size:0.86rem;font-weight:700;color:#0f766e;">தேர்ந்தெடுக்கப்பட்டவை: 0 புத்தகங்கள்</div>
+        </div>
+
+        <div class="grid2">
+          <div class="fg"><label>காம்போ தலைப்பு (தமிழ்) *</label><input id="cTitleTa" placeholder="உதா: 3 வரலாற்றுப் புத்தகங்கள் மெகா காம்போ" /></div>
+          <div class="fg"><label>Combo Title (English)</label><input id="cTitleEn" placeholder="e.g. 3 History Books Combo Pack" /></div>
+          <div class="fg"><label>காம்போ சலுகை விலை (₹) *</label><input type="number" id="cPrice" min="1" placeholder="உதா: 350" /></div>
+          <div class="fg"><label>மொத்த அசல் விலை / MRP (₹)</label><input type="number" id="cMrp" min="0" placeholder="தானாகக் கணக்கிடும்" /></div>
+          <div class="fg"><label>ஸ்டாக் எண்ணிக்கை</label><input type="number" id="cStock" value="5" min="0" /></div>
+          <div class="fg"><label>சிறப்புக் குறிப்பு</label><input id="cNoteTa" placeholder="உதா: 3 புத்தகங்கள் சேர்த்து சலுகை விலையில்!" /></div>
+        </div>
+        <div class="fg"><label>காம்போ விளக்கம் (விருப்பம்)</label><textarea id="cDescTa" rows="2" placeholder="இந்த காம்போவில் உள்ள சிறப்புகள்..."></textarea></div>
+
+        <!-- Optional Custom Combo Photos -->
+        <div class="fg" style="background:#f8fafc;border:1px dashed #cbd5e1;padding:12px;border-radius:10px;">
+          <label>📷 காம்போ ஃபோட்டோ (விருப்பம் — சேர்க்காவிட்டால் தேர்ந்தெடுத்த புத்தகங்களின் படங்களே தானாகக் காட்டும்)</label>
+          <div class="grid2">
+            <input type="file" id="cMultiFiles" accept="image/*" multiple onchange="handleMultiPhotos(event, 'combo')" />
+            <div style="display:flex;gap:6px;">
+              <input id="cImageUrlInput" placeholder="படத்தின் URL / Path..." />
+              <button type="button" class="btn btn-gray" onclick="addImageUrl('combo')">+ சேர்</button>
+            </div>
+          </div>
+          <div id="comboPhotoStrip" class="photo-strip"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-blue" onclick="generateInstantComboLink()">🔗 உடனடி FB காம்போ லிங்க் உருவாக்கு</button>
+          <button type="button" class="btn btn-primary" id="cSaveBtn" onclick="savePermanentCombo()">💾 நிரந்தர காம்போவாக சேமி (books.js)</button>
+          <button type="button" class="btn btn-gray" id="cCancelBtn" style="display:none;" onclick="resetComboForm()">ரத்து</button>
+        </div>
+
+        <div id="instantComboBox" class="link-preview-box">
+          <strong style="color:#15803d;font-size:0.86rem;">✅ உடனடி Facebook Ad காம்போ லிங்க் தயார்! (books.js அப்டேட் செய்யாமலே வேலை செய்யும்)</strong>
+          <div class="link-preview-row">
+            <input id="instantComboUrl" readonly />
+            <button type="button" class="btn btn-green" onclick="copyTextFrom('instantComboUrl')">📋 காப்பி</button>
+            <a id="instantComboTest" href="#" target="_blank" class="btn btn-gray">👁️ Preview</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📦 சேமிக்கப்பட்ட நிரந்தர காம்போக்கள் (Saved Combos)</h2>
+        <div id="savedComboList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: STORE SETTINGS -->
+    <div id="tab-settings" style="display:none;gap:16px;">
+      <div class="card">
+        <h2>⚙️ கடை அமைப்புகள் (Store Settings)</h2>
+        <div class="grid2">
+          <div class="fg"><label>WhatsApp எண் (91 உடன், + வேண்டாம்)</label><input id="cfgWa" placeholder="916381734745" /></div>
+          <div class="fg"><label>UPI ID (GPay / PhonePe)</label><input id="cfgUpi" /></div>
+          <div class="fg"><label>UPI பெயர்</label><input id="cfgUpiName" /></div>
+          <div class="fg"><label>இலவச டெலிவரி (₹ மேல் — 0 எனில் எப்போதும் கட்டணம் உண்டு)</label><input type="number" id="cfgFree" /></div>
+          <div class="fg"><label>டெலிவரி கட்டணம் (₹)</label><input type="number" id="cfgFee" /></div>
+        </div>
+        <button type="button" class="btn btn-blue" onclick="saveSettings()">அமைப்புகளைப் புதுப்பி</button>
+      </div>
+    </div>
+
+    <!-- TAB 4: EXPORT BOOKS.JS -->
+    <div id="tab-export" style="display:none;gap:16px;">
+      <div class="card">
+        <h2>💾 GitHub-ல் மாற்ற (`books.js`)</h2>
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">
+          புதிய புத்தகம், பல ஃபோட்டோக்கள், ஸ்டாக் அல்லது நிரந்தர காம்போ சேமித்த பிறகு, <b>Copy books.js</b> அல்லது <b>Download books.js</b> அழுத்தி உங்கள் GitHub-ல் உள்ள <b>books.js</b> கோப்பில் மாற்றவும்.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-green" onclick="copyCode()">📋 Copy books.js</button>
+          <button type="button" class="btn btn-blue" onclick="downloadCode()">📥 Download books.js</button>
+          <button type="button" class="btn btn-gray" onclick="resetFromLive()">🔄 பழையதை மீண்டும் ஏற்று</button>
+        </div>
+        <textarea id="codeOutput" class="code-box" readonly></textarea>
+      </div>
     </div>
   </div>
 
+  <div id="adminToast" class="toast"></div>
+
   <script src="./books.js"></script>
   <script>
-    const DRAFT_KEY = 'aara_books_admin_draft_v1';
-    let cfg = (typeof STORE_CONFIG !== 'undefined') ? JSON.parse(JSON.stringify(STORE_CONFIG)) : { whatsappNumber: '919876543210', upiId: '', upiName: 'Aara Books', freeShippingAbove: 499, shippingFee: 40 };
-    let booksList = (typeof BOOKS !== 'undefined') ? JSON.parse(JSON.stringify(BOOKS)) : [];
+    const DRAFT_KEY = 'aara_books_admin_draft_v2';
+    let cfg = (typeof STORE_CONFIG !== 'undefined')
+      ? JSON.parse(JSON.stringify(STORE_CONFIG))
+      : { whatsappNumber: '919876543210', upiId: '', upiName: 'Aara Books', freeShippingAbove: 0, shippingFee: 60 };
+    let booksList = (typeof BOOKS !== 'undefined' && Array.isArray(BOOKS)) ? JSON.parse(JSON.stringify(BOOKS)) : [];
+    let combosList = (typeof COMBOS !== 'undefined' && Array.isArray(COMBOS)) ? JSON.parse(JSON.stringify(COMBOS)) : [];
+
     let editId = null;
+    let editComboId = null;
+    let currentBookImages = [];
+    let currentComboImages = [];
+    let selectedComboBookIds = [];
 
     try {
       const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
-      if (saved && saved.booksList) { cfg = saved.cfg || cfg; booksList = saved.booksList; }
+      if (saved && Array.isArray(saved.booksList)) {
+        cfg = saved.cfg || cfg;
+        booksList = saved.booksList;
+        combosList = Array.isArray(saved.combosList) ? saved.combosList : combosList;
+      }
     } catch (e) {}
 
-    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
-    function getStock(b) { return (typeof b.stock === 'number' && b.stock >= 0) ? b.stock : 1; }
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('adminToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function getStock(b) {
+      return (typeof b.stock === 'number' && b.stock >= 0) ? b.stock : 1;
+    }
+
+    function getBookCover(b) {
+      if (Array.isArray(b.images) && b.images.length > 0) return b.images[0];
+      return b.image || '';
+    }
+
     function condLabel(cond) {
       if (cond === 'new') return 'புதியது';
       if (cond === 'vintage') return 'விண்டேஜ்';
       return 'பழையது';
     }
 
+    function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(function () {
+          fallbackCopy(text);
+        });
+      }
+      fallbackCopy(text);
+      return Promise.resolve();
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function getBaseSiteUrl() {
+      const inp = document.getElementById('cfgSiteUrl').value.trim();
+      if (inp) return inp.split('?')[0].split('#')[0];
+      return window.location.href.split('?')[0].split('#')[0].replace(/admin\.html$/i, 'index.html');
+    }
+
+    function switchTab(name) {
+      const order = ['books', 'combos', 'settings', 'export'];
+      order.forEach(function (t) {
+        document.getElementById('tab-' + t).style.display = (t === name) ? 'grid' : 'none';
+      });
+      document.querySelectorAll('.tabs .tab-btn').forEach(function (btn, idx) {
+        btn.classList.toggle('active', order[idx] === name);
+      });
+      if (name === 'combos') {
+        renderComboPicker();
+        renderSavedCombos();
+      }
+      if (name === 'export') refreshOutput();
+    }
+
     function persistDraft() {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ cfg: cfg, booksList: booksList }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ cfg: cfg, booksList: booksList, combosList: combosList }));
       refreshOutput();
     }
 
     function loadSettingsUI() {
-      document.getElementById('cfgWa').value = cfg.whatsappNumber || '';
+      document.getElementById('cfgSiteUrl').value = cfg.siteUrl || window.location.href.split('?')[0].split('#')[0].replace(/admin\.html$/i, 'index.html');
+      document.getElementById('cfgWa').value = String(cfg.whatsappNumber || '').replace(/[^0-9]/g, '');
       document.getElementById('cfgUpi').value = cfg.upiId || '';
       document.getElementById('cfgUpiName').value = cfg.upiName || '';
       document.getElementById('cfgFree').value = cfg.freeShippingAbove || 0;
       document.getElementById('cfgFee').value = cfg.shippingFee || 0;
     }
 
-    function saveSettings() {
-      cfg.whatsappNumber = document.getElementById('cfgWa').value.trim();
+    function saveSettings(silent) {
+      cfg.siteUrl = document.getElementById('cfgSiteUrl').value.trim();
+      cfg.whatsappNumber = document.getElementById('cfgWa').value.trim().replace(/[^0-9]/g, '');
       cfg.upiId = document.getElementById('cfgUpi').value.trim();
       cfg.upiName = document.getElementById('cfgUpiName').value.trim();
       cfg.freeShippingAbove = Number(document.getElementById('cfgFree').value) || 0;
       cfg.shippingFee = Number(document.getElementById('cfgFee').value) || 0;
       persistDraft();
-      alert('அமைப்புகள் சேமிக்கப்பட்டன! கீழே உள்ள books.js-ஐ GitHub-ல் அப்டேட் செய்யவும்.');
+      if (!silent) showToast('அமைப்புகள் சேமிக்கப்பட்டன! (GitHub Export-ல் books.js அப்டேட் செய்யவும்)');
     }
 
-    function handlePhoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = function () {
-        const img = new Image();
-        img.onload = function () {
-          const max = 480;
-          let w = img.width, h = img.height;
-          if (w > max || h > max) {
-            if (w >= h) { h = Math.round(h * max / w); w = max; }
-            else { w = Math.round(w * max / h); h = max; }
-          }
-          const c = document.createElement('canvas'); c.width = w; c.height = h;
-          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          document.getElementById('bImage').value = c.toDataURL('image/jpeg', 0.6);
+    /* Multi-photo handling */
+    function handleMultiPhotos(e, target) {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      files.forEach(function (file) {
+        const r = new FileReader();
+        r.onload = function () {
+          const img = new Image();
+          img.onload = function () {
+            const max = 560;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              if (w >= h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.62);
+            if (target === 'book') currentBookImages.push(dataUrl);
+            else currentComboImages.push(dataUrl);
+            renderPhotoStrip(target);
+          };
+          img.src = r.result;
         };
-        img.src = r.result;
-      };
-      r.readAsDataURL(file);
+        r.readAsDataURL(file);
+      });
+      e.target.value = '';
     }
 
+    function addImageUrl(target) {
+      const inp = document.getElementById(target === 'book' ? 'bImageUrlInput' : 'cImageUrlInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (target === 'book') currentBookImages.push(val);
+      else currentComboImages.push(val);
+      inp.value = '';
+      renderPhotoStrip(target);
+    }
+
+    function makeCoverPhoto(target, idx) {
+      const arr = target === 'book' ? currentBookImages : currentComboImages;
+      if (idx <= 0 || idx >= arr.length) return;
+      const picked = arr.splice(idx, 1)[0];
+      arr.unshift(picked);
+      renderPhotoStrip(target);
+    }
+
+    function movePhoto(target, idx, dir) {
+      const arr = target === 'book' ? currentBookImages : currentComboImages;
+      const to = idx + dir;
+      if (to < 0 || to >= arr.length) return;
+      const tmp = arr[idx];
+      arr[idx] = arr[to];
+      arr[to] = tmp;
+      renderPhotoStrip(target);
+    }
+
+    function removePhoto(target, idx) {
+      const arr = target === 'book' ? currentBookImages : currentComboImages;
+      arr.splice(idx, 1);
+      renderPhotoStrip(target);
+    }
+
+    function renderPhotoStrip(target) {
+      const arr = target === 'book' ? currentBookImages : currentComboImages;
+      const box = document.getElementById(target === 'book' ? 'bookPhotoStrip' : 'comboPhotoStrip');
+      box.innerHTML = arr.map(function (src, i) {
+        return '<div class="photo-card">' +
+          '<img src="' + esc(src) + '" alt="Photo ' + (i + 1) + '" />' +
+          '<div style="font-size:0.68rem;font-weight:700;color:#475569;">' + (i === 0 ? '★ Cover' : '#' + (i + 1)) + '</div>' +
+          '<div class="photo-card-btns">' +
+            (i > 0 ? '<button type="button" class="photo-mini-btn" onclick="makeCoverPhoto(\'' + target + '\',' + i + ')" title="Cover ஆக்கு">★</button>' : '') +
+            '<button type="button" class="photo-mini-btn" onclick="movePhoto(\'' + target + '\',' + i + ',-1)" title="இடது">←</button>' +
+            '<button type="button" class="photo-mini-btn" onclick="movePhoto(\'' + target + '\',' + i + ',1)" title="வலது">→</button>' +
+            '<button type="button" class="photo-mini-btn" style="color:#dc2626;" onclick="removePhoto(\'' + target + '\',' + i + ')" title="நீக்கு">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    /* Single Book CRUD */
     function saveBook(e) {
       e.preventDefault();
       const item = {
@@ -214,8 +489,10 @@
         descTa: document.getElementById('bDescTa').value.trim(),
         descEn: document.getElementById('bDescEn').value.trim(),
         color: document.getElementById('bColor').value,
-        image: document.getElementById('bImage').value.trim()
+        image: currentBookImages[0] || '',
+        images: currentBookImages.slice()
       };
+      const wasEdit = Boolean(editId);
       if (editId) {
         const idx = booksList.findIndex(function (x) { return x.id === editId; });
         if (idx !== -1) booksList[idx] = item;
@@ -225,6 +502,7 @@
       persistDraft();
       renderList();
       resetBookForm();
+      showToast(wasEdit ? 'புத்தகம் புதுப்பிக்கப்பட்டது! (GitHub-ல் books.js அப்டேட் செய்யவும்)' : 'புதிய புத்தகம் சேர்க்கப்பட்டது!');
     }
 
     function quickStock(id, delta) {
@@ -235,29 +513,49 @@
       renderList();
     }
 
+    function copyBookLink(id) {
+      const b = booksList.find(function (x) { return x.id === id; });
+      const url = getBaseSiteUrl() + '?book=' + encodeURIComponent(id);
+      document.getElementById('singleBookLinkTitle').textContent = '🔗 ' + (b ? b.titleTa : id) + ' — தனி லிங்க்:';
+      document.getElementById('singleBookLinkUrl').value = url;
+      document.getElementById('singleBookLinkTest').href = url;
+      document.getElementById('singleBookLinkBox').style.display = 'flex';
+      copyTextSafe(url);
+      showToast('தனி புத்தக லிங்க் காப்பி செய்யப்பட்டது!');
+    }
+
     function editBook(id) {
       const b = booksList.find(function (x) { return x.id === id; });
       if (!b) return;
       editId = id;
-      document.getElementById('bCond').value = b.condition;
-      document.getElementById('bCat').value = b.category;
-      document.getElementById('bTitleTa').value = b.titleTa;
-      document.getElementById('bTitleEn').value = b.titleEn;
-      document.getElementById('bAuthorTa').value = b.authorTa;
-      document.getElementById('bAuthorEn').value = b.authorEn;
-      document.getElementById('bPrice').value = b.price;
-      document.getElementById('bMrp').value = b.mrp;
+      document.getElementById('bCond').value = b.condition || 'old';
+      document.getElementById('bCat').value = b.category || 'novel';
+      document.getElementById('bTitleTa').value = b.titleTa || '';
+      document.getElementById('bTitleEn').value = b.titleEn || '';
+      document.getElementById('bAuthorTa').value = b.authorTa || '';
+      document.getElementById('bAuthorEn').value = b.authorEn || '';
+      document.getElementById('bPrice').value = b.price || '';
+      document.getElementById('bMrp').value = b.mrp || '';
       document.getElementById('bStock').value = getStock(b);
       document.getElementById('bNoteTa').value = b.condNoteTa || '';
       document.getElementById('bNoteEn').value = b.condNoteEn || '';
       document.getElementById('bDescTa').value = b.descTa || '';
       document.getElementById('bDescEn').value = b.descEn || '';
       document.getElementById('bColor').value = b.color || '#8c2d19';
-      document.getElementById('bImage').value = b.image || '';
+
+      currentBookImages = [];
+      if (Array.isArray(b.images)) {
+        b.images.forEach(function (src) { if (src) currentBookImages.push(src); });
+      }
+      if (b.image && currentBookImages.indexOf(b.image) === -1) {
+        currentBookImages.unshift(b.image);
+      }
+      renderPhotoStrip('book');
+
       document.getElementById('formTitle').textContent = '✏️ புத்தகத்தைத் திருத்தவும்';
       document.getElementById('bSubmitBtn').textContent = 'மாற்றத்தைச் சேமி';
       document.getElementById('bCancelBtn').style.display = 'inline-block';
-      window.scrollTo({ top: 150, behavior: 'smooth' });
+      window.scrollTo({ top: 140, behavior: 'smooth' });
     }
 
     function resetBookForm() {
@@ -265,7 +563,9 @@
       document.getElementById('bookForm').reset();
       document.getElementById('bStock').value = '1';
       document.getElementById('bColor').value = '#8c2d19';
-      document.getElementById('formTitle').textContent = '2. புதிய புத்தகம் சேர்க்க';
+      currentBookImages = [];
+      renderPhotoStrip('book');
+      document.getElementById('formTitle').textContent = '➕ புதிய புத்தகம் சேர்க்க (ஒன்றுக்கு மேற்பட்ட ஃபோட்டோக்கள்)';
       document.getElementById('bSubmitBtn').textContent = 'புத்தகத்தைச் சேர்';
       document.getElementById('bCancelBtn').style.display = 'none';
     }
@@ -275,6 +575,7 @@
         booksList = booksList.filter(function (x) { return x.id !== id; });
         persistDraft();
         renderList();
+        showToast('புத்தகம் நீக்கப்பட்டது');
       }
     }
 
@@ -288,41 +589,274 @@
         '<div class="stat-box" style="color:#15803d;"><strong>' + inCount + '</strong><span>ஸ்டாக் உள்ளவை</span></div>' +
         '<div class="stat-box" style="color:#dc2626;"><strong>' + outCount + '</strong><span>Out of Stock</span></div>';
 
+      const q = (document.getElementById('adminBookSearch').value || '').trim().toLowerCase();
+      const filtered = booksList.filter(function (b) {
+        return !q || (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q) || (b.authorTa || '').toLowerCase().includes(q);
+      });
+
       const box = document.getElementById('bookList');
       box.innerHTML = '';
-      booksList.forEach(function (b) {
+      filtered.forEach(function (b) {
         const st = getStock(b);
         const badgeClass = st <= 0 ? 'st-out' : (st <= 2 ? 'st-low' : 'st-ok');
         const badgeText = st <= 0 ? '❌ Out of Stock (0)' : (st <= 2 ? '⚠️ குறைந்த ஸ்டாக்: ' + st : '✅ ஸ்டாக்: ' + st);
+        const photoCount = Array.isArray(b.images) ? b.images.length : (b.image ? 1 : 0);
+        const cover = getBookCover(b);
+        const thumbHtml = cover
+          ? '<img class="row-thumb" src="' + esc(cover) + '" alt="" />'
+          : '<div class="row-thumb" style="display:flex;align-items:center;justify-content:center;">📖</div>';
 
         const div = document.createElement('div');
         div.className = 'book-row';
         div.innerHTML =
-          '<div>' +
-            '<strong>' + esc(b.titleTa) + '</strong>' +
-            '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + '</div>' +
-            '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
+          '<div class="book-row-left">' +
+            thumbHtml +
+            '<div style="min-width:0;">' +
+              '<strong>' + esc(b.titleTa) + '</strong>' +
+              '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்</div>' +
+              '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
+            '</div>' +
           '</div>' +
           '<div class="row-actions">' +
-            '<button class="qty-btn" onclick="quickStock(\'' + b.id + '\', -1)" title="ஸ்டாக் குறை">-</button>' +
+            '<button type="button" class="btn btn-fb" onclick="copyBookLink(\'' + esc(b.id) + '\')">🔗 லிங்க்</button>' +
+            '<button type="button" class="qty-btn" onclick="quickStock(\'' + esc(b.id) + '\', -1)">-</button>' +
             '<strong>' + st + '</strong>' +
-            '<button class="qty-btn" onclick="quickStock(\'' + b.id + '\', 1)" title="ஸ்டாக் கூட்டு">+</button>' +
-            '<button class="btn btn-gray" onclick="editBook(\'' + b.id + '\')">✏️</button>' +
-            '<button class="btn btn-red" onclick="delBook(\'' + b.id + '\')">✕</button>' +
+            '<button type="button" class="qty-btn" onclick="quickStock(\'' + esc(b.id) + '\', 1)">+</button>' +
+            '<button type="button" class="btn btn-gray" onclick="editBook(\'' + esc(b.id) + '\')">✏️</button>' +
+            '<button type="button" class="btn btn-red" onclick="delBook(\'' + esc(b.id) + '\')">✕</button>' +
           '</div>';
         box.appendChild(div);
       });
     }
 
+    /* Combo Builder (3, 4+ Books) */
+    function renderComboPicker() {
+      const q = (document.getElementById('comboBookSearch').value || '').trim().toLowerCase();
+      const box = document.getElementById('comboBookPicker');
+      const list = booksList.filter(function (b) {
+        return !q || (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q);
+      });
+      box.innerHTML = list.map(function (b) {
+        const checked = selectedComboBookIds.indexOf(b.id) !== -1;
+        const cover = getBookCover(b);
+        const thumb = cover ? '<img class="pick-thumb" src="' + esc(cover) + '" alt="" />' : '<div class="pick-thumb" style="display:flex;align-items:center;justify-content:center;">📖</div>';
+        return '<label class="pick-item">' +
+          '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleComboBook(\'' + esc(b.id) + '\')" />' +
+          thumb +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:700;font-size:0.86rem;">' + esc(b.titleTa) + '</div>' +
+            '<div style="font-size:0.76rem;color:#64748b;">₹' + b.price + ' (MRP ₹' + (b.mrp || b.price) + ') • ஸ்டாக்: ' + getStock(b) + '</div>' +
+          '</div>' +
+        '</label>';
+      }).join('');
+      updateComboCalcInfo();
+    }
+
+    function toggleComboBook(id) {
+      const idx = selectedComboBookIds.indexOf(id);
+      if (idx === -1) selectedComboBookIds.push(id);
+      else selectedComboBookIds.splice(idx, 1);
+      updateComboCalcInfo();
+    }
+
+    function updateComboCalcInfo() {
+      const sel = selectedComboBookIds.map(function (id) { return booksList.find(function (b) { return b.id === id; }); }).filter(Boolean);
+      const sumPrice = sel.reduce(function (s, b) { return s + b.price; }, 0);
+      const sumMrp = sel.reduce(function (s, b) { return s + (b.mrp || b.price); }, 0);
+      document.getElementById('comboCalcInfo').textContent =
+        'தேர்ந்தெடுக்கப்பட்டவை: ' + sel.length + ' புத்தகங்கள் | தனித்தனி மொத்த விலை: ₹' + sumPrice + ' (MRP: ₹' + sumMrp + ')';
+      if (sel.length > 0 && !document.getElementById('cMrp').value) {
+        document.getElementById('cMrp').placeholder = 'மொத்த MRP: ₹' + sumMrp;
+      }
+    }
+
+    function generateInstantComboLink() {
+      if (selectedComboBookIds.length < 2) {
+        alert('குறைந்தது 2 அல்லது அதற்கு மேற்பட்ட புத்தகங்களைத் தேர்ந்தெடுக்கவும்!');
+        return;
+      }
+      const sel = selectedComboBookIds.map(function (id) { return booksList.find(function (b) { return b.id === id; }); }).filter(Boolean);
+      const sumPrice = sel.reduce(function (s, b) { return s + b.price; }, 0);
+      const sumMrp = sel.reduce(function (s, b) { return s + (b.mrp || b.price); }, 0);
+
+      const titleTa = document.getElementById('cTitleTa').value.trim() || (sel.length + ' புத்தகங்கள் சிறப்பு காம்போ');
+      const titleEn = document.getElementById('cTitleEn').value.trim();
+      const price = Number(document.getElementById('cPrice').value) || sumPrice;
+      const mrp = Number(document.getElementById('cMrp').value) || sumMrp;
+      const descTa = document.getElementById('cDescTa').value.trim();
+
+      const params = new URLSearchParams();
+      params.set('bundle', selectedComboBookIds.join(','));
+      params.set('p', String(price));
+      if (mrp > price) params.set('m', String(mrp));
+      params.set('t', titleTa);
+      if (titleEn) params.set('te', titleEn);
+      if (descTa) params.set('d', descTa);
+
+      const url = getBaseSiteUrl() + '?' + params.toString();
+      document.getElementById('instantComboUrl').value = url;
+      document.getElementById('instantComboTest').href = url;
+      document.getElementById('instantComboBox').style.display = 'flex';
+      copyTextSafe(url);
+      showToast('உடனடி FB காம்போ லிங்க் உருவாக்கப்பட்டு காப்பி செய்யப்பட்டது!');
+    }
+
+    function savePermanentCombo() {
+      if (selectedComboBookIds.length < 2) {
+        alert('குறைந்தது 2 புத்தகங்களைத் தேர்ந்தெடுக்கவும்!');
+        return;
+      }
+      const sel = selectedComboBookIds.map(function (id) { return booksList.find(function (b) { return b.id === id; }); }).filter(Boolean);
+      const sumPrice = sel.reduce(function (s, b) { return s + b.price; }, 0);
+      const sumMrp = sel.reduce(function (s, b) { return s + (b.mrp || b.price); }, 0);
+
+      const titleTa = document.getElementById('cTitleTa').value.trim() || (sel.length + ' புத்தகங்கள் காம்போ');
+      const titleEn = document.getElementById('cTitleEn').value.trim() || (sel.length + ' Books Combo');
+      const price = Number(document.getElementById('cPrice').value) || sumPrice;
+      const mrp = Number(document.getElementById('cMrp').value) || sumMrp;
+
+      const comboObj = {
+        id: editComboId || ('c_' + Date.now()),
+        condition: 'combo',
+        category: 'combo',
+        bookIds: selectedComboBookIds.slice(),
+        titleTa: titleTa,
+        titleEn: titleEn,
+        authorTa: sel.length + ' புத்தகங்கள் காம்போ',
+        authorEn: sel.length + ' Books Combo',
+        price: price,
+        mrp: mrp,
+        stock: Math.max(0, Number(document.getElementById('cStock').value) || 0),
+        condNoteTa: document.getElementById('cNoteTa').value.trim(),
+        condNoteEn: '',
+        descTa: document.getElementById('cDescTa').value.trim(),
+        descEn: '',
+        image: currentComboImages[0] || '',
+        images: currentComboImages.slice()
+      };
+
+      if (editComboId) {
+        const idx = combosList.findIndex(function (x) { return x.id === editComboId; });
+        if (idx !== -1) combosList[idx] = comboObj;
+      } else {
+        combosList.unshift(comboObj);
+      }
+
+      persistDraft();
+      renderSavedCombos();
+      resetComboForm();
+      showToast('நிரந்தர காம்போ சேமிக்கப்பட்டது! (GitHub-ல் books.js அப்டேட் செய்யவும்)');
+    }
+
+    function copyComboLink(id) {
+      const url = getBaseSiteUrl() + '?combo=' + encodeURIComponent(id);
+      document.getElementById('instantComboUrl').value = url;
+      document.getElementById('instantComboTest').href = url;
+      document.getElementById('instantComboBox').style.display = 'flex';
+      copyTextSafe(url);
+      showToast('காம்போ லிங்க் காப்பி செய்யப்பட்டது!');
+    }
+
+    function quickComboStock(id, delta) {
+      const c = combosList.find(function (x) { return x.id === id; });
+      if (!c) return;
+      c.stock = Math.max(0, getStock(c) + delta);
+      persistDraft();
+      renderSavedCombos();
+    }
+
+    function editCombo(id) {
+      const c = combosList.find(function (x) { return x.id === id; });
+      if (!c) return;
+      editComboId = id;
+      selectedComboBookIds = Array.isArray(c.bookIds) ? c.bookIds.slice() : [];
+      document.getElementById('cTitleTa').value = c.titleTa || '';
+      document.getElementById('cTitleEn').value = c.titleEn || '';
+      document.getElementById('cPrice').value = c.price || '';
+      document.getElementById('cMrp').value = c.mrp || '';
+      document.getElementById('cStock').value = getStock(c);
+      document.getElementById('cNoteTa').value = c.condNoteTa || '';
+      document.getElementById('cDescTa').value = c.descTa || '';
+
+      currentComboImages = Array.isArray(c.images) ? c.images.slice() : (c.image ? [c.image] : []);
+      renderPhotoStrip('combo');
+      renderComboPicker();
+
+      document.getElementById('comboFormTitle').textContent = '✏️ காம்போவைத் திருத்தவும்';
+      document.getElementById('cSaveBtn').textContent = 'மாற்றத்தைச் சேமி (books.js)';
+      document.getElementById('cCancelBtn').style.display = 'inline-block';
+      window.scrollTo({ top: 140, behavior: 'smooth' });
+    }
+
+    function resetComboForm() {
+      editComboId = null;
+      selectedComboBookIds = [];
+      currentComboImages = [];
+      ['cTitleTa', 'cTitleEn', 'cPrice', 'cMrp', 'cNoteTa', 'cDescTa'].forEach(function (fid) {
+        document.getElementById(fid).value = '';
+      });
+      document.getElementById('cStock').value = '5';
+      renderPhotoStrip('combo');
+      renderComboPicker();
+      document.getElementById('comboFormTitle').textContent = '🎁 பேஸ்புக் விளம்பரக் காம்போ (3, 4 அல்லது பல புத்தகங்கள்)';
+      document.getElementById('cSaveBtn').textContent = '💾 நிரந்தர காம்போவாக சேமி (books.js)';
+      document.getElementById('cCancelBtn').style.display = 'none';
+    }
+
+    function delCombo(id) {
+      if (confirm('இந்த காம்போவை நீக்கவா?')) {
+        combosList = combosList.filter(function (x) { return x.id !== id; });
+        persistDraft();
+        renderSavedCombos();
+        showToast('காம்போ நீக்கப்பட்டது');
+      }
+    }
+
+    function renderSavedCombos() {
+      const box = document.getElementById('savedComboList');
+      if (combosList.length === 0) {
+        box.innerHTML = '<div style="color:#64748b;font-size:0.88rem;">சேமிக்கப்பட்ட காம்போக்கள் இல்லை.</div>';
+        return;
+      }
+      box.innerHTML = combosList.map(function (c) {
+        const st = getStock(c);
+        return '<div class="book-row">' +
+          '<div>' +
+            '<strong>' + esc(c.titleTa) + '</strong>' +
+            '<div style="font-size:0.8rem;color:#64748b;">' + (c.bookIds ? c.bookIds.length : 0) + ' புத்தகங்கள் • ₹' + c.price + ' (MRP ₹' + c.mrp + ')</div>' +
+          '</div>' +
+          '<div class="row-actions">' +
+            '<button type="button" class="btn btn-fb" onclick="copyComboLink(\'' + esc(c.id) + '\')">🔗 லிங்க்</button>' +
+            '<button type="button" class="qty-btn" onclick="quickComboStock(\'' + esc(c.id) + '\', -1)">-</button>' +
+            '<strong>' + st + '</strong>' +
+            '<button type="button" class="qty-btn" onclick="quickComboStock(\'' + esc(c.id) + '\', 1)">+</button>' +
+            '<button type="button" class="btn btn-gray" onclick="editCombo(\'' + esc(c.id) + '\')">✏️</button>' +
+            '<button type="button" class="btn btn-red" onclick="delCombo(\'' + esc(c.id) + '\')">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function copyTextFrom(id) {
+      const el = document.getElementById(id);
+      el.select();
+      copyTextSafe(el.value);
+      showToast('லிங்க் காப்பி செய்யப்பட்டது!');
+    }
+
     function refreshOutput() {
-      const txt = '// உங்கள் கடையின் அமைப்புகள் (Settings)\nconst STORE_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n\n// புத்தகங்களின் பட்டியல்\nconst BOOKS = ' + JSON.stringify(booksList, null, 2) + ';\n// END_OF_BOOKS_JS\n';
+      const txt =
+        '// உங்கள் கடையின் அமைப்புகள் (Settings)\nconst STORE_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n\n' +
+        '// புத்தகங்களின் பட்டியல்\nconst BOOKS = ' + JSON.stringify(booksList, null, 2) + ';\n\n' +
+        '// காம்போ சலுகைகள் (Combos)\nconst COMBOS = ' + JSON.stringify(combosList, null, 2) + ';\n// END_OF_BOOKS_JS\n';
       document.getElementById('codeOutput').value = txt;
     }
 
     function copyCode() {
       const el = document.getElementById('codeOutput');
       el.select();
-      navigator.clipboard.writeText(el.value).then(function () { alert('books.js காப்பி செய்யப்பட்டது! இப்போது GitHub-ல் Paste செய்யவும்.'); });
+      copyTextSafe(el.value);
+      showToast('books.js காப்பி செய்யப்பட்டது! இப்போது GitHub-ல் Paste செய்யவும்.');
     }
 
     function downloadCode() {

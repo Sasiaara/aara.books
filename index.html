@@ -8,15 +8,30 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar" id="announcementBar"></div>
+
+  <!-- Main Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <div class="brand">
+      <a href="./index.html" class="brand" onclick="navigateToHome(event)">
         <span class="brand-logo">📚</span>
         <div>
           <h1 id="brandName">ஆரா புத்தகங்கள்</h1>
           <p id="brandTag" class="brand-sub">பழைய & புதிய புத்தகங்கள்</p>
         </div>
+      </a>
+
+      <div class="header-search-wrap">
+        <input
+          type="search"
+          id="searchInput"
+          class="header-search"
+          placeholder="🔍 புத்தகம் அல்லது ஆசிரியர் பெயரைத் தேடுங்கள்..."
+          oninput="handleSearchInput()"
+        />
       </div>
+
       <div class="header-actions">
         <button type="button" id="langBtn" class="btn-outline" onclick="toggleLang()">EN</button>
         <button type="button" id="cartOpenBtn" class="btn-cart" onclick="openCart()">
@@ -24,41 +39,69 @@
         </button>
       </div>
     </div>
+
+    <!-- Collection Navigation Bar -->
+    <nav class="main-nav">
+      <div class="container nav-scroll" id="mainNav"></div>
+    </nav>
   </header>
 
-  <section class="hero">
+  <!-- Hero Banner (Hidden on Single Product Page) -->
+  <section class="hero" id="heroSection">
     <div class="container hero-inner">
       <div>
         <h2 id="heroTitle">அறிவின் வாசல் — புதிய மற்றும் பழைய புத்தகங்கள்</h2>
         <p id="heroSub">அரிய பழைய நூல்கள் முதல் புதிய பதிப்புகள் வரை மிகக் குறைந்த விலையில்!</p>
       </div>
-      <button type="button" id="sellOldBtn" class="btn-sell" onclick="openSellOldBooks()">
-        📦 பழைய புத்தகங்கள் விற்க
-      </button>
+      <div class="hero-cta-group">
+        <button type="button" class="btn-combo-hero" id="heroComboBtn" onclick="setCollection('combo')">
+          📦 காம்போ சலுகைகள்
+        </button>
+        <button type="button" id="sellOldBtn" class="btn-sell" onclick="openSellOldBooks()">
+          📚 பழைய புத்தகங்கள் விற்க
+        </button>
+      </div>
     </div>
   </section>
 
+  <!-- Main Content -->
   <main class="container main-content">
-    <div class="controls-box">
-      <input type="search" id="searchInput" class="search-box" placeholder="🔍 புத்தகம் அல்லது ஆசிரியர் பெயரைத் தேடுங்கள்..." oninput="renderBooks()" />
-      <div class="cond-tabs" id="condTabs"></div>
-      <div class="cat-pills" id="catPills"></div>
-    </div>
+    <!-- Catalog / Collection View -->
+    <section id="catalogView">
+      <div class="breadcrumb" id="catalogBreadcrumb"></div>
 
-    <div class="results-bar">
-      <span id="resultsCount"></span>
-    </div>
+      <div class="collection-header">
+        <div>
+          <h2 class="collection-title" id="collectionTitle">அனைத்துப் புத்தகங்கள்</h2>
+          <span class="results-count" id="resultsCount"></span>
+        </div>
+        <div class="sort-wrap">
+          <label for="sortSelect" id="sortLabel">வரிசை:</label>
+          <select id="sortSelect" class="sort-select" onchange="renderBooks()"></select>
+        </div>
+      </div>
 
-    <div class="book-grid" id="bookGrid"></div>
+      <div class="controls-box">
+        <div class="cond-tabs" id="condTabs"></div>
+        <div class="cat-pills" id="catPills"></div>
+      </div>
+
+      <div class="book-grid" id="bookGrid"></div>
+    </section>
+
+    <!-- Single Book / Combo Product Page View (?book=... or ?combo=...) -->
+    <section id="productView" style="display:none;"></section>
   </main>
 
-  <div class="modal-backdrop" id="bookModal" onclick="if(event.target===this) closeBookModal()">
-    <div class="modal-card">
-      <button type="button" class="modal-close" onclick="closeBookModal()">✕</button>
-      <div id="modalBody"></div>
+  <!-- Image Zoom Lightbox -->
+  <div class="modal-backdrop" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox-card">
+      <button type="button" class="modal-close" onclick="closeLightbox()">✕</button>
+      <img id="lightboxImg" src="" alt="Book Photo" />
     </div>
   </div>
 
+  <!-- Cart Drawer -->
   <div class="drawer-backdrop" id="cartOverlay" onclick="closeCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="drawer-header">
@@ -90,10 +133,26 @@
     </div>
   </aside>
 
+  <!-- Footer -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p id="footerText">© ஆரா புத்தகங்கள் — பழைய & புதிய புத்தக விற்பனையகம்</p>
-      <a id="footerWhatsApp" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp தொடர்பு</a>
+    <div class="container footer-grid">
+      <div>
+        <h4 id="footerBrand">ஆரா புத்தகங்கள்</h4>
+        <p id="footerText">© ஆரா புத்தகங்கள் — பழைய & புதிய புத்தக விற்பனையகம்</p>
+        <p class="footer-note" id="footerDisclaimer">பழைய புத்தகங்களின் நிலை மற்றும் பதிப்பு குறித்து வாங்குவதற்கு முன் WhatsApp-ல் உறுதி செய்து கொள்ளலாம்.</p>
+      </div>
+      <div>
+        <h4 id="footerLinksTitle">பிரிவுகள்</h4>
+        <div class="footer-links">
+          <a href="?collection=new" onclick="setCollection('new'); return false;" id="flNew">புதிய புத்தகங்கள்</a>
+          <a href="?collection=old" onclick="setCollection('old'); return false;" id="flOld">பழைய புத்தகங்கள்</a>
+          <a href="?collection=combo" onclick="setCollection('combo'); return false;" id="flCombo">காம்போ தொகுப்புகள்</a>
+        </div>
+      </div>
+      <div>
+        <h4 id="footerContactTitle">தொடர்புக்கு</h4>
+        <a id="footerWhatsApp" class="footer-wa-btn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp தொடர்பு</a>
+      </div>
     </div>
   </footer>
 
