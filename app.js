@@ -11,7 +11,7 @@ const STR = {
     brandTag: 'பழைய & புதிய புத்தகங்கள்',
     cartBtnLabel: 'கூடை',
     sellOldBtn: '📦 பழைய புத்தகங்கள் விற்க',
-    searchPh: '🔍 புத்தகம் அல்லது ஆசிரியர் பெயரைத் தேடுங்கள்...',
+    searchPh: '🔍 புத்தகம், ஆசிரியர், மொழிபெயர்ப்பாளர் தேடுங்கள்...',
     navHome: 'முகப்பு',
     condAll: 'அனைத்தும்',
     condNew: '✨ New',
@@ -30,7 +30,9 @@ const STR = {
       selfhelp: 'சுயமுன்னேற்றம்',
       education: 'கல்வி & தேர்வு',
       history: 'வரலாறு & மரபு',
-      kids: 'சிறுவர் நூல்கள்'
+      kids: 'சிறுவர் நூல்கள்',
+      english: 'English',
+      malayalam: 'Malayalam'
     },
     results: 'புத்தகங்கள் உள்ளன',
     newTag: 'New',
@@ -50,6 +52,9 @@ const STR = {
     backStore: '← கடைக்குத் திரும்பு',
     shippingNote: 'டெலிவரி கட்டணம் கூடையில் கணக்கிடப்படும்.',
     qtyLabel: 'எண்ணிக்கை:',
+    authorLabel: 'ஆசிரியர்:',
+    translatorLabel: 'மொழிபெயர்ப்பாளர்:',
+    yearLabel: 'பதிப்பு ஆண்டு:',
     includedBooksTitle: '📚 இந்த காம்போவில் உள்ள புத்தகங்கள்:',
     copyLink: '🔗 லிங்க் காப்பி',
     linkCopied: 'லிங்க் காப்பி செய்யப்பட்டது!',
@@ -85,7 +90,7 @@ const STR = {
     brandTag: 'Old & New Books Store',
     cartBtnLabel: 'Cart',
     sellOldBtn: '📦 Sell Old Books',
-    searchPh: '🔍 Search by book title or author...',
+    searchPh: '🔍 Search by book, author, translator...',
     navHome: 'Home',
     condAll: 'All Books',
     condNew: '✨ New',
@@ -104,7 +109,9 @@ const STR = {
       selfhelp: 'Self-Help',
       education: 'Education & Exams',
       history: 'History & Heritage',
-      kids: 'Kids Books'
+      kids: 'Kids Books',
+      english: 'English',
+      malayalam: 'Malayalam'
     },
     results: 'products',
     newTag: 'New',
@@ -124,6 +131,9 @@ const STR = {
     backStore: '← Back to Store',
     shippingNote: 'Shipping calculated at checkout.',
     qtyLabel: 'Quantity:',
+    authorLabel: 'Author:',
+    translatorLabel: 'Translator:',
+    yearLabel: 'Published Year:',
     includedBooksTitle: '📚 Books Included in this Combo:',
     copyLink: '🔗 Copy Link',
     linkCopied: 'Link copied!',
@@ -240,6 +250,7 @@ function esc(s) {
 function t(k) { return STR[lang][k]; }
 function bookTitle(b) { return (lang === 'ta' ? b.titleTa : b.titleEn) || b.titleTa || b.titleEn || ''; }
 function bookAuthor(b) { return (lang === 'ta' ? b.authorTa : b.authorEn) || b.authorTa || b.authorEn || ''; }
+function bookTranslator(b) { return (lang === 'ta' ? b.translatorTa : b.translatorEn) || b.translatorTa || b.translatorEn || ''; }
 function bookCondNote(b) { return (lang === 'ta' ? b.condNoteTa : b.condNoteEn) || b.condNoteTa || b.condNoteEn || ''; }
 function bookDesc(b) { return (lang === 'ta' ? b.descTa : b.descEn) || b.descTa || b.descEn || ''; }
 
@@ -471,6 +482,9 @@ function renderCardHtml(b) {
   const catNames = b.isCombo
     ? t('comboTag')
     : getBookCats(b).map(function (c) { return t('cats')[c] || c; }).join(' • ');
+  const authorText = bookAuthor(b);
+  const yearText = b.year ? String(b.year).trim() : '';
+  const metaLine = [authorText, yearText].filter(Boolean).join(' • ');
 
   return '<div class="book-card ' + (isOut ? 'out-of-stock' : '') + '">' +
     '<div class="book-cover-wrap" onclick="' + openArg + '">' +
@@ -482,7 +496,7 @@ function renderCardHtml(b) {
     '<div class="book-info">' +
       '<span class="book-cat">' + esc(catNames) + '</span>' +
       '<div class="book-title" onclick="' + openArg + '">' + esc(bookTitle(b)) + '</div>' +
-      (bookAuthor(b) ? '<div class="book-author">' + esc(bookAuthor(b)) + '</div>' : '') +
+      (metaLine ? '<div class="book-author">' + esc(metaLine) + '</div>' : '') +
       '<div class="price-row">' +
         '<span class="price-now">Rs. ' + b.price + '</span>' +
         (saveAmt > 0 ? '<span class="price-mrp">Rs. ' + b.mrp + '</span><span class="save-pill">' + t('saveTag') + saveAmt + '</span>' : '') +
@@ -505,7 +519,9 @@ function renderBooks() {
     const mcat = activeCat === 'all' || itemCats.indexOf(activeCat) !== -1 || (b.isCombo && activeCond === 'combo');
     const mq = !q ||
       (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q) ||
-      (b.authorTa || '').toLowerCase().includes(q) || (b.authorEn || '').toLowerCase().includes(q);
+      (b.authorTa || '').toLowerCase().includes(q) || (b.authorEn || '').toLowerCase().includes(q) ||
+      (b.translatorTa || '').toLowerCase().includes(q) || (b.translatorEn || '').toLowerCase().includes(q) ||
+      String(b.year || '').toLowerCase().includes(q);
     return mc && mcat && mq;
   });
 
@@ -613,6 +629,16 @@ function renderProductDetail(item, startImgIdx) {
       }).join('')
     : '';
 
+  const translatorName = bookTranslator(item);
+  const pubYear = item.year ? String(item.year).trim() : '';
+  let metaDetailsHtml = '';
+  if (translatorName || pubYear) {
+    metaDetailsHtml = '<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.86rem;color:#475569;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;">' +
+      (translatorName ? '<span>🌐 <strong>' + t('translatorLabel') + '</strong> ' + esc(translatorName) + '</span>' : '') +
+      (pubYear ? '<span>📅 <strong>' + t('yearLabel') + '</strong> ' + esc(pubYear) + '</span>' : '') +
+    '</div>';
+  }
+
   document.getElementById('productMainContent').innerHTML =
     '<div class="gallery-box">' +
       '<div class="gallery-main">' + mainVisualHtml + arrowsHtml + '</div>' +
@@ -624,7 +650,8 @@ function renderProductDetail(item, startImgIdx) {
         catTagsHtml +
       '</div>' +
       '<h1 class="detail-title">' + esc(bookTitle(item)) + '</h1>' +
-      (bookAuthor(item) ? '<div class="detail-author">' + esc(bookAuthor(item)) + '</div>' : '') +
+      (bookAuthor(item) ? '<div class="detail-author">✍️ ' + esc(bookAuthor(item)) + '</div>' : '') +
+      metaDetailsHtml +
       '<div class="detail-price-box">' +
         '<span class="detail-price-now">Rs. ' + item.price + '.00</span>' +
         (saveAmt > 0 ? '<span class="detail-price-mrp">Rs. ' + item.mrp + '.00</span><span class="detail-save">' + t('saveTag') + saveAmt + '</span>' : '') +

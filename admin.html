@@ -47,6 +47,8 @@
     .cat-chip input { width: auto; accent-color: #0f766e; cursor: pointer; }
     .cat-chip.checked { background: #f0fdfa; border-color: #0f766e; color: #0f766e; }
 
+    .translator-box { background: #eff6ff; border: 1px dashed #93c5fd; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+
     /* Multi-photo strip */
     .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .photo-card { width: 96px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; background: #fff; text-align: center; }
@@ -100,7 +102,7 @@
       <div class="card">
         <h2 id="formTitle">➕ புதிய புத்தகம் சேர்க்க (பல வகைகள் & பல ஃபோட்டோக்கள்)</h2>
         <form id="bookForm" onsubmit="saveBook(event)">
-          <div class="grid2">
+          <div class="grid3">
             <div class="fg">
               <label>புத்தக நிலை (Condition)</label>
               <select id="bCond">
@@ -108,6 +110,10 @@
                 <option value="old">📜 Used</option>
                 <option value="vintage">🏛️ Vintage</option>
               </select>
+            </div>
+            <div class="fg">
+              <label>பதிப்பு ஆண்டு (Year)</label>
+              <input id="bYear" maxlength="15" placeholder="உதா: 2018" />
             </div>
             <div class="fg">
               <label>ஸ்டாக் எண்ணிக்கை (Stock) *</label>
@@ -125,6 +131,15 @@
             <div class="fg"><label>Book Title (English) *</label><input id="bTitleEn" required /></div>
             <div class="fg"><label>ஆசிரியர் (தமிழ்) *</label><input id="bAuthorTa" required /></div>
             <div class="fg"><label>Author (English) *</label><input id="bAuthorEn" required /></div>
+          </div>
+
+          <!-- Translator inputs (shown automatically when 'மொழிபெயர்ப்பு' is selected) -->
+          <div id="translatorWrap" class="grid2 translator-box" style="display:none;">
+            <div class="fg" style="margin-bottom:0;"><label>🌐 மொழிபெயர்ப்பாளர் (தமிழ்)</label><input id="bTranslatorTa" placeholder="உதா: குளச்சல் மு. யூசுப்" /></div>
+            <div class="fg" style="margin-bottom:0;"><label>🌐 Translator (English)</label><input id="bTranslatorEn" placeholder="e.g. Kulachal Mu. Yusuf" /></div>
+          </div>
+
+          <div class="grid2">
             <div class="fg"><label>விற்பனை விலை (₹) *</label><input type="number" id="bPrice" required min="1" /></div>
             <div class="fg"><label>அசல் விலை / MRP (₹)</label><input type="number" id="bMrp" min="0" /></div>
             <div class="fg"><label>நிலை குறிப்பு (தமிழ்)</label><input id="bNoteTa" placeholder="உதா: நல்ல நிலையில் உள்ளது" /></div>
@@ -275,7 +290,9 @@
       ['selfhelp', 'சுயமுன்னேற்றம்'],
       ['education', 'கல்வி & தேர்வு'],
       ['history', 'வரலாறு & மரபு'],
-      ['kids', 'சிறுவர் நூல்கள்']
+      ['kids', 'சிறுவர் நூல்கள்'],
+      ['english', 'English'],
+      ['malayalam', 'Malayalam']
     ];
     const CAT_MAP = Object.fromEntries(ALL_CATS);
 
@@ -344,6 +361,13 @@
       return 'Used';
     }
 
+    function updateTranslatorVisibility() {
+      const hasTransCat = selectedBookCats.indexOf('translation') !== -1;
+      const hasTransVal = Boolean(document.getElementById('bTranslatorTa').value.trim()) ||
+                          Boolean(document.getElementById('bTranslatorEn').value.trim());
+      document.getElementById('translatorWrap').style.display = (hasTransCat || hasTransVal) ? 'grid' : 'none';
+    }
+
     function renderCatPicker() {
       const box = document.getElementById('bCatPicker');
       box.innerHTML = ALL_CATS.map(function (c) {
@@ -353,6 +377,7 @@
           '<span>' + esc(c[1]) + '</span>' +
         '</label>';
       }).join('');
+      updateTranslatorVisibility();
     }
 
     function toggleBookCat(catKey) {
@@ -525,10 +550,13 @@
         condition: document.getElementById('bCond').value,
         category: selectedBookCats[0],
         categories: selectedBookCats.slice(),
+        year: document.getElementById('bYear').value.trim(),
         titleTa: document.getElementById('bTitleTa').value.trim(),
         titleEn: document.getElementById('bTitleEn').value.trim(),
         authorTa: document.getElementById('bAuthorTa').value.trim(),
         authorEn: document.getElementById('bAuthorEn').value.trim(),
+        translatorTa: document.getElementById('bTranslatorTa').value.trim(),
+        translatorEn: document.getElementById('bTranslatorEn').value.trim(),
         price: Number(document.getElementById('bPrice').value),
         mrp: Number(document.getElementById('bMrp').value) || Number(document.getElementById('bPrice').value),
         stock: Math.max(0, Number(document.getElementById('bStock').value) || 0),
@@ -577,6 +605,10 @@
       if (!b) return;
       editId = id;
       document.getElementById('bCond').value = b.condition || 'old';
+      document.getElementById('bYear').value = b.year || '';
+      document.getElementById('bTranslatorTa').value = b.translatorTa || '';
+      document.getElementById('bTranslatorEn').value = b.translatorEn || '';
+
       selectedBookCats = getBookCats(b);
       renderCatPicker();
 
@@ -613,6 +645,9 @@
       document.getElementById('bookForm').reset();
       document.getElementById('bStock').value = '1';
       document.getElementById('bColor').value = '#8c2d19';
+      document.getElementById('bYear').value = '';
+      document.getElementById('bTranslatorTa').value = '';
+      document.getElementById('bTranslatorEn').value = '';
       selectedBookCats = [];
       renderCatPicker();
       currentBookImages = [];
@@ -643,7 +678,12 @@
 
       const q = (document.getElementById('adminBookSearch').value || '').trim().toLowerCase();
       const filtered = booksList.filter(function (b) {
-        return !q || (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q) || (b.authorTa || '').toLowerCase().includes(q);
+        return !q ||
+          (b.titleTa || '').toLowerCase().includes(q) ||
+          (b.titleEn || '').toLowerCase().includes(q) ||
+          (b.authorTa || '').toLowerCase().includes(q) ||
+          (b.translatorTa || '').toLowerCase().includes(q) ||
+          String(b.year || '').toLowerCase().includes(q);
       });
 
       const box = document.getElementById('bookList');
@@ -655,6 +695,8 @@
         const photoCount = Array.isArray(b.images) ? b.images.length : (b.image ? 1 : 0);
         const cover = getBookCover(b);
         const catTags = getBookCats(b).map(function (c) { return CAT_MAP[c] || c; }).join(', ');
+        const yearTxt = b.year ? (' • 📅 ' + b.year) : '';
+        const transTxt = b.translatorTa ? (' • 🌐 மொ.பெ: ' + b.translatorTa) : '';
         const thumbHtml = cover
           ? '<img class="row-thumb" src="' + esc(cover) + '" alt="" />'
           : '<div class="row-thumb" style="display:flex;align-items:center;justify-content:center;">📖</div>';
@@ -666,7 +708,7 @@
             thumbHtml +
             '<div style="min-width:0;">' +
               '<strong>' + esc(b.titleTa) + '</strong>' +
-              '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்</div>' +
+              '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்' + esc(yearTxt) + esc(transTxt) + '</div>' +
               '<div style="font-size:0.74rem;color:#0f766e;font-weight:600;">🏷️ ' + esc(catTags) + '</div>' +
               '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
             '</div>' +
