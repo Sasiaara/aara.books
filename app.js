@@ -64,11 +64,11 @@ const STR = {
     namePh: 'உங்கள் பெயர் *',
     phonePh: 'தொலைபேசி / WhatsApp எண் *',
     addrPh: 'முழு முகவரி & பின்கோடு *',
-    utrPh: 'UPI பரிவர்த்தனை எண் / UTR (பணம் செலுத்திய பின்)',
     upiScan: 'QR கோடை Scan செய்யவும் அல்லது கீழே அழுத்திப் பணம் செலுத்தவும்:',
     upiPayBtn: '📱 ₹{amt} UPI ஆப்பில் செலுத்த',
     upiCopy: '📋 காப்பி',
     upiCopied: 'UPI ID காப்பி செய்யப்பட்டது!',
+    ssNotice: '📸 பணம் செலுத்திய பிறகு, உங்கள் Screen shot-ஐ WhatsApp-ல் Share செய்யவும்.',
     waBtn: '💬 WhatsApp-ல் ஆர்டர் செய்யவும்',
     footerText: '© ஆரா புத்தகங்கள் — பழைய & புதிய புத்தக விற்பனையகம்',
     footerNote: 'அனைத்துப் படங்களும் புத்தகத்தின் மாதிரிப் படங்களாகும்.',
@@ -135,11 +135,11 @@ const STR = {
     namePh: 'Your Name *',
     phonePh: 'Phone / WhatsApp Number *',
     addrPh: 'Full Address & Pincode *',
-    utrPh: 'UPI Ref / UTR Number (after payment)',
     upiScan: 'Scan QR Code or tap Pay Now using GPay / PhonePe:',
     upiPayBtn: '📱 Pay ₹{amt} via UPI App',
     upiCopy: '📋 Copy',
     upiCopied: 'UPI ID copied!',
+    ssNotice: '📸 After paying, please share your payment screenshot on WhatsApp.',
     waBtn: '💬 Order on WhatsApp',
     footerText: '© Aara Books — Old & New Bookshop',
     footerNote: 'All images are representational.',
@@ -311,7 +311,7 @@ function applyLang() {
   setPh('custName', t('namePh'));
   setPh('custPhone', t('phonePh'));
   setPh('custAddress', t('addrPh'));
-  setPh('custUtr', t('utrPh'));
+  setText('upiScreenshotNotice', t('ssNotice'));
   setText('whatsappOrderBtn', t('waBtn'));
   setText('footerText', t('footerText'));
   setText('footerNote', t('footerNote'));
@@ -811,9 +811,10 @@ function renderCart() {
 
 function togglePayUI() {
   const cfg = getStoreCfg();
-  const pay = document.getElementById('custPay').value;
+  const payEl = document.getElementById('custPay');
+  const pay = payEl ? payEl.value : '';
   const upiBox = document.getElementById('upiBox');
-  const utrInput = document.getElementById('custUtr');
+  const ssNotice = document.getElementById('upiScreenshotNotice');
   const c = calcCartTotals();
 
   if (pay === 'GPay / UPI' && c.total > 0 && cfg.upiId) {
@@ -823,9 +824,9 @@ function togglePayUI() {
     const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
 
     upiBox.style.display = 'grid';
-    utrInput.style.display = 'block';
+    if (ssNotice) ssNotice.style.display = 'block';
     upiBox.innerHTML =
-      '<div style="font-size:0.82rem;font-weight:600;color:#0f766e;">' + t('upiScan') + '</div>' +
+      '<div style="font-size:0.8rem;font-weight:600;color:#0f766e;">' + t('upiScan') + '</div>' +
       '<img class="upi-qr" src="' + qrUrl + '" alt="UPI QR Code" onerror="this.style.display=\'none\'" />' +
       '<div class="upi-id-row">' +
         '<span>UPI ID: <strong>' + esc(cfg.upiId) + '</strong></span>' +
@@ -834,7 +835,7 @@ function togglePayUI() {
       '<a class="btn-upi-pay" href="' + upiUri + '">' + t('upiPayBtn').replace('{amt}', c.total) + '</a>';
   } else {
     upiBox.style.display = 'none';
-    utrInput.style.display = 'none';
+    if (ssNotice) ssNotice.style.display = 'none';
   }
 }
 
@@ -851,7 +852,6 @@ function submitWhatsAppOrder(e) {
   const phone = document.getElementById('custPhone').value.trim();
   const addr = document.getElementById('custAddress').value.trim();
   const pay = document.getElementById('custPay').value;
-  const utr = document.getElementById('custUtr').value.trim();
   const books = getBooksList();
 
   const lines = [];
@@ -874,17 +874,23 @@ function submitWhatsAppOrder(e) {
   if (lines.length === 0) return;
   const c = calcCartTotals();
 
+  const ssLine = (pay === 'GPay / UPI')
+    ? '\n*📸 Payment Screenshot:* (WhatsApp-ல் Share செய்கிறேன்)'
+    : '';
+
   const msg =
     '📚 *' + t('brandName') + ' - New Order*\n\n' +
     lines.join('\n') + '\n\n' +
     '*' + t('delivery') + ':* ' + (c.delivery === 0 ? t('free') : '₹' + c.delivery) + '\n' +
     '*' + t('total') + ':* ₹' + c.total + '\n' +
-    '*Payment:* ' + pay + (utr ? '\n*UPI Ref/UTR:* ' + utr : '') + '\n\n' +
+    '*Payment:* ' + pay + ssLine + '\n\n' +
     '👤 *Name:* ' + name + '\n' +
     '📞 *Phone:* ' + phone + '\n' +
     '📍 *Address:* ' + addr;
 
-  window.open('https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  const waUrl = 'https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent(msg);
+  const win = window.open(waUrl, '_blank', 'noopener');
+  if (!win) window.location.href = waUrl;
 }
 
 function openSellOldBooks() {
@@ -898,7 +904,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
 }
 
 function handleRouteFromUrl() {

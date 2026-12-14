@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ஆரா புத்தகங்கள் | Aara Books</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="announcement-bar" id="topBanner">
@@ -102,7 +102,10 @@
         </select>
 
         <div id="upiBox" class="upi-box" style="display:none;"></div>
-        <input type="text" id="custUtr" maxlength="40" placeholder="UPI பரிவர்த்தனை எண் / UTR (விருப்பம்)" style="display:none;" />
+
+        <div id="upiScreenshotNotice" class="ss-notice" style="display:none;">
+          📸 பணம் செலுத்திய பிறகு, உங்கள் Screen shot-ஐ WhatsApp-ல் Share செய்யவும்.
+        </div>
 
         <button type="submit" id="whatsappOrderBtn" class="btn-whatsapp">
           💬 WhatsApp-ல் ஆர்டர் செய்யவும்
@@ -126,7 +129,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./books.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./books.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
