@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ஆரா புத்தகங்கள் - Admin (Multi-Photo, Single Link & Combo Builder)</title>
+  <title>ஆரா புத்தகங்கள் - Admin (Multi-Photo, Multi-Tag & FB Links)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, "Noto Sans Tamil", sans-serif; }
     body { background: #f8fafc; color: #1e293b; padding: 16px; line-height: 1.5; }
@@ -41,6 +41,12 @@
     .qty-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; font-weight: 800; cursor: pointer; }
     .code-box { width: 100%; height: 220px; font-family: monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; }
 
+    /* Multi-category Tag Picker */
+    .cat-tag-grid { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid #cbd5e1; border-radius: 99px; background: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; user-select: none; margin-bottom: 0; color: #1e293b; }
+    .cat-chip input { width: auto; accent-color: #0f766e; cursor: pointer; }
+    .cat-chip.checked { background: #f0fdfa; border-color: #0f766e; color: #0f766e; }
+
     /* Multi-photo strip */
     .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .photo-card { width: 96px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; background: #fff; text-align: center; }
@@ -54,7 +60,6 @@
     .pick-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: #8c2d19; flex-shrink: 0; }
     .pick-thumb { width: 36px; height: 46px; object-fit: contain; border-radius: 4px; background: #f1f5f9; flex-shrink: 0; border: 1px solid #e2e8f0; }
 
-    /* Link preview box */
     .link-preview-box { margin-top: 10px; margin-bottom: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; display: none; flex-direction: column; gap: 8px; }
     .link-preview-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .link-preview-row input { flex: 1; min-width: 220px; background: #fff; font-size: 0.82rem; font-family: monospace; }
@@ -72,7 +77,6 @@
       <a href="./index.html" class="btn btn-gray">🏪 கடைக்குச் செல்</a>
     </div>
 
-    <!-- Website URL for Generating Facebook Ad Links -->
     <div class="card">
       <div class="fg" style="margin-bottom:0;">
         <label>🌐 உங்கள் வெப்சைட் URL (Facebook Ad லிங்க் உருவாக்க)</label>
@@ -84,7 +88,6 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('books')">📚 புத்தகங்கள் & தனி லிங்க்</button>
       <button type="button" class="tab-btn" onclick="switchTab('combos')">🎁 FB காம்போ லிங்க் (3, 4+ புத்தகங்கள்)</button>
@@ -92,49 +95,45 @@
       <button type="button" class="tab-btn" onclick="switchTab('export')">💾 GitHub Export (books.js)</button>
     </div>
 
-    <!-- TAB 1: SINGLE BOOKS & MULTI-PHOTO -->
+    <!-- TAB 1: SINGLE BOOKS & MULTI-CATEGORY TAGS -->
     <div id="tab-books" style="display:grid;gap:16px;">
       <div class="card">
-        <h2 id="formTitle">➕ புதிய புத்தகம் சேர்க்க (ஒன்றுக்கு மேற்பட்ட ஃபோட்டோக்கள்)</h2>
+        <h2 id="formTitle">➕ புதிய புத்தகம் சேர்க்க (பல வகைகள் & பல ஃபோட்டோக்கள்)</h2>
         <form id="bookForm" onsubmit="saveBook(event)">
           <div class="grid2">
             <div class="fg">
               <label>புத்தக நிலை (Condition)</label>
               <select id="bCond">
-                <option value="new">✨ புதியது (New)</option>
-                <option value="old">📜 பழையது (Old / Used)</option>
-                <option value="vintage">🏛️ விண்டேஜ் (Vintage)</option>
+                <option value="new">✨ New</option>
+                <option value="old">📜 Used</option>
+                <option value="vintage">🏛️ Vintage</option>
               </select>
             </div>
             <div class="fg">
-              <label>பிரிவு (Category)</label>
-              <select id="bCat">
-                <option value="novel">நாவல் & இலக்கியம்</option>
-                <option value="shortstories">சிறுகதைகள்</option>
-                <option value="essays">கட்டுரைகள்</option>
-                <option value="selfhelp">சுயமுன்னேற்றம்</option>
-                <option value="education">கல்வி & தேர்வு</option>
-                <option value="history">வரலாறு & மரபு</option>
-                <option value="kids">சிறுவர் நூல்கள்</option>
-              </select>
+              <label>ஸ்டாக் எண்ணிக்கை (Stock) *</label>
+              <input type="number" id="bStock" value="1" min="0" required />
             </div>
+          </div>
+
+          <div class="fg">
+            <label>🏷️ வகைகள் / Tags (ஒன்றுக்கு மேற்பட்ட வகைகளைத் தேர்வு செய்யலாம்) *</label>
+            <div id="bCatPicker" class="cat-tag-grid"></div>
+          </div>
+
+          <div class="grid2">
             <div class="fg"><label>புத்தகப் பெயர் (தமிழ்) *</label><input id="bTitleTa" required /></div>
             <div class="fg"><label>Book Title (English) *</label><input id="bTitleEn" required /></div>
             <div class="fg"><label>ஆசிரியர் (தமிழ்) *</label><input id="bAuthorTa" required /></div>
             <div class="fg"><label>Author (English) *</label><input id="bAuthorEn" required /></div>
             <div class="fg"><label>விற்பனை விலை (₹) *</label><input type="number" id="bPrice" required min="1" /></div>
             <div class="fg"><label>அசல் விலை / MRP (₹)</label><input type="number" id="bMrp" min="0" /></div>
-            <div class="fg"><label>ஸ்டாக் எண்ணிக்கை (Stock) *</label><input type="number" id="bStock" value="1" min="0" required /></div>
             <div class="fg"><label>நிலை குறிப்பு (தமிழ்)</label><input id="bNoteTa" placeholder="உதா: நல்ல நிலையில் உள்ளது" /></div>
-          </div>
-          <div class="grid2">
             <div class="fg"><label>Condition Note (English)</label><input id="bNoteEn" placeholder="e.g. Good condition" /></div>
-            <div class="fg"><label>அட்டை நிறம் (படம் இல்லாவிட்டால்)</label><input type="color" id="bColor" value="#8c2d19" style="height:40px;" /></div>
           </div>
+          <div class="fg"><label>அட்டை நிறம் (படம் இல்லாவிட்டால்)</label><input type="color" id="bColor" value="#8c2d19" style="height:40px;max-width:160px;" /></div>
           <div class="fg"><label>விளக்கம் (தமிழ்)</label><textarea id="bDescTa" rows="2"></textarea></div>
           <div class="fg"><label>Description (English)</label><textarea id="bDescEn" rows="2"></textarea></div>
 
-          <!-- Multi-Photo Uploader -->
           <div class="fg" style="background:#f8fafc;border:1px dashed #cbd5e1;padding:12px;border-radius:10px;">
             <label>📷 புத்தகப் படங்கள் (ஒரே புத்தகத்திற்கு 2, 3, 4 ஃபோட்டோக்கள் சேர்க்கலாம்)</label>
             <div class="grid2">
@@ -160,7 +159,6 @@
         <h2>📋 புத்தகப் பட்டியல் & தனி புத்தக லிங்க் (Single Book FB Link)</h2>
         <div class="grid3" id="stockSummary"></div>
 
-        <!-- Single Book Link Preview Box -->
         <div id="singleBookLinkBox" class="link-preview-box">
           <strong id="singleBookLinkTitle" style="color:#15803d;font-size:0.86rem;"></strong>
           <div class="link-preview-row">
@@ -175,7 +173,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: COMBO BUILDER (3, 4+ BOOKS) -->
+    <!-- TAB 2: COMBO BUILDER -->
     <div id="tab-combos" style="display:none;gap:16px;">
       <div class="card">
         <h2 id="comboFormTitle">🎁 பேஸ்புக் விளம்பரக் காம்போ (3, 4 அல்லது பல புத்தகங்கள்)</h2>
@@ -196,7 +194,6 @@
         </div>
         <div class="fg"><label>காம்போ விளக்கம் (விருப்பம்)</label><textarea id="cDescTa" rows="2" placeholder="இந்த காம்போவில் உள்ள சிறப்புகள்..."></textarea></div>
 
-        <!-- Optional Custom Combo Photos -->
         <div class="fg" style="background:#f8fafc;border:1px dashed #cbd5e1;padding:12px;border-radius:10px;">
           <label>📷 காம்போ ஃபோட்டோ (விருப்பம் — சேர்க்காவிட்டால் தேர்ந்தெடுத்த புத்தகங்களின் படங்களே தானாகக் காட்டும்)</label>
           <div class="grid2">
@@ -251,7 +248,7 @@
       <div class="card">
         <h2>💾 GitHub-ல் மாற்ற (`books.js`)</h2>
         <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">
-          புதிய புத்தகம், பல ஃபோட்டோக்கள், ஸ்டாக் அல்லது நிரந்தர காம்போ சேமித்த பிறகு, <b>Copy books.js</b> அல்லது <b>Download books.js</b> அழுத்தி உங்கள் GitHub-ல் உள்ள <b>books.js</b> கோப்பில் மாற்றவும்.
+          புதிய புத்தகம், பல வகைகள், பல ஃபோட்டோக்கள், ஸ்டாக் அல்லது நிரந்தர காம்போ சேமித்த பிறகு, <b>Copy books.js</b> அல்லது <b>Download books.js</b> அழுத்தி உங்கள் GitHub-ல் உள்ள <b>books.js</b> கோப்பில் மாற்றவும்.
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button type="button" class="btn btn-green" onclick="copyCode()">📋 Copy books.js</button>
@@ -268,6 +265,20 @@
   <script src="./books.js"></script>
   <script>
     const DRAFT_KEY = 'aara_books_admin_draft_v2';
+    const ALL_CATS = [
+      ['novel', 'நாவல் & இலக்கியம்'],
+      ['shortstories', 'சிறுகதைகள்'],
+      ['essays', 'கட்டுரைகள்'],
+      ['poetry', 'கவிதைகள்'],
+      ['translation', 'மொழிபெயர்ப்பு'],
+      ['spirituality', 'ஆன்மீகம்'],
+      ['selfhelp', 'சுயமுன்னேற்றம்'],
+      ['education', 'கல்வி & தேர்வு'],
+      ['history', 'வரலாறு & மரபு'],
+      ['kids', 'சிறுவர் நூல்கள்']
+    ];
+    const CAT_MAP = Object.fromEntries(ALL_CATS);
+
     let cfg = (typeof STORE_CONFIG !== 'undefined')
       ? JSON.parse(JSON.stringify(STORE_CONFIG))
       : { whatsappNumber: '919876543210', upiId: '', upiName: 'Aara Books', freeShippingAbove: 0, shippingFee: 60 };
@@ -279,6 +290,7 @@
     let currentBookImages = [];
     let currentComboImages = [];
     let selectedComboBookIds = [];
+    let selectedBookCats = [];
 
     try {
       const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
@@ -313,10 +325,41 @@
       return b.image || '';
     }
 
+    function getBookCats(b) {
+      const list = [];
+      if (Array.isArray(b.categories)) {
+        b.categories.forEach(function (c) {
+          if (c && list.indexOf(c) === -1) list.push(c);
+        });
+      }
+      if (b.category && list.indexOf(b.category) === -1) {
+        list.push(b.category);
+      }
+      return list;
+    }
+
     function condLabel(cond) {
-      if (cond === 'new') return 'புதியது';
-      if (cond === 'vintage') return 'விண்டேஜ்';
-      return 'பழையது';
+      if (cond === 'new') return 'New';
+      if (cond === 'vintage') return 'Vintage';
+      return 'Used';
+    }
+
+    function renderCatPicker() {
+      const box = document.getElementById('bCatPicker');
+      box.innerHTML = ALL_CATS.map(function (c) {
+        const isChecked = selectedBookCats.indexOf(c[0]) !== -1;
+        return '<label class="cat-chip ' + (isChecked ? 'checked' : '') + '">' +
+          '<input type="checkbox" ' + (isChecked ? 'checked' : '') + ' onchange="toggleBookCat(\'' + c[0] + '\')" />' +
+          '<span>' + esc(c[1]) + '</span>' +
+        '</label>';
+      }).join('');
+    }
+
+    function toggleBookCat(catKey) {
+      const idx = selectedBookCats.indexOf(catKey);
+      if (idx === -1) selectedBookCats.push(catKey);
+      else selectedBookCats.splice(idx, 1);
+      renderCatPicker();
     }
 
     function copyTextSafe(text) {
@@ -386,7 +429,6 @@
       if (!silent) showToast('அமைப்புகள் சேமிக்கப்பட்டன! (GitHub Export-ல் books.js அப்டேட் செய்யவும்)');
     }
 
-    /* Multi-photo handling */
     function handleMultiPhotos(e, target) {
       const files = Array.from(e.target.files || []);
       if (files.length === 0) return;
@@ -473,10 +515,16 @@
     /* Single Book CRUD */
     function saveBook(e) {
       e.preventDefault();
+      if (selectedBookCats.length === 0) {
+        alert('குறைந்தது ஒரு வகையையாவது (Tag) தேர்வு செய்யவும்!');
+        return;
+      }
+
       const item = {
         id: editId || ('b_' + Date.now()),
         condition: document.getElementById('bCond').value,
-        category: document.getElementById('bCat').value,
+        category: selectedBookCats[0],
+        categories: selectedBookCats.slice(),
         titleTa: document.getElementById('bTitleTa').value.trim(),
         titleEn: document.getElementById('bTitleEn').value.trim(),
         authorTa: document.getElementById('bAuthorTa').value.trim(),
@@ -529,7 +577,9 @@
       if (!b) return;
       editId = id;
       document.getElementById('bCond').value = b.condition || 'old';
-      document.getElementById('bCat').value = b.category || 'novel';
+      selectedBookCats = getBookCats(b);
+      renderCatPicker();
+
       document.getElementById('bTitleTa').value = b.titleTa || '';
       document.getElementById('bTitleEn').value = b.titleEn || '';
       document.getElementById('bAuthorTa').value = b.authorTa || '';
@@ -563,9 +613,11 @@
       document.getElementById('bookForm').reset();
       document.getElementById('bStock').value = '1';
       document.getElementById('bColor').value = '#8c2d19';
+      selectedBookCats = [];
+      renderCatPicker();
       currentBookImages = [];
       renderPhotoStrip('book');
-      document.getElementById('formTitle').textContent = '➕ புதிய புத்தகம் சேர்க்க (ஒன்றுக்கு மேற்பட்ட ஃபோட்டோக்கள்)';
+      document.getElementById('formTitle').textContent = '➕ புதிய புத்தகம் சேர்க்க (பல வகைகள் & பல ஃபோட்டோக்கள்)';
       document.getElementById('bSubmitBtn').textContent = 'புத்தகத்தைச் சேர்';
       document.getElementById('bCancelBtn').style.display = 'none';
     }
@@ -602,6 +654,7 @@
         const badgeText = st <= 0 ? '❌ Out of Stock (0)' : (st <= 2 ? '⚠️ குறைந்த ஸ்டாக்: ' + st : '✅ ஸ்டாக்: ' + st);
         const photoCount = Array.isArray(b.images) ? b.images.length : (b.image ? 1 : 0);
         const cover = getBookCover(b);
+        const catTags = getBookCats(b).map(function (c) { return CAT_MAP[c] || c; }).join(', ');
         const thumbHtml = cover
           ? '<img class="row-thumb" src="' + esc(cover) + '" alt="" />'
           : '<div class="row-thumb" style="display:flex;align-items:center;justify-content:center;">📖</div>';
@@ -614,6 +667,7 @@
             '<div style="min-width:0;">' +
               '<strong>' + esc(b.titleTa) + '</strong>' +
               '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்</div>' +
+              '<div style="font-size:0.74rem;color:#0f766e;font-weight:600;">🏷️ ' + esc(catTags) + '</div>' +
               '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
             '</div>' +
           '</div>' +
@@ -629,7 +683,7 @@
       });
     }
 
-    /* Combo Builder (3, 4+ Books) */
+    /* Combo Builder */
     function renderComboPicker() {
       const q = (document.getElementById('comboBookSearch').value || '').trim().toLowerCase();
       const box = document.getElementById('comboBookPicker');
@@ -874,6 +928,7 @@
     }
 
     loadSettingsUI();
+    renderCatPicker();
     renderList();
     refreshOutput();
   </script>

@@ -24,6 +24,9 @@ const STR = {
       novel: 'நாவல் & இலக்கியம்',
       shortstories: 'சிறுகதைகள்',
       essays: 'கட்டுரைகள்',
+      poetry: 'கவிதைகள்',
+      translation: 'மொழிபெயர்ப்பு',
+      spirituality: 'ஆன்மீகம்',
       selfhelp: 'சுயமுன்னேற்றம்',
       education: 'கல்வி & தேர்வு',
       history: 'வரலாறு & மரபு',
@@ -95,6 +98,9 @@ const STR = {
       novel: 'Novels & Literature',
       shortstories: 'Short Stories',
       essays: 'Essays',
+      poetry: 'Poetry',
+      translation: 'Translation',
+      spirituality: 'Spirituality',
       selfhelp: 'Self-Help',
       education: 'Education & Exams',
       history: 'History & Heritage',
@@ -187,6 +193,19 @@ function getWaNumber() {
 
 function getAllCombos() {
   return (typeof COMBOS !== 'undefined' && Array.isArray(COMBOS)) ? COMBOS : [];
+}
+
+function getBookCats(b) {
+  const list = [];
+  if (Array.isArray(b.categories)) {
+    b.categories.forEach(function (c) {
+      if (c && list.indexOf(c) === -1) list.push(c);
+    });
+  }
+  if (b.category && list.indexOf(b.category) === -1) {
+    list.push(b.category);
+  }
+  return list;
 }
 
 function loadCart() {
@@ -355,10 +374,11 @@ function renderNavAndFilters() {
     vintage: t('condVintage'),
     combo: t('condCombo')
   };
-  setText('collectionTitle', condTitleMap[activeCond] || t('condAll'));
+  const catLabelText = (activeCat !== 'all' && t('cats')[activeCat]) ? (' — ' + t('cats')[activeCat]) : '';
+  setText('collectionTitle', (condTitleMap[activeCond] || t('condAll')) + catLabelText);
   const cb = document.getElementById('collectionBreadcrumb');
   if (cb) {
-    cb.innerHTML = '<span class="crumb-link" onclick="navigateHome()">' + t('navHome') + '</span> › ' + esc(condTitleMap[activeCond] || t('condAll'));
+    cb.innerHTML = '<span class="crumb-link" onclick="navigateHome()">' + t('navHome') + '</span> › ' + esc((condTitleMap[activeCond] || t('condAll')) + catLabelText);
   }
 }
 
@@ -391,6 +411,19 @@ function setCat(c) {
   activeCat = c;
   renderNavAndFilters();
   renderBooks();
+}
+
+function filterByCategory(catKey) {
+  currentDetail = null;
+  activeCond = 'all';
+  activeCat = catKey;
+  document.getElementById('productView').style.display = 'none';
+  document.getElementById('collectionView').style.display = 'block';
+  const url = catKey === 'all' ? window.location.pathname : (window.location.pathname + '?cat=' + encodeURIComponent(catKey));
+  history.pushState({ cat: catKey }, '', url);
+  renderNavAndFilters();
+  renderBooks();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function onSearchInput() {
@@ -435,6 +468,9 @@ function renderCardHtml(b) {
   const condBadge = '<span class="cond-badge ' + condBadgeClass(b.condition) + '">' + condLabel(b.condition) + '</span>';
   const photoBadge = imgs.length > 1 ? '<span class="photo-count-badge">📷 ' + imgs.length + '</span>' : '';
   const openArg = b.isCombo ? "openProductPage('combo','" + esc(b.id) + "')" : "openProductPage('book','" + esc(b.id) + "')";
+  const catNames = b.isCombo
+    ? t('comboTag')
+    : getBookCats(b).map(function (c) { return t('cats')[c] || c; }).join(' • ');
 
   return '<div class="book-card ' + (isOut ? 'out-of-stock' : '') + '">' +
     '<div class="book-cover-wrap" onclick="' + openArg + '">' +
@@ -444,7 +480,7 @@ function renderCardHtml(b) {
         : (saveAmt > 0 ? '<span class="off-badge">-' + Math.round((saveAmt / b.mrp) * 100) + '%</span>' : '')) +
     '</div>' +
     '<div class="book-info">' +
-      '<span class="book-cat">' + esc(b.isCombo ? t('comboTag') : (t('cats')[b.category] || b.category)) + '</span>' +
+      '<span class="book-cat">' + esc(catNames) + '</span>' +
       '<div class="book-title" onclick="' + openArg + '">' + esc(bookTitle(b)) + '</div>' +
       (bookAuthor(b) ? '<div class="book-author">' + esc(bookAuthor(b)) + '</div>' : '') +
       '<div class="price-row">' +
@@ -465,7 +501,8 @@ function renderBooks() {
 
   let list = catalog.filter(function (b) {
     const mc = activeCond === 'all' || b.condition === activeCond;
-    const mcat = activeCat === 'all' || b.category === activeCat || (b.isCombo && activeCond === 'combo');
+    const itemCats = getBookCats(b);
+    const mcat = activeCat === 'all' || itemCats.indexOf(activeCat) !== -1 || (b.isCombo && activeCond === 'combo');
     const mq = !q ||
       (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q) ||
       (b.authorTa || '').toLowerCase().includes(q) || (b.authorEn || '').toLowerCase().includes(q);
@@ -570,6 +607,12 @@ function renderProductDetail(item, startImgIdx) {
     '</div>';
   }
 
+  const catTagsHtml = !item.isCombo
+    ? getBookCats(item).map(function (c) {
+        return '<span onclick="filterByCategory(\'' + esc(c) + '\')" style="font-size:0.76rem;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:3px 9px;border-radius:99px;font-weight:700;cursor:pointer;">' + esc(t('cats')[c] || c) + '</span>';
+      }).join('')
+    : '';
+
   document.getElementById('productMainContent').innerHTML =
     '<div class="gallery-box">' +
       '<div class="gallery-main">' + mainVisualHtml + arrowsHtml + '</div>' +
@@ -578,7 +621,7 @@ function renderProductDetail(item, startImgIdx) {
     '<div class="product-details">' +
       '<div class="detail-badges">' +
         '<span class="detail-badge ' + condBadgeClass(item.condition) + '">' + condLabel(item.condition) + '</span>' +
-        (!item.isCombo ? '<span style="font-size:0.82rem;color:#0f766e;font-weight:700;">' + esc(t('cats')[item.category] || item.category) + '</span>' : '') +
+        catTagsHtml +
       '</div>' +
       '<h1 class="detail-title">' + esc(bookTitle(item)) + '</h1>' +
       (bookAuthor(item) ? '<div class="detail-author">' + esc(bookAuthor(item)) + '</div>' : '') +
@@ -611,7 +654,7 @@ function renderProductDetail(item, startImgIdx) {
       '</div>' +
     '</div>';
 
-  renderRecommendations(item.id);
+  renderRecommendations(item);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -658,10 +701,17 @@ function buyNowDetail() {
   }
 }
 
-function renderRecommendations(excludeId) {
+function renderRecommendations(currentItem) {
+  const excludeId = currentItem.id;
+  const curCats = getBookCats(currentItem);
   const recs = getAllCatalogItems().filter(function (x) {
     return x.id !== excludeId && getStock(x) > 0;
+  }).sort(function (a, b) {
+    const aMatch = getBookCats(a).some(function (c) { return curCats.indexOf(c) !== -1; }) ? 1 : 0;
+    const bMatch = getBookCats(b).some(function (c) { return curCats.indexOf(c) !== -1; }) ? 1 : 0;
+    return bMatch - aMatch;
   }).slice(0, 4);
+
   const sec = document.getElementById('recommendSection');
   if (!sec) return;
   if (recs.length === 0) {
@@ -913,6 +963,7 @@ function handleRouteFromUrl() {
   const comboId = params.get('combo');
   const bundleIds = params.get('bundle');
   const filter = params.get('filter');
+  const catParam = params.get('cat');
   const books = getBooksList();
 
   if (bundleIds) {
@@ -963,6 +1014,7 @@ function handleRouteFromUrl() {
 
   currentDetail = null;
   activeCond = (filter && ['new', 'old', 'vintage', 'combo'].indexOf(filter) !== -1) ? filter : 'all';
+  activeCat = (catParam && STR.ta.cats[catParam]) ? catParam : 'all';
   document.getElementById('productView').style.display = 'none';
   document.getElementById('collectionView').style.display = 'block';
   renderNavAndFilters();
