@@ -5,31 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ஆரா புத்தகங்கள் | Aara Books</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
-  <!-- Top Announcement Bar -->
-  <div class="announcement-bar" id="announcementBar"></div>
+  <div class="announcement-bar" id="topBanner">
+    📚 புதிய & பழைய தமிழ் புத்தகங்கள் — தமிழ்நாடு முழுவதும் டெலிவரி வசதி!
+  </div>
 
-  <!-- Main Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="./index.html" class="brand" onclick="navigateToHome(event)">
+      <div class="brand" onclick="navigateHome()" style="cursor:pointer;">
         <span class="brand-logo">📚</span>
-        <div>
+        <div class="brand-text">
           <h1 id="brandName">ஆரா புத்தகங்கள்</h1>
           <p id="brandTag" class="brand-sub">பழைய & புதிய புத்தகங்கள்</p>
         </div>
-      </a>
+      </div>
 
       <div class="header-search-wrap">
-        <input
-          type="search"
-          id="searchInput"
-          class="header-search"
-          placeholder="🔍 புத்தகம் அல்லது ஆசிரியர் பெயரைத் தேடுங்கள்..."
-          oninput="handleSearchInput()"
-        />
+        <input type="search" id="searchInput" class="search-box" placeholder="🔍 புத்தகம் அல்லது ஆசிரியர் பெயரைத் தேடுங்கள்..." oninput="onSearchInput()" />
       </div>
 
       <div class="header-actions">
@@ -40,68 +34,52 @@
       </div>
     </div>
 
-    <!-- Collection Navigation Bar -->
-    <nav class="main-nav">
-      <div class="container nav-scroll" id="mainNav"></div>
+    <nav class="site-nav">
+      <div class="container nav-inner" id="navBar"></div>
     </nav>
   </header>
 
-  <!-- Hero Banner (Hidden on Single Product Page) -->
-  <section class="hero" id="heroSection">
-    <div class="container hero-inner">
+  <!-- Storefront / Collection View -->
+  <main id="collectionView" class="container main-content">
+    <div class="breadcrumb" id="collectionBreadcrumb"></div>
+
+    <div class="collection-header">
       <div>
-        <h2 id="heroTitle">அறிவின் வாசல் — புதிய மற்றும் பழைய புத்தகங்கள்</h2>
-        <p id="heroSub">அரிய பழைய நூல்கள் முதல் புதிய பதிப்புகள் வரை மிகக் குறைந்த விலையில்!</p>
+        <h2 id="collectionTitle">அனைத்துப் புத்தகங்கள்</h2>
+        <span id="resultsCount" class="results-bar"></span>
       </div>
-      <div class="hero-cta-group">
-        <button type="button" class="btn-combo-hero" id="heroComboBtn" onclick="setCollection('combo')">
-          📦 காம்போ சலுகைகள்
-        </button>
-        <button type="button" id="sellOldBtn" class="btn-sell" onclick="openSellOldBooks()">
-          📚 பழைய புத்தகங்கள் விற்க
-        </button>
+      <div class="sort-wrap">
+        <label for="sortSelect" id="sortLabel">வரிசை:</label>
+        <select id="sortSelect" class="sort-select" onchange="onSortChange()">
+          <option value="featured">சிறப்பு / Featured</option>
+          <option value="price-asc">விலை: குறைவு → அதிகம்</option>
+          <option value="price-desc">விலை: அதிகம் → குறைவு</option>
+          <option value="alpha-asc">பெயர் / A - Z</option>
+          <option value="newest">புதிய வரவு / Newest</option>
+        </select>
       </div>
+    </div>
+
+    <div class="cat-pills" id="catPills"></div>
+    <div class="book-grid" id="bookGrid"></div>
+  </main>
+
+  <!-- Dedicated Single Book / Combo Product View -->
+  <section id="productView" class="container main-content" style="display:none;">
+    <div class="breadcrumb-row">
+      <div class="breadcrumb" id="productBreadcrumb"></div>
+      <button type="button" class="btn-back" id="backToStoreBtn" onclick="navigateHome()">← கடைக்குத் திரும்பு</button>
+    </div>
+
+    <div id="productMainContent" class="product-page-grid"></div>
+
+    <div id="recommendSection" class="recommend-section" style="display:none;">
+      <h3 id="recommendTitle" class="recommend-title">நீங்கள் விரும்பக்கூடிய பிற புத்தகங்கள்</h3>
+      <div class="book-grid" id="recommendGrid"></div>
     </div>
   </section>
 
-  <!-- Main Content -->
-  <main class="container main-content">
-    <!-- Catalog / Collection View -->
-    <section id="catalogView">
-      <div class="breadcrumb" id="catalogBreadcrumb"></div>
-
-      <div class="collection-header">
-        <div>
-          <h2 class="collection-title" id="collectionTitle">அனைத்துப் புத்தகங்கள்</h2>
-          <span class="results-count" id="resultsCount"></span>
-        </div>
-        <div class="sort-wrap">
-          <label for="sortSelect" id="sortLabel">வரிசை:</label>
-          <select id="sortSelect" class="sort-select" onchange="renderBooks()"></select>
-        </div>
-      </div>
-
-      <div class="controls-box">
-        <div class="cond-tabs" id="condTabs"></div>
-        <div class="cat-pills" id="catPills"></div>
-      </div>
-
-      <div class="book-grid" id="bookGrid"></div>
-    </section>
-
-    <!-- Single Book / Combo Product Page View (?book=... or ?combo=...) -->
-    <section id="productView" style="display:none;"></section>
-  </main>
-
-  <!-- Image Zoom Lightbox -->
-  <div class="modal-backdrop" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
-    <div class="lightbox-card">
-      <button type="button" class="modal-close" onclick="closeLightbox()">✕</button>
-      <img id="lightboxImg" src="" alt="Book Photo" />
-    </div>
-  </div>
-
-  <!-- Cart Drawer -->
+  <!-- Cart & Checkout Drawer -->
   <div class="drawer-backdrop" id="cartOverlay" onclick="closeCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="drawer-header">
@@ -117,7 +95,7 @@
         <h4 id="checkoutTitle">டெலிவரி விவரங்கள்</h4>
         <input type="text" id="custName" required maxlength="60" placeholder="உங்கள் பெயர் *" />
         <input type="tel" id="custPhone" required maxlength="15" placeholder="தொலைபேசி / WhatsApp எண் *" />
-        <textarea id="custAddress" rows="2" required maxlength="200" placeholder="முழு முகவரி & பின்கோடு *"></textarea>
+        <textarea id="custAddress" rows="2" required maxlength="220" placeholder="முழு முகவரி & பின்கோடு *"></textarea>
         <select id="custPay" onchange="togglePayUI()">
           <option value="GPay / UPI">📱 GPay / PhonePe / UPI (QR Code)</option>
           <option value="Cash on Delivery">💵 நேரடி பணம் (Cash on Delivery)</option>
@@ -133,32 +111,22 @@
     </div>
   </aside>
 
-  <!-- Footer -->
   <footer class="site-footer">
-    <div class="container footer-grid">
+    <div class="container footer-inner">
       <div>
-        <h4 id="footerBrand">ஆரா புத்தகங்கள்</h4>
         <p id="footerText">© ஆரா புத்தகங்கள் — பழைய & புதிய புத்தக விற்பனையகம்</p>
-        <p class="footer-note" id="footerDisclaimer">பழைய புத்தகங்களின் நிலை மற்றும் பதிப்பு குறித்து வாங்குவதற்கு முன் WhatsApp-ல் உறுதி செய்து கொள்ளலாம்.</p>
+        <p class="footer-note" id="footerNote">அனைத்துப் படங்களும் புத்தகத்தின் மாதிரிப் படங்களாகும்.</p>
       </div>
-      <div>
-        <h4 id="footerLinksTitle">பிரிவுகள்</h4>
-        <div class="footer-links">
-          <a href="?collection=new" onclick="setCollection('new'); return false;" id="flNew">புதிய புத்தகங்கள்</a>
-          <a href="?collection=old" onclick="setCollection('old'); return false;" id="flOld">பழைய புத்தகங்கள்</a>
-          <a href="?collection=combo" onclick="setCollection('combo'); return false;" id="flCombo">காம்போ தொகுப்புகள்</a>
-        </div>
-      </div>
-      <div>
-        <h4 id="footerContactTitle">தொடர்புக்கு</h4>
-        <a id="footerWhatsApp" class="footer-wa-btn" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp தொடர்பு</a>
+      <div class="footer-links">
+        <button type="button" class="btn-sell-footer" id="sellOldFooterBtn" onclick="openSellOldBooks()">📦 பழைய புத்தகங்கள் விற்க</button>
+        <a id="footerWhatsApp" href="#" target="_blank" rel="noopener noreferrer">💬 WhatsApp தொடர்பு</a>
       </div>
     </div>
   </footer>
 
   <div id="toast" class="toast"></div>
 
-  <script src="./books.js"></script>
-  <script src="./app.js"></script>
+  <script src="./books.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
