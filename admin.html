@@ -45,7 +45,6 @@
     .qty-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; font-weight: 800; cursor: pointer; }
     .code-box { width: 100%; height: 220px; font-family: monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; }
 
-    /* Multi-category Tag Picker */
     .cat-tag-grid { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; }
     .cat-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid #cbd5e1; border-radius: 99px; background: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; user-select: none; margin-bottom: 0; color: #1e293b; }
     .cat-chip input { width: auto; accent-color: #0f766e; cursor: pointer; }
@@ -53,14 +52,12 @@
 
     .translator-box { background: #eff6ff; border: 1px dashed #93c5fd; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
 
-    /* Multi-photo strip */
     .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .photo-card { width: 96px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; background: #fff; text-align: center; }
     .photo-card img { width: 100%; height: 95px; object-fit: contain; border-radius: 4px; background: #f8fafc; }
     .photo-card-btns { display: flex; justify-content: space-between; margin-top: 4px; gap: 2px; }
     .photo-mini-btn { flex: 1; font-size: 0.72rem; padding: 3px 2px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px; cursor: pointer; font-weight: 700; }
 
-    /* Combo picker */
     .combo-picker { max-height: 280px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; display: grid; gap: 6px; background: #f8fafc; }
     .pick-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
     .pick-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: #8c2d19; flex-shrink: 0; }
@@ -70,6 +67,7 @@
     .link-preview-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .link-preview-row input { flex: 1; min-width: 220px; background: #fff; font-size: 0.82rem; font-family: monospace; }
 
+    .pwa-status-box { margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; display: none; gap: 6px; }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; font-weight: 600; display: none; z-index: 99; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
     .toast.show { display: block; }
 
@@ -140,7 +138,6 @@
             <div class="fg"><label>Author (English) *</label><input id="bAuthorEn" required /></div>
           </div>
 
-          <!-- Translator inputs (shown automatically when 'மொழிபெயர்ப்பு' is selected) -->
           <div id="translatorWrap" class="grid2 translator-box" style="display:none;">
             <div class="fg" style="margin-bottom:0;"><label>🌐 மொழிபெயர்ப்பாளர் (தமிழ்)</label><input id="bTranslatorTa" placeholder="உதா: குளச்சல் மு. யூசுப்" /></div>
             <div class="fg" style="margin-bottom:0;"><label>🌐 Translator (English)</label><input id="bTranslatorEn" placeholder="e.g. Kulachal Mu. Yusuf" /></div>
@@ -280,14 +277,16 @@
         <textarea id="codeOutput" class="code-box" readonly></textarea>
 
         <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
-          <strong style="font-size:0.9rem;color:#0f172a;">📱 PWA App Icons டவுன்லோட் (ஆண்ட்ராய்டு App-ஆக Install செய்ய):</strong>
+          <strong style="font-size:0.92rem;color:#0f172a;">📱 PWA App Icons & Install சரிபார்ப்பு:</strong>
           <p style="font-size:0.8rem;color:#64748b;margin-top:4px;margin-bottom:8px;">
             கீழே உள்ள இரண்டு பட்டன்களையும் அழுத்தி <b>icon-192.png</b> மற்றும் <b>icon-512.png</b> கோப்புகளை டவுன்லோட் செய்து GitHub-ல் Upload செய்யவும்.
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="downloadPwaIcon(192)">⬇️ Download icon-192.png</button>
             <button type="button" class="btn btn-primary" onclick="downloadPwaIcon(512)">⬇️ Download icon-512.png</button>
+            <button type="button" class="btn btn-blue" onclick="checkPwaStatus()">🔍 PWA Status சரிபார்</button>
           </div>
+          <div id="pwaCheckResult" class="pwa-status-box"></div>
         </div>
       </div>
     </div>
@@ -326,6 +325,13 @@
     let currentComboImages = [];
     let selectedComboBookIds = [];
     let selectedBookCats = [];
+
+    let preloadedSvgImg = null;
+    (function preloadSvgIcon() {
+      const img = new Image();
+      img.onload = function () { preloadedSvgImg = img; };
+      img.src = './icon.svg';
+    })();
 
     try {
       const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
@@ -977,7 +983,9 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([document.getElementById('codeOutput').value], { type: 'text/javascript' }));
       a.download = 'books.js';
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
     }
 
     function resetFromLive() {
@@ -987,7 +995,7 @@
       }
     }
 
-    /* PWA Registration & App Icon Generator */
+    /* PWA Registration, Synchronous Icon Generator & Diagnostics */
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     }
@@ -1018,27 +1026,45 @@
       ctx.fillStyle = '#6d2410';
       ctx.fillRect(0, 0, size, size);
 
-      const img = new Image();
-      img.onload = function () {
-        ctx.drawImage(img, 0, 0, size, size);
-        saveCanvasPng(c, 'icon-' + size + '.png');
-      };
-      img.onerror = function () {
+      if (preloadedSvgImg && preloadedSvgImg.naturalWidth > 0) {
+        ctx.drawImage(preloadedSvgImg, 0, 0, size, size);
+      } else {
         ctx.font = Math.round(size * 0.56) + 'px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('📚', size / 2, size / 2);
-        saveCanvasPng(c, 'icon-' + size + '.png');
-      };
-      img.src = './icon.svg';
+      }
+
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = 'icon-' + size + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('icon-' + size + '.png டவுன்லோட் ஆனது!');
     }
 
-    function saveCanvasPng(canvas, filename) {
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = filename;
-      a.click();
-      showToast(filename + ' டவுன்லோட் ஆனது!');
+    function checkPwaStatus() {
+      const box = document.getElementById('pwaCheckResult');
+      box.style.display = 'grid';
+      box.innerHTML = '⏳ சரிபார்க்கிறது...';
+
+      const files = ['manifest.json', 'admin-manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png'];
+      Promise.all(files.map(function (f) {
+        return fetch('./' + f, { cache: 'no-store' })
+          .then(function (r) { return [f, r.ok]; })
+          .catch(function () { return [f, false]; });
+      })).then(function (results) {
+        const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+        const hasSw = 'serviceWorker' in navigator;
+        let html = '<div>' + (isHttps ? '✅' : '❌') + ' HTTPS இணைப்பு: ' + (isHttps ? 'சரி' : 'இல்லை (https தேவை)') + '</div>';
+        html += '<div>' + (hasSw ? '✅' : '❌') + ' Service Worker வசதி: ' + (hasSw ? 'சரி' : 'ஆதரவு இல்லை') + '</div>';
+        results.forEach(function (item) {
+          html += '<div>' + (item[1] ? '✅ ' + item[0] + ' உள்ளது' : '❌ ' + item[0] + ' காணவில்லை (GitHub-ல் Upload செய்யவும்)') + '</div>';
+        });
+        html += '<div style="margin-top:6px;color:#475569;font-size:0.78rem;">💡 அனைத்தும் ✅ வந்த பிறகு, சாதாரண Google Chrome-ல் (Incognito அல்லாமல்) <b>⋮ → Add to Home screen → Install</b> அழுத்தவும்.</div>';
+        box.innerHTML = html;
+      });
     }
 
     loadSettingsUI();
