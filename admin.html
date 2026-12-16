@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ஆரா புத்தகங்கள் - Admin (Multi-Photo, Multi-Tag & FB Links)</title>
   <meta name="theme-color" content="#8c2d19" />
-<link rel="manifest" href="./admin-manifest.json" />
-<link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./admin-manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, "Noto Sans Tamil", sans-serif; }
     body { background: #f8fafc; color: #1e293b; padding: 16px; line-height: 1.5; }
@@ -79,7 +80,10 @@
   <div class="wrap">
     <div class="top">
       <h1>🛠️ ஆரா புத்தகங்கள் — Admin & FB Link Builder</h1>
-      <a href="./index.html" class="btn btn-gray">🏪 கடைக்குச் செல்</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="adminPwaBtn" class="btn btn-green" style="display:none;" onclick="installAdminPwa()">📲 App Install</button>
+        <a href="./index.html" class="btn btn-gray">🏪 கடைக்குச் செல்</a>
+      </div>
     </div>
 
     <div class="card">
@@ -97,7 +101,7 @@
       <button type="button" class="tab-btn active" onclick="switchTab('books')">📚 புத்தகங்கள் & தனி லிங்க்</button>
       <button type="button" class="tab-btn" onclick="switchTab('combos')">🎁 FB காம்போ லிங்க் (3, 4+ புத்தகங்கள்)</button>
       <button type="button" class="tab-btn" onclick="switchTab('settings')">⚙️ கடை அமைப்புகள்</button>
-      <button type="button" class="tab-btn" onclick="switchTab('export')">💾 GitHub Export (books.js)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('export')">💾 GitHub Export & App Icons</button>
     </div>
 
     <!-- TAB 1: SINGLE BOOKS & MULTI-CATEGORY TAGS -->
@@ -261,7 +265,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: EXPORT BOOKS.JS -->
+    <!-- TAB 4: EXPORT BOOKS.JS & PWA ICONS -->
     <div id="tab-export" style="display:none;gap:16px;">
       <div class="card">
         <h2>💾 GitHub-ல் மாற்ற (`books.js`)</h2>
@@ -274,6 +278,17 @@
           <button type="button" class="btn btn-gray" onclick="resetFromLive()">🔄 பழையதை மீண்டும் ஏற்று</button>
         </div>
         <textarea id="codeOutput" class="code-box" readonly></textarea>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
+          <strong style="font-size:0.9rem;color:#0f172a;">📱 PWA App Icons டவுன்லோட் (ஆண்ட்ராய்டு App-ஆக Install செய்ய):</strong>
+          <p style="font-size:0.8rem;color:#64748b;margin-top:4px;margin-bottom:8px;">
+            கீழே உள்ள இரண்டு பட்டன்களையும் அழுத்தி <b>icon-192.png</b> மற்றும் <b>icon-512.png</b> கோப்புகளை டவுன்லோட் செய்து GitHub-ல் Upload செய்யவும்.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="downloadPwaIcon(192)">⬇️ Download icon-192.png</button>
+            <button type="button" class="btn btn-primary" onclick="downloadPwaIcon(512)">⬇️ Download icon-512.png</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -970,6 +985,60 @@
         localStorage.removeItem(DRAFT_KEY);
         location.reload();
       }
+    }
+
+    /* PWA Registration & App Icon Generator */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+
+    let adminDeferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      adminDeferredPrompt = e;
+      const btn = document.getElementById('adminPwaBtn');
+      if (btn) btn.style.display = 'inline-block';
+    });
+
+    function installAdminPwa() {
+      if (!adminDeferredPrompt) return;
+      adminDeferredPrompt.prompt();
+      adminDeferredPrompt.userChoice.then(function () {
+        adminDeferredPrompt = null;
+        const btn = document.getElementById('adminPwaBtn');
+        if (btn) btn.style.display = 'none';
+      });
+    }
+
+    function downloadPwaIcon(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#6d2410';
+      ctx.fillRect(0, 0, size, size);
+
+      const img = new Image();
+      img.onload = function () {
+        ctx.drawImage(img, 0, 0, size, size);
+        saveCanvasPng(c, 'icon-' + size + '.png');
+      };
+      img.onerror = function () {
+        ctx.font = Math.round(size * 0.56) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('📚', size / 2, size / 2);
+        saveCanvasPng(c, 'icon-' + size + '.png');
+      };
+      img.src = './icon.svg';
+    }
+
+    function saveCanvasPng(canvas, filename) {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = filename;
+      a.click();
+      showToast(filename + ' டவுன்லோட் ஆனது!');
     }
 
     loadSettingsUI();
