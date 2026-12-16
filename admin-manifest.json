@@ -3,7 +3,7 @@
   "short_name": "Aara Admin",
   "description": "ஆரா புத்தகங்கள் ஸ்டாக் & FB லிங்க் மேலாண்மை",
   "start_url": "./admin.html",
-  "scope": "./",
+  "scope": "./admin.html",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#8c2d19",
