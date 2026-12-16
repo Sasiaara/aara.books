@@ -1,0 +1,24 @@
+{
+  "name": "ஆரா புத்தகங்கள் - Admin",
+  "short_name": "Aara Admin",
+  "description": "ஆரா புத்தகங்கள் ஸ்டாக் & FB லிங்க் மேலாண்மை",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#8c2d19",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

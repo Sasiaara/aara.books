@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ஆரா புத்தகங்கள் | Aara Books</title>
+  <meta name="theme-color" content="#8c2d19" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body>
   <div class="announcement-bar" id="topBanner">
@@ -27,6 +30,7 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" id="pwaInstallBtn" class="btn-outline" style="display:none;border-color:#15803d;color:#15803d;background:#f0fdf4;" onclick="installPwaApp()">📲 App</button>
         <button type="button" id="langBtn" class="btn-outline" onclick="toggleLang()">EN</button>
         <button type="button" id="cartOpenBtn" class="btn-cart" onclick="openCart()">
           🛒 <span id="cartBtnLabel">கூடை</span> (<span id="cartCount">0</span>)
@@ -39,7 +43,6 @@
     </nav>
   </header>
 
-  <!-- Storefront / Collection View -->
   <main id="collectionView" class="container main-content">
     <div class="breadcrumb" id="collectionBreadcrumb"></div>
 
@@ -64,7 +67,6 @@
     <div class="book-grid" id="bookGrid"></div>
   </main>
 
-  <!-- Dedicated Single Book / Combo Product View -->
   <section id="productView" class="container main-content" style="display:none;">
     <div class="breadcrumb-row">
       <div class="breadcrumb" id="productBreadcrumb"></div>
@@ -79,7 +81,6 @@
     </div>
   </section>
 
-  <!-- Cart & Checkout Drawer -->
   <div class="drawer-backdrop" id="cartOverlay" onclick="closeCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="drawer-header">
@@ -129,7 +130,28 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./books.js?v=5"></script>
-  <script src="./app.js?v=5"></script>
+  <script src="./books.js?v=9"></script>
+  <script src="./app.js?v=9"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.style.display = 'inline-block';
+    });
+    function installPwaApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        const btn = document.getElementById('pwaInstallBtn');
+        if (btn) btn.style.display = 'none';
+      });
+    }
+  </script>
 </body>
 </html>
