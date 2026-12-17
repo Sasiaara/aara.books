@@ -333,14 +333,34 @@
       img.src = './icon.svg';
     })();
 
-    try {
-      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    // Draft IndexedDB-ல் சேமிக்கப்படுகிறது (localStorage-ன் ~5MB வரம்பு இதற்கு இல்லை)
+    function idb(mode, action) {
+      return new Promise(function (resolve, reject) {
+        const open = indexedDB.open('aara_admin', 1);
+        open.onupgradeneeded = function () { open.result.createObjectStore('kv'); };
+        open.onerror = function () { reject(open.error); };
+        open.onsuccess = function () {
+          const db = open.result;
+          const tx = db.transaction('kv', mode);
+          const req = action(tx.objectStore('kv'));
+          tx.oncomplete = function () { db.close(); resolve(req.result); };
+          tx.onabort = function () { db.close(); reject(tx.error); };
+        };
+      });
+    }
+
+    async function loadDraft() {
+      let saved = null;
+      try { saved = await idb('readonly', function (st) { return st.get(DRAFT_KEY); }); } catch (e) {}
+      if (!saved) {
+        try { saved = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) {}
+      }
       if (saved && Array.isArray(saved.booksList)) {
         cfg = saved.cfg || cfg;
         booksList = saved.booksList;
         combosList = Array.isArray(saved.combosList) ? saved.combosList : combosList;
       }
-    } catch (e) {}
+    }
 
     let toastTimer;
     function showToast(msg) {
@@ -454,8 +474,14 @@
     }
 
     function persistDraft() {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ cfg: cfg, booksList: booksList, combosList: combosList }));
       refreshOutput();
+      idb('readwrite', function (st) {
+        return st.put({ cfg: cfg, booksList: booksList, combosList: combosList }, DRAFT_KEY);
+      }).then(function () {
+        localStorage.removeItem(DRAFT_KEY);
+      }).catch(function (e) {
+        alert('Draft சேமிக்க முடியவில்லை: ' + e + '\nஇப்போதே GitHub Export-ல் books.js-ஐ Download செய்யவும்.');
+      });
     }
 
     function loadSettingsUI() {
@@ -991,7 +1017,9 @@
     function resetFromLive() {
       if (confirm('தற்போது வெப்சைட்டில் உள்ள புத்தகப் பட்டியலை மீண்டும் ஏற்றவா?')) {
         localStorage.removeItem(DRAFT_KEY);
-        location.reload();
+        idb('readwrite', function (st) { return st.delete(DRAFT_KEY); })
+          .then(function () { location.reload(); })
+          .catch(function (e) { alert('பிழை: ' + e); });
       }
     }
 
@@ -1067,10 +1095,14 @@
       });
     }
 
-    loadSettingsUI();
-    renderCatPicker();
-    renderList();
-    refreshOutput();
+    document.body.inert = true;
+    loadDraft().then(function () {
+      loadSettingsUI();
+      renderCatPicker();
+      renderList();
+      refreshOutput();
+      document.body.inert = false;
+    });
   </script>
 </body>
 </html>
