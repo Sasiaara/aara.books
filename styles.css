@@ -562,7 +562,8 @@ body { background: var(--bg); color: var(--ink); line-height: 1.5; }
 @media (max-width: 580px) {
   .header-inner { gap: 8px; padding-top: 8px; padding-bottom: 8px; }
   .brand { flex: 1; min-width: 0; }
-  .brand-logo { font-size: 1.45rem; }
+  .brand-logo { width: 34px; height: 34px; }
+  
   .brand h1 { font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-sub { font-size: 0.66rem; }
   .btn-outline { padding: 6px 8px; font-size: 0.76rem; }
