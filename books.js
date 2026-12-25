@@ -11,6 +11,31 @@ const STORE_CONFIG = {
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
+    "id": "b_1798177320000",
+    "condition": "old",
+    "category": "essays",
+    "categories": [
+      "essays"
+    ],
+    "year": "2021",
+    "titleTa": "பகுத்தறிவின் சிகரம்: பெரியார் ஈ.வெ.ரா",
+    "titleEn": "Pakutharivin Sigaram: Periyar E.V.R.",
+    "authorTa": "ஏ.எஸ்.கே",
+    "authorEn": "A.S.K",
+    "translatorTa": "",
+    "translatorEn": "",
+    "price": 120,
+    "mrp": 150,
+    "stock": 1,
+    "condNoteTa": "நல்ல நிலையில் உள்ளது",
+    "condNoteEn": "Good condition",
+    "descTa": "",
+    "descEn": "",
+    "color": "#8c2d19",
+    "image": "",
+    "images": []
+  },
+  {
     "id": "b_1797740103463",
     "condition": "old",
     "category": "novel",
