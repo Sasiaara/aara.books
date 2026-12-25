@@ -581,7 +581,7 @@ body { background: var(--bg); color: var(--ink); line-height: 1.5; }
   padding: 8px 4px;
   background: #16a34a;
   color: #fff;
-  font-size: 0.78rem;
+  font-size: 0.66rem;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
