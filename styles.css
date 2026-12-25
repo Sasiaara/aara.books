@@ -62,7 +62,14 @@ body { background: var(--bg); color: var(--ink); line-height: 1.5; }
   color: inherit;
 }
 
-.brand-logo { font-size: 1.75rem; flex-shrink: 0; }
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
 .brand-text { min-width: 0; }
 .brand h1 { font-size: 1.15rem; color: var(--primary); line-height: 1.2; }
 .brand-sub { font-size: 0.72rem; color: var(--muted); }
