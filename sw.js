@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aara-books-pwa-v1';
+const CACHE_NAME = 'aara-books-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
