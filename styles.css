@@ -578,10 +578,18 @@ body { background: var(--bg); color: var(--ink); line-height: 1.5; }
   display: block;
   text-align: center;
   margin-top: 8px;
-  padding: 9px;
+  padding: 8px 4px;
   background: #16a34a;
   color: #fff;
+  font-size: 0.78rem;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
   border-radius: 8px;
+}
+
+.add-btn {
+  font-size: 0.8rem;
+  padding: 8px 4px;
+  white-space: nowrap;
 }
