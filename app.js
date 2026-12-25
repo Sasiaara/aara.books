@@ -503,7 +503,9 @@ function renderCardHtml(b) {
       '</div>' +
       (isOut
         ? '<button type="button" class="add-btn" disabled>' + t('outOfStockBtn') + '</button>'
-        : '<button type="button" class="add-btn" onclick="addToCart(\'' + esc(b.id) + '\', 1)">' + t('addToCart') + '</button>') +
+                : '<button type="button" class="add-btn" onclick="addToCart(\'' + esc(b.id) + '\', 1)">' + t('addToCart') + '</button>' +
+          '<a class="wa-order-btn" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(b) + '\nவிலை: ₹' + b.price + '\n\nஇந்தப் புத்தகம் கிடைக்குமா?') + '">💬 WhatsApp-ல் ஆர்டர்</a>') +
+
     '</div>' +
   '</div>';
 }
