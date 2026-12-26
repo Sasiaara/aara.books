@@ -3,10 +3,11 @@ const STORE_CONFIG = {
   "whatsappNumber": "916381734745",
   "upiId": "sasithangaswamy@okhdfcbank",
   "upiName": "Aara Books",
-  "freeShippingAbove": 0,
+  "freeShippingAbove": 1000,
   "shippingFee": 60,
   "siteUrl": "https://sasiaara.github.io/aara.books/index.html"
 };
+
 
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
