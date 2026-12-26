@@ -33,7 +33,7 @@ const BOOKS = [
   "color": "#8c2d19",
   "image": "",
   "images": []
-}
+},
 
   {
     "id": "b_1766729760001",
