@@ -502,10 +502,8 @@ function renderCardHtml(b) {
         (saveAmt > 0 ? '<span class="price-mrp">Rs. ' + b.mrp + '</span><span class="save-pill">' + t('saveTag') + saveAmt + '</span>' : '') +
       '</div>' +
       (isOut
-              (isOut
         ? '<button type="button" class="add-btn" disabled>' + t('outOfStockBtn') + '</button>' +
           '<a class="wa-order-btn" style="background:#d97706 !important;margin-top:6px;" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(b) + '\n\nஇந்தப் புத்தகம் மீண்டும் கிடைத்தால் எனக்குத் தகவல் தரவும்.') + '">📩 கிடைத்தால் சொல்ல</a>'
-
         : '<button type="button" class="add-btn" onclick="addToCart(\'' + esc(b.id) + '\', 1)">' + t('addToCart') + '</button>' +
           '<a class="wa-order-btn" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(b) + '\nவிலை: ₹' + b.price + '\n\nஇந்தப் புத்தகம் கிடைக்குமா?') + '">💬 WhatsApp-ல் ஆர்டர்</a>') +
     '</div>' +
@@ -672,15 +670,13 @@ function renderProductDetail(item, startImgIdx) {
             '<button type="button" onclick="changeDetailQty(1)">+</button>' +
           '</div>' +
         '</div>' : '') +
-            '<div class="detail-actions">' +
+      '<div class="detail-actions">' +
         '<button type="button" class="btn-add-primary" ' + (isOut ? 'disabled' : 'onclick="addDetailToCart()"') + '>' + (isOut ? t('outOfStockBtn') : t('addToCart')) + '</button>' +
         '<button type="button" class="btn-buy-now" ' + (isOut ? 'disabled' : 'onclick="buyNowDetail()"') + '>' + (isOut ? t('outOfStockBtn') : t('buyNow')) + '</button>' +
       '</div>' +
       (!isOut
         ? '<a class="wa-order-btn" style="font-size:0.95rem !important;padding:11px 16px !important;margin-top:8px;" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(item) + '\nவிலை: ₹' + item.price + '\nலிங்க்: ' + window.location.href + '\n\nஇந்தப் புத்தகம் கிடைக்குமா?') + '">💬 WhatsApp-ல் நேரடியாக ஆர்டர் செய்ய</a>'
-                : '<a class="wa-order-btn" style="background:#d97706 !important;font-size:0.95rem !important;padding:11px 16px !important;margin-top:8px;" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(item) + '\nலிங்க்: ' + window.location.href + '\n\nஇந்தப் புத்தகம் மீண்டும் கிடைத்தால் எனக்குத் தகவல் தரவும்.') + '">📩 கிடைத்தால் தகவல் தரவும்</a>') +
-    
-    
+        : '<a class="wa-order-btn" style="background:#d97706 !important;font-size:0.95rem !important;padding:11px 16px !important;margin-top:8px;" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(item) + '\nலிங்க்: ' + window.location.href + '\n\nஇந்தப் புத்தகம் மீண்டும் கிடைத்தால் எனக்குத் தகவல் தரவும்.') + '">📩 கிடைத்தால் தகவல் தரவும்</a>') +
       includedHtml +
       (bookDesc(item) ? '<div class="detail-desc">' + esc(bookDesc(item)) + '</div>' : '') +
       '<div class="share-row">' +
