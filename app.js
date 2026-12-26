@@ -502,7 +502,10 @@ function renderCardHtml(b) {
         (saveAmt > 0 ? '<span class="price-mrp">Rs. ' + b.mrp + '</span><span class="save-pill">' + t('saveTag') + saveAmt + '</span>' : '') +
       '</div>' +
       (isOut
-        ? '<button type="button" class="add-btn" disabled>' + t('outOfStockBtn') + '</button>'
+              (isOut
+        ? '<button type="button" class="add-btn" disabled>' + t('outOfStockBtn') + '</button>' +
+          '<a class="wa-order-btn" style="background:#d97706 !important;margin-top:6px;" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(b) + '\n\nஇந்தப் புத்தகம் மீண்டும் கிடைத்தால் எனக்குத் தகவல் தரவும்.') + '">📩 கிடைத்தால் சொல்ல</a>'
+
         : '<button type="button" class="add-btn" onclick="addToCart(\'' + esc(b.id) + '\', 1)">' + t('addToCart') + '</button>' +
           '<a class="wa-order-btn" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(b) + '\nவிலை: ₹' + b.price + '\n\nஇந்தப் புத்தகம் கிடைக்குமா?') + '">💬 WhatsApp-ல் ஆர்டர்</a>') +
     '</div>' +
