@@ -28,6 +28,7 @@
     label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
     .btn { padding: 9px 13px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-block; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: #8c2d19; color: #fff; }
     .btn-green { background: #15803d; color: #fff; }
     .btn-blue { background: #1d4ed8; color: #fff; }
@@ -67,6 +68,11 @@
     .link-preview-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .link-preview-row input { flex: 1; min-width: 220px; background: #fff; font-size: 0.82rem; font-family: monospace; }
 
+    .gh-status { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; display: none; word-break: break-word; }
+    .gh-status.info { display: block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .gh-status.success { display: block; background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    .gh-status.error { display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
     .pwa-status-box { margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem; display: none; gap: 6px; }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; font-weight: 600; display: none; z-index: 99; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
     .toast.show { display: block; }
@@ -79,6 +85,7 @@
     <div class="top">
       <h1>🛠️ ஆரா புத்தகங்கள் — Admin & FB Link Builder</h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="topGhPushBtn" class="btn btn-primary" onclick="pushToGitHub()">🚀 GitHub Push</button>
         <button type="button" id="adminPwaBtn" class="btn btn-green" style="display:none;" onclick="installAdminPwa()">📲 App Install</button>
         <a href="./index.html" class="btn btn-gray">🏪 கடைக்குச் செல்</a>
       </div>
@@ -93,6 +100,34 @@
         </div>
         <small style="color:#64748b;">உங்கள் நேரடி வெப்சைட் URL (GitHub Pages / Domain) இங்கே இருந்தால், தனி புத்தகம் & காம்போ லிங்க்குகள் சரியாக உருவாகும்.</small>
       </div>
+    </div>
+
+    <!-- GITHUB DIRECT UPLOAD SETTINGS -->
+    <div class="card">
+      <details id="ghSettingsBox">
+        <summary style="cursor:pointer;font-weight:700;color:#8c2d19;font-size:0.95rem;">🔑 GitHub நேரடி அப்லோடு அமைப்புகள் (ஒருமுறை சேமித்தால் போதும்)</summary>
+        <div style="margin-top:12px;">
+          <div class="grid3" style="margin-bottom:0;">
+            <div class="fg"><label>Owner (Username)</label><input id="ghOwner" value="Sasiaara" /></div>
+            <div class="fg"><label>Repository</label><input id="ghRepo" value="aara.books" /></div>
+            <div class="fg"><label>Branch</label><input id="ghBranch" value="main" /></div>
+          </div>
+          <div class="fg">
+            <label>GitHub Personal Access Token (Fine-grained PAT)</label>
+            <input type="password" id="ghToken" placeholder="github_pat_..." />
+            <small style="color:#64748b;">இந்த Token உங்கள் போன்/பிரவுசரில் மட்டுமே சேமிக்கப்படும்; <b>books.js</b> கோப்பில் சேராது.</small>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;">
+            <input type="checkbox" id="ghUploadImages" checked style="width:auto;accent-color:#8c2d19;" />
+            <span>புதிய Base64 படங்களை தானாகவே <b>images/</b> ஃபோல்டரில் அப்லோடு செய்</span>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue" onclick="saveGhSettings()">💾 GitHub அமைப்புகளை சேமி</button>
+            <button type="button" class="btn btn-red" onclick="clearGhToken()">🗑️ Token நீக்கு</button>
+          </div>
+        </div>
+      </details>
+      <div id="ghStatusTop" class="gh-status"></div>
     </div>
 
     <div class="tabs">
@@ -267,14 +302,16 @@
       <div class="card">
         <h2>💾 GitHub-ல் மாற்ற (`books.js`)</h2>
         <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">
-          புதிய புத்தகம், பல வகைகள், பல ஃபோட்டோக்கள், ஸ்டாக் அல்லது நிரந்தர காம்போ சேமித்த பிறகு, <b>Copy books.js</b> அல்லது <b>Download books.js</b> அழுத்தி உங்கள் GitHub-ல் உள்ள <b>books.js</b> கோப்பில் மாற்றவும்.
+          புதிய புத்தகம், பல வகைகள், பல ஃபோட்டோக்கள், ஸ்டாக் அல்லது நிரந்தர காம்போ சேமித்த பிறகு, <b>நேரடியாக GitHub-ல் அப்லோடு செய்</b> பட்டனை அழுத்தவும் (அல்லது <b>Copy / Download books.js</b> பயன்படுத்தலாம்).
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" id="exportGhPushBtn" onclick="pushToGitHub()">🚀 நேரடியாக GitHub-ல் அப்லோடு செய்</button>
           <button type="button" class="btn btn-green" onclick="copyCode()">📋 Copy books.js</button>
           <button type="button" class="btn btn-blue" onclick="downloadCode()">📥 Download books.js</button>
           <button type="button" class="btn btn-gray" onclick="resetFromLive()">🔄 பழையதை மீண்டும் ஏற்று</button>
         </div>
-        <textarea id="codeOutput" class="code-box" readonly></textarea>
+        <div id="ghStatusExport" class="gh-status"></div>
+        <textarea id="codeOutput" class="code-box" readonly style="margin-top:10px;"></textarea>
 
         <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
           <strong style="font-size:0.92rem;color:#0f172a;">📱 PWA App Icons & Install சரிபார்ப்பு:</strong>
@@ -297,6 +334,7 @@
   <script src="./books.js"></script>
   <script>
     const DRAFT_KEY = 'aara_books_admin_draft_v2';
+    const GH_KEY = 'aara_gh_direct_settings_v1';
     const ALL_CATS = [
       ['novel', 'நாவல் & இலக்கியம்'],
       ['shortstories', 'சிறுகதைகள்'],
@@ -368,7 +406,207 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    }
+
+    function setGhStatus(msg, type) {
+      ['ghStatusTop', 'ghStatusExport'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'gh-status ' + (type || 'info');
+      });
+    }
+
+    function loadGhSettings() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(GH_KEY) || '{}'); } catch (e) {}
+      if (saved.owner) document.getElementById('ghOwner').value = saved.owner;
+      if (saved.repo) document.getElementById('ghRepo').value = saved.repo;
+      if (saved.branch) document.getElementById('ghBranch').value = saved.branch;
+      if (saved.token) document.getElementById('ghToken').value = saved.token;
+      if (typeof saved.uploadImages === 'boolean') {
+        document.getElementById('ghUploadImages').checked = saved.uploadImages;
+      }
+      if (!saved.token) {
+        document.getElementById('ghSettingsBox').open = false;
+      }
+    }
+
+    function getGhSettingsFromUI() {
+      return {
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        token: document.getElementById('ghToken').value.trim(),
+        uploadImages: document.getElementById('ghUploadImages').checked
+      };
+    }
+
+    function saveGhSettings() {
+      const data = getGhSettingsFromUI();
+      if (!data.owner || !data.repo || !data.token) {
+        setGhStatus('Owner, Repo, மற்றும் GitHub Token மூன்றையும் உள்ளிடவும்.', 'error');
+        return;
+      }
+      localStorage.setItem(GH_KEY, JSON.stringify(data));
+      document.getElementById('ghSettingsBox').open = false;
+      setGhStatus('✅ GitHub அமைப்புகள் உங்கள் பிரவுசரில் சேமிக்கப்பட்டன.', 'success');
+      showToast('GitHub அமைப்புகள் சேமிக்கப்பட்டன!');
+    }
+
+    function clearGhToken() {
+      if (!confirm('சேமித்த GitHub Token-ஐ நீக்கவா?')) return;
+      document.getElementById('ghToken').value = '';
+      localStorage.removeItem(GH_KEY);
+      setGhStatus('Token நீக்கப்பட்டது.', 'info');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    async function ghApiRequest(url, token, options) {
+      const res = await fetch(url, Object.assign({ cache: 'no-store' }, options, {
+        headers: Object.assign({
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        }, (options && options.headers) || {})
+      }));
+      if (!res.ok) {
+        const errData = await res.json().catch(function () { return {}; });
+        const err = new Error(errData.message || ('GitHub API Error: ' + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    async function ghPutFile(settings, path, base64Content, message, knownSha) {
+      const url = 'https://api.github.com/repos/' + settings.owner + '/' + settings.repo + '/contents/' + path;
+      const body = { message: message, content: base64Content, branch: settings.branch };
+      if (knownSha) body.sha = knownSha;
+      try {
+        return await ghApiRequest(url, settings.token, { method: 'PUT', body: JSON.stringify(body) });
+      } catch (err) {
+        if ((err.status === 422 || err.status === 409) && !knownSha) {
+          const existing = await ghApiRequest(url + '?ref=' + encodeURIComponent(settings.branch), settings.token, { method: 'GET' });
+          body.sha = existing.sha;
+          return ghApiRequest(url, settings.token, { method: 'PUT', body: JSON.stringify(body) });
+        }
+        throw err;
+      }
+    }
+
+    function parseDataImageUrl(dataUrl) {
+      const m = String(dataUrl || '').match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+      if (!m) return null;
+      const rawExt = m[1].toLowerCase();
+      const ext = rawExt === 'jpeg' ? 'jpg' : (rawExt === 'svg+xml' ? 'svg' : rawExt);
+      return { ext: ext, base64: m[2] };
+    }
+
+    async function uploadPendingImages(list, prefix, settings) {
+      let uploaded = 0;
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        const safeId = String(item.id || (prefix + '_' + i)).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        if (Array.isArray(item.images)) {
+          for (let j = 0; j < item.images.length; j++) {
+            const parsed = parseDataImageUrl(item.images[j]);
+            if (parsed) {
+              const path = 'images/' + safeId + '_' + (j + 1) + '.' + parsed.ext;
+              setGhStatus('📷 படம் அப்லோடு ஆகிறது: ' + path + ' ...', 'info');
+              await ghPutFile(settings, path, parsed.base64, 'Upload image ' + path);
+              item.images[j] = './' + path;
+              uploaded++;
+            }
+          }
+          if (item.images.length > 0 && parseDataImageUrl(item.image)) {
+            item.image = item.images[0];
+          }
+        }
+
+        const coverParsed = parseDataImageUrl(item.image);
+        if (coverParsed) {
+          const path = 'images/' + safeId + '_1.' + coverParsed.ext;
+          setGhStatus('📷 அட்டைப் படம் அப்லோடு ஆகிறது: ' + path + ' ...', 'info');
+          await ghPutFile(settings, path, coverParsed.base64, 'Upload cover ' + path);
+          item.image = './' + path;
+          if (Array.isArray(item.images) && item.images.length === 0) item.images.push(item.image);
+          uploaded++;
+        }
+      }
+      return uploaded;
+    }
+
+    async function pushToGitHub() {
+      const settings = getGhSettingsFromUI();
+      if (!settings.token) {
+        document.getElementById('ghSettingsBox').open = true;
+        setGhStatus('முதலில் GitHub Personal Access Token-ஐ உள்ளிட்டு சேமிக்கவும்.', 'error');
+        showToast('GitHub Token தேவை!');
+        return;
+      }
+
+      const btns = [document.getElementById('topGhPushBtn'), document.getElementById('exportGhPushBtn')];
+      btns.forEach(function (b) { if (b) b.disabled = true; });
+
+      try {
+        // Save settings silently on push
+        localStorage.setItem(GH_KEY, JSON.stringify(settings));
+
+        let imgCount = 0;
+        if (settings.uploadImages) {
+          imgCount += await uploadPendingImages(booksList, 'book', settings);
+          imgCount += await uploadPendingImages(combosList, 'combo', settings);
+          if (imgCount > 0) {
+            persistDraft();
+            renderList();
+            renderSavedCombos();
+          }
+        }
+
+        setGhStatus('⏳ GitHub-ல் உள்ள books.js தகவலைப் பெறுகிறது...', 'info');
+        const booksPath = 'books.js';
+        const getUrl = 'https://api.github.com/repos/' + settings.owner + '/' + settings.repo + '/contents/' + booksPath + '?ref=' + encodeURIComponent(settings.branch);
+        let currentSha = null;
+        try {
+          const fileMeta = await ghApiRequest(getUrl, settings.token, { method: 'GET' });
+          currentSha = fileMeta.sha;
+        } catch (err) {
+          if (err.status !== 404) throw err;
+        }
+
+        const updatedText = buildBooksJsText();
+        document.getElementById('codeOutput').value = updatedText;
+        setGhStatus('🚀 books.js GitHub-க்கு அப்லோடு ஆகிறது...', 'info');
+
+        await ghPutFile(
+          settings,
+          booksPath,
+          utf8ToBase64(updatedText),
+          'Update books.js from admin.html (' + booksList.length + ' books, ' + combosList.length + ' combos)',
+          currentSha
+        );
+
+        const imgMsg = imgCount > 0 ? (' + ' + imgCount + ' புதிய படங்கள்') : '';
+        setGhStatus('✅ வெற்றி! books.js' + imgMsg + ' GitHub-ல் அப்டேட் செய்யப்பட்டது. (வெப்சைட்டில் வர 1–2 நிமிடங்கள் ஆகும்.)', 'success');
+        showToast('GitHub அப்லோடு வெற்றி! 🚀');
+      } catch (err) {
+        setGhStatus('❌ பிழை: ' + err.message, 'error');
+        showToast('GitHub அப்லோடு பிழை!');
+      } finally {
+        btns.forEach(function (b) { if (b) b.disabled = false; });
+      }
     }
 
     function esc(s) {
@@ -501,7 +739,7 @@
       cfg.freeShippingAbove = Number(document.getElementById('cfgFree').value) || 0;
       cfg.shippingFee = Number(document.getElementById('cfgFee').value) || 0;
       persistDraft();
-      if (!silent) showToast('அமைப்புகள் சேமிக்கப்பட்டன! (GitHub Export-ல் books.js அப்டேட் செய்யவும்)');
+      if (!silent) showToast('அமைப்புகள் சேமிக்கப்பட்டன! (GitHub Push செய்யவும்)');
     }
 
     function handleMultiPhotos(e, target) {
@@ -628,7 +866,7 @@
       persistDraft();
       renderList();
       resetBookForm();
-      showToast(wasEdit ? 'புத்தகம் புதுப்பிக்கப்பட்டது! (GitHub-ல் books.js அப்டேட் செய்யவும்)' : 'புதிய புத்தகம் சேர்க்கப்பட்டது!');
+      showToast(wasEdit ? 'புத்தகம் புதுப்பிக்கப்பட்டது! (GitHub Push செய்யவும்)' : 'புதிய புத்தகம் சேர்க்கப்பட்டது! (GitHub Push செய்யவும்)');
     }
 
     function quickStock(id, delta) {
@@ -891,7 +1129,7 @@
       persistDraft();
       renderSavedCombos();
       resetComboForm();
-      showToast('நிரந்தர காம்போ சேமிக்கப்பட்டது! (GitHub-ல் books.js அப்டேட் செய்யவும்)');
+      showToast('நிரந்தர காம்போ சேமிக்கப்பட்டது! (GitHub Push செய்யவும்)');
     }
 
     function copyComboLink(id) {
@@ -990,12 +1228,14 @@
       showToast('லிங்க் காப்பி செய்யப்பட்டது!');
     }
 
-    function refreshOutput() {
-      const txt =
-        '// உங்கள் கடையின் அமைப்புகள் (Settings)\nconst STORE_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n\n' +
+    function buildBooksJsText() {
+      return '// உங்கள் கடையின் அமைப்புகள் (Settings)\nconst STORE_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n\n' +
         '// புத்தகங்களின் பட்டியல்\nconst BOOKS = ' + JSON.stringify(booksList, null, 2) + ';\n\n' +
         '// காம்போ சலுகைகள் (Combos)\nconst COMBOS = ' + JSON.stringify(combosList, null, 2) + ';\n// END_OF_BOOKS_JS\n';
-      document.getElementById('codeOutput').value = txt;
+    }
+
+    function refreshOutput() {
+      document.getElementById('codeOutput').value = buildBooksJsText();
     }
 
     function copyCode() {
@@ -1097,6 +1337,7 @@
 
     document.body.inert = true;
     loadDraft().then(function () {
+      loadGhSettings();
       loadSettingsUI();
       renderCatPicker();
       renderList();
