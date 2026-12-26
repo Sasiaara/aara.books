@@ -50,7 +50,7 @@ const STR = {
     addedToast: 'கூடையில் சேர்க்கப்பட்டது!',
     noBooks: 'பொருத்தமான புத்தகங்கள் எதுவும் இல்லை.',
     backStore: '← கடைக்குத் திரும்பு',
-    shippingNote: 'டெலிவரி கட்டணம் கூடையில் கணக்கிடப்படும்.',
+    shippingNote: '🚚 ST Courier & India Post மூலம் பாதுகாப்பான பேக்கிங்குடன் டெலிவரி. (கட்டணம் கூடையில் கணக்கிடப்படும்.)',
     qtyLabel: 'எண்ணிக்கை:',
     authorLabel: 'ஆசிரியர்:',
     translatorLabel: 'மொழிபெயர்ப்பாளர்:',
@@ -129,7 +129,7 @@ const STR = {
     addedToast: 'Added to cart!',
     noBooks: 'No matching books found.',
     backStore: '← Back to Store',
-    shippingNote: 'Shipping calculated at checkout.',
+    shippingNote: '🚚 Safe packing & delivery via ST Courier & India Post. (Shipping calculated at checkout.)',
     qtyLabel: 'Quantity:',
     authorLabel: 'Author:',
     translatorLabel: 'Translator:',
@@ -678,7 +678,8 @@ function renderProductDetail(item, startImgIdx) {
       '</div>' +
       (!isOut
         ? '<a class="wa-order-btn" style="font-size:0.95rem !important;padding:11px 16px !important;margin-top:8px;" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(item) + '\nவிலை: ₹' + item.price + '\nலிங்க்: ' + window.location.href + '\n\nஇந்தப் புத்தகம் கிடைக்குமா?') + '">💬 WhatsApp-ல் நேரடியாக ஆர்டர் செய்ய</a>'
-        : '') +
+                : '<a class="wa-order-btn" style="background:#d97706 !important;font-size:0.95rem !important;padding:11px 16px !important;margin-top:8px;" target="_blank" rel="noopener" href="https://wa.me/' + getWaNumber() + '?text=' + encodeURIComponent('வணக்கம் ஆரா புத்தகங்கள்!\nபுத்தகம்: ' + bookTitle(item) + '\nலிங்க்: ' + window.location.href + '\n\nஇந்தப் புத்தகம் மீண்டும் கிடைத்தால் எனக்குத் தகவல் தரவும்.') + '">📩 கிடைத்தால் தகவல் தரவும்</a>') +
+    
     
       includedHtml +
       (bookDesc(item) ? '<div class="detail-desc">' + esc(bookDesc(item)) + '</div>' : '') +
