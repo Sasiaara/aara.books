@@ -8,38 +8,40 @@ const STORE_CONFIG = {
   "siteUrl": "https://sasiaara.github.io/aara.books/index.html"
 };
 
-
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
-  "id": "b_1766759520000",
-  "condition": "Used / Vintage",
-  "category": "vintage",
-  "categories": ["vintage"],
-  "year": "1991-1992",
-  "titleTa": "சாணக்யா டி.வி. தொடர் (தினமலர் முழுத் தொகுப்பு)",
-  "titleEn": "Chanakya TV Serial (Dinamalar Complete Clipping Compilation)",
-  "authorTa": "தினமலர் (படைப்பு: பிரகாஷ் த்வேதி)",
-  "authorEn": "Dinamalar (Created by Prakash Dwivedi)",
-  "translatorTa": "சௌரி வரதராஜன்",
-  "translatorEn": "Souri Varadarajan",
-  "price": 0,
-  "mrp": 0,
-  "stock": 1,
-  "condNoteTa": "1991–1992 தினமலர் நெல்லை பதிப்பின் அசல் செய்தித்தாள் வெட்டுத் தொகுப்பு; பழமையான காகிதம் என்பதால் லேசான பழுப்பு நிறம் உள்ளது, எழுத்துக்கள் தெளிவாக வாசிக்கக் கூடிய நிலையில் உள்ளன.",
-  "condNoteEn": "Original 1991–1992 Dinamalar (Tirunelveli edition) newspaper clipping compilation; naturally yellowed aged paper, fully readable text.",
-  "descTa": "1991 செப்டம்பர் முதல் 1992 ஆகஸ்ட் வரை தூர்தர்ஷனில் ஒளிபரப்பான புகழ்பெற்ற 'சாணக்யா' டி.வி. தொடரின் முழுக் கதை வசனத் தொகுப்பு. தினமலர் நாளிதழின் சனி மலரில் சௌரி வரதராஜன் தமிழாக்கத்தில் வெளிவந்த முன்னோட்டம் (1-9-91), முதல் பகுதி முதல் இறுதி வாரப் பகுதி (8-8-92) வரையிலான அரிய பொக்கிஷம்.",
-  "descEn": "A rare vintage compilation of the iconic Doordarshan TV serial 'Chanakya', translated into Tamil by Souri Varadarajan and serialized in Dinamalar between September 1991 and August 1992. Includes the special preview (1-9-91), the first episode script, character introductions, Hindi-Tamil glossary, and the final episode (8-8-92).",
-  "color": "#8c2d19",
-  "image": "",
-  "images": []
-},
-
+    "id": "b_1766759520000",
+    "condition": "Used / Vintage",
+    "category": "vintage",
+    "categories": [
+      "vintage"
+    ],
+    "year": "1991-1992",
+    "titleTa": "சாணக்யா டி.வி. தொடர் (தினமலர் முழுத் தொகுப்பு)",
+    "titleEn": "Chanakya TV Serial (Dinamalar Complete Clipping Compilation)",
+    "authorTa": "தினமலர் (படைப்பு: பிரகாஷ் த்வேதி)",
+    "authorEn": "Dinamalar (Created by Prakash Dwivedi)",
+    "translatorTa": "சௌரி வரதராஜன்",
+    "translatorEn": "Souri Varadarajan",
+    "price": 0,
+    "mrp": 0,
+    "stock": 1,
+    "condNoteTa": "1991–1992 தினமலர் நெல்லை பதிப்பின் அசல் செய்தித்தாள் வெட்டுத் தொகுப்பு; பழமையான காகிதம் என்பதால் லேசான பழுப்பு நிறம் உள்ளது, எழுத்துக்கள் தெளிவாக வாசிக்கக் கூடிய நிலையில் உள்ளன.",
+    "condNoteEn": "Original 1991–1992 Dinamalar (Tirunelveli edition) newspaper clipping compilation; naturally yellowed aged paper, fully readable text.",
+    "descTa": "1991 செப்டம்பர் முதல் 1992 ஆகஸ்ட் வரை தூர்தர்ஷனில் ஒளிபரப்பான புகழ்பெற்ற 'சாணக்யா' டி.வி. தொடரின் முழுக் கதை வசனத் தொகுப்பு. தினமலர் நாளிதழின் சனி மலரில் சௌரி வரதராஜன் தமிழாக்கத்தில் வெளிவந்த முன்னோட்டம் (1-9-91), முதல் பகுதி முதல் இறுதி வாரப் பகுதி (8-8-92) வரையிலான அரிய பொக்கிஷம்.",
+    "descEn": "A rare vintage compilation of the iconic Doordarshan TV serial 'Chanakya', translated into Tamil by Souri Varadarajan and serialized in Dinamalar between September 1991 and August 1992. Includes the special preview (1-9-91), the first episode script, character introductions, Hindi-Tamil glossary, and the final episode (8-8-92).",
+    "color": "#8c2d19",
+    "image": "",
+    "images": []
+  },
   {
     "id": "b_1766729760001",
     "condition": "good",
     "category": "law",
-    "categories": ["law"],
+    "categories": [
+      "law"
+    ],
     "year": "2021",
     "titleTa": "தமிழ்நாடு ஊராட்சிகள் சட்டம் 1994",
     "titleEn": "Tamilnadu Panchayats Act 1994",
@@ -62,7 +64,9 @@ const BOOKS = [
     "id": "b_1766729760002",
     "condition": "good",
     "category": "essays",
-    "categories": ["essays"],
+    "categories": [
+      "essays"
+    ],
     "year": "2016",
     "titleTa": "சங்கத் தமிழில் அறிவியல் (தேசியக் கருத்தரங்கக் கட்டுரைகள்)",
     "titleEn": "Sangath Thamizhil Ariviyal (National Seminar Articles)",
@@ -85,7 +89,9 @@ const BOOKS = [
     "id": "b_1766729760003",
     "condition": "good",
     "category": "biography",
-    "categories": ["biography"],
+    "categories": [
+      "biography"
+    ],
     "year": "2025",
     "titleTa": "சுயசரிதை: என் வாழ்க்கைக் காலங்களின் நினைவுகள்",
     "titleEn": "Autobiography: En Vazhkkai Kaalangalin Ninaivugal",
@@ -108,7 +114,9 @@ const BOOKS = [
     "id": "b_1766729760004",
     "condition": "good",
     "category": "history",
-    "categories": ["history"],
+    "categories": [
+      "history"
+    ],
     "year": "",
     "titleTa": "கிறித்தவமும் சாதியும்",
     "titleEn": "Christhavamum Saathiyum",
@@ -131,7 +139,9 @@ const BOOKS = [
     "id": "b_1766729760005",
     "condition": "fair",
     "category": "spirituality",
-    "categories": ["spirituality"],
+    "categories": [
+      "spirituality"
+    ],
     "year": "2009",
     "titleTa": "ஜீவன் முக்தி",
     "titleEn": "Jeevan Mukthi",
@@ -150,7 +160,6 @@ const BOOKS = [
     "image": "",
     "images": []
   },
-
   {
     "id": "b_1798183877866",
     "condition": "vintage",
