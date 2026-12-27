@@ -81,6 +81,33 @@
     .toast.show { display: block; }
 
     @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+    /* மொபைல் திரைக்கான சரியான வடிவமைப்பு */
+@media (max-width: 600px) {
+  .book-item,
+  .book-row,
+  .book-card {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .book-info,
+  .book-details {
+    flex: 1 1 calc(100% - 75px) !important;
+    min-width: 0 !important;
+  }
+
+  .book-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    margin-top: 4px !important;
+  }
+}
+    
   </style>
 </head>
 <body>
