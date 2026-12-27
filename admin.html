@@ -51,6 +51,9 @@
     .cat-chip input { width: auto; accent-color: #0f766e; cursor: pointer; }
     .cat-chip.checked { background: #f0fdfa; border-color: #0f766e; color: #0f766e; }
 
+    .quick-cat-box { margin-top: 8px; padding: 10px; background: #f0fdfa; border: 1px dashed #0f766e; border-radius: 8px; display: none; }
+    .cat-key-pill { display: inline-block; font-family: monospace; font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 2px 7px; border-radius: 6px; border: 1px solid #cbd5e1; }
+
     .translator-box { background: #eff6ff; border: 1px dashed #93c5fd; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
 
     .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -133,6 +136,7 @@
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('books')">📚 புத்தகங்கள் & தனி லிங்க்</button>
       <button type="button" class="tab-btn" onclick="switchTab('combos')">🎁 FB காம்போ லிங்க் (3, 4+ புத்தகங்கள்)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('categories')">🏷️ வகைகள்</button>
       <button type="button" class="tab-btn" onclick="switchTab('settings')">⚙️ கடை அமைப்புகள்</button>
       <button type="button" class="tab-btn" onclick="switchTab('export')">💾 GitHub Export & App Icons</button>
     </div>
@@ -162,8 +166,22 @@
           </div>
 
           <div class="fg">
-            <label>🏷️ வகைகள் / Tags (ஒன்றுக்கு மேற்பட்ட வகைகளைத் தேர்வு செய்யலாம்) *</label>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <label style="margin-bottom:0;">🏷️ வகைகள் / Tags (ஒன்றுக்கு மேற்பட்ட வகைகளைத் தேர்வு செய்யலாம்) *</label>
+              <button type="button" class="btn btn-gray" style="padding:4px 10px;font-size:0.78rem;" onclick="toggleQuickCatBox()">➕ புதிய வகை சேர்</button>
+            </div>
             <div id="bCatPicker" class="cat-tag-grid"></div>
+            <div id="quickCatBox" class="quick-cat-box">
+              <div style="font-size:0.8rem;font-weight:700;color:#0f766e;margin-bottom:6px;">⚡ உடனடியாக புதிய கேட்டகிரி சேர்க்க:</div>
+              <div class="grid2" style="margin-bottom:8px;">
+                <div><input id="qCatTa" placeholder="தமிழ் பெயர் * (உதா: மருத்துவம்)" /></div>
+                <div><input id="qCatEn" placeholder="English Name (உதா: Medical)" /></div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-green" style="padding:6px 12px;font-size:0.8rem;" onclick="addQuickCat()">✅ சேர் & தேர்வு செய்</button>
+                <button type="button" class="btn btn-gray" style="padding:6px 12px;font-size:0.8rem;" onclick="toggleQuickCatBox(false)">மூடு</button>
+              </div>
+            </div>
           </div>
 
           <div class="grid2">
@@ -282,7 +300,42 @@
       </div>
     </div>
 
-    <!-- TAB 3: STORE SETTINGS -->
+    <!-- TAB 3: CATEGORY MANAGER -->
+    <div id="tab-categories" style="display:none;gap:16px;">
+      <div class="card">
+        <h2 id="catFormTitle">🏷️ புதிய கேட்டகிரி (Category) சேர்க்க</h2>
+        <form id="catForm" onsubmit="saveCategoryForm(event)">
+          <div class="grid3" style="margin-bottom:0;">
+            <div class="fg">
+              <label>வகை பெயர் (தமிழ்) *</label>
+              <input id="catTa" required placeholder="உதா: தத்துவம் / மருத்துவம்" />
+            </div>
+            <div class="fg">
+              <label>Category Name (English)</label>
+              <input id="catEn" placeholder="e.g. Philosophy" oninput="autoFillCatKey()" />
+            </div>
+            <div class="fg">
+              <label>Category Key / ID (ஆங்கில எழுத்து மட்டும்)</label>
+              <input id="catKey" placeholder="தானாக உருவாகும் (உதா: philosophy)" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <button type="submit" class="btn btn-primary" id="catSubmitBtn">➕ வகையைச் சேர்</button>
+            <button type="button" class="btn btn-gray" id="catCancelBtn" style="display:none;" onclick="resetCategoryForm()">ரத்து</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin-bottom:0;">📋 அனைத்து வகைகள் (Categories)</h2>
+          <button type="button" class="btn btn-gray" onclick="resetDefaultCategories()">🔄 அடிப்படை வகைகளை மீண்டும் சேர்</button>
+        </div>
+        <div id="categoryManageList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: STORE SETTINGS -->
     <div id="tab-settings" style="display:none;gap:16px;">
       <div class="card">
         <h2>⚙️ கடை அமைப்புகள் (Store Settings)</h2>
@@ -297,12 +350,12 @@
       </div>
     </div>
 
-    <!-- TAB 4: EXPORT BOOKS.JS & PWA ICONS -->
+    <!-- TAB 5: EXPORT BOOKS.JS & PWA ICONS -->
     <div id="tab-export" style="display:none;gap:16px;">
       <div class="card">
         <h2>💾 GitHub-ல் மாற்ற (`books.js`)</h2>
         <p style="font-size:0.85rem;color:#475569;margin-bottom:10px;">
-          புதிய புத்தகம், பல வகைகள், பல ஃபோட்டோக்கள், ஸ்டாக் அல்லது நிரந்தர காம்போ சேமித்த பிறகு, <b>நேரடியாக GitHub-ல் அப்லோடு செய்</b> பட்டனை அழுத்தவும் (அல்லது <b>Copy / Download books.js</b> பயன்படுத்தலாம்).
+          புதிய புத்தகம், புதிய வகைகள், பல ஃபோட்டோக்கள், ஸ்டாக் அல்லது நிரந்தர காம்போ சேமித்த பிறகு, <b>நேரடியாக GitHub-ல் அப்லோடு செய்</b> பட்டனை அழுத்தவும் (அல்லது <b>Copy / Download books.js</b> பயன்படுத்தலாம்).
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
           <button type="button" class="btn btn-primary" id="exportGhPushBtn" onclick="pushToGitHub()">🚀 நேரடியாக GitHub-ல் அப்லோடு செய்</button>
@@ -335,30 +388,56 @@
   <script>
     const DRAFT_KEY = 'aara_books_admin_draft_v2';
     const GH_KEY = 'aara_gh_direct_settings_v1';
-    const ALL_CATS = [
-      ['novel', 'நாவல் & இலக்கியம்'],
-      ['shortstories', 'சிறுகதைகள்'],
-      ['essays', 'கட்டுரைகள்'],
-      ['poetry', 'கவிதைகள்'],
-      ['translation', 'மொழிபெயர்ப்பு'],
-      ['spirituality', 'ஆன்மீகம்'],
-      ['selfhelp', 'சுயமுன்னேற்றம்'],
-      ['education', 'கல்வி & தேர்வு'],
-      ['history', 'வரலாறு & மரபு'],
-      ['kids', 'சிறுவர் நூல்கள்'],
-      ['english', 'English'],
-      ['malayalam', 'Malayalam']
+    const DEFAULT_CATS = [
+      { key: 'novel', ta: 'நாவல் & இலக்கியம்', en: 'Novel & Literature' },
+      { key: 'shortstories', ta: 'சிறுகதைகள்', en: 'Short Stories' },
+      { key: 'essays', ta: 'கட்டுரைகள்', en: 'Essays' },
+      { key: 'poetry', ta: 'கவிதைகள்', en: 'Poetry' },
+      { key: 'translation', ta: 'மொழிபெயர்ப்பு', en: 'Translation' },
+      { key: 'spirituality', ta: 'ஆன்மீகம்', en: 'Spirituality' },
+      { key: 'selfhelp', ta: 'சுயமுன்னேற்றம்', en: 'Self-Help' },
+      { key: 'education', ta: 'கல்வி & தேர்வு', en: 'Education & Exams' },
+      { key: 'history', ta: 'வரலாறு & மரபு', en: 'History & Heritage' },
+      { key: 'kids', ta: 'சிறுவர் நூல்கள்', en: 'Kids Books' },
+      { key: 'english', ta: 'English', en: 'English' },
+      { key: 'malayalam', ta: 'Malayalam', en: 'Malayalam' }
     ];
-    const CAT_MAP = Object.fromEntries(ALL_CATS);
+
+    function normalizeCategories(raw) {
+      if (!Array.isArray(raw)) return [];
+      const seen = {};
+      const out = [];
+      raw.forEach(function (item) {
+        let key = '', ta = '', en = '';
+        if (Array.isArray(item)) {
+          key = String(item[0] || '').trim();
+          ta = String(item[1] || key).trim();
+          en = String(item[2] || '').trim();
+        } else if (item && typeof item === 'object') {
+          key = String(item.key || item.id || '').trim();
+          ta = String(item.ta || item.label || item.nameTa || key).trim();
+          en = String(item.en || item.nameEn || '').trim();
+        }
+        key = key.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        if (!key || !ta || seen[key]) return;
+        seen[key] = true;
+        out.push({ key: key, ta: ta, en: en });
+      });
+      return out;
+    }
 
     let cfg = (typeof STORE_CONFIG !== 'undefined')
       ? JSON.parse(JSON.stringify(STORE_CONFIG))
       : { whatsappNumber: '919876543210', upiId: '', upiName: 'Aara Books', freeShippingAbove: 0, shippingFee: 60 };
     let booksList = (typeof BOOKS !== 'undefined' && Array.isArray(BOOKS)) ? JSON.parse(JSON.stringify(BOOKS)) : [];
     let combosList = (typeof COMBOS !== 'undefined' && Array.isArray(COMBOS)) ? JSON.parse(JSON.stringify(COMBOS)) : [];
+    let categoriesList = (typeof CATEGORIES !== 'undefined' && Array.isArray(CATEGORIES) && CATEGORIES.length > 0)
+      ? normalizeCategories(CATEGORIES)
+      : JSON.parse(JSON.stringify(DEFAULT_CATS));
 
     let editId = null;
     let editComboId = null;
+    let editCatKey = null;
     let currentBookImages = [];
     let currentComboImages = [];
     let selectedComboBookIds = [];
@@ -397,6 +476,9 @@
         cfg = saved.cfg || cfg;
         booksList = saved.booksList;
         combosList = Array.isArray(saved.combosList) ? saved.combosList : combosList;
+        if (Array.isArray(saved.categoriesList) && saved.categoriesList.length > 0) {
+          categoriesList = normalizeCategories(saved.categoriesList);
+        }
       }
     }
 
@@ -561,7 +643,6 @@
       btns.forEach(function (b) { if (b) b.disabled = true; });
 
       try {
-        // Save settings silently on push
         localStorage.setItem(GH_KEY, JSON.stringify(settings));
 
         let imgCount = 0;
@@ -637,6 +718,27 @@
       return list;
     }
 
+    function getCatLabel(key) {
+      const found = categoriesList.find(function (c) { return c.key === key; });
+      return found ? found.ta : key;
+    }
+
+    function makeUniqueCatKey(rawInput, enInput) {
+      let base = (rawInput || enInput || '').trim().toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '')
+        .replace(/^[_-]+|[_-]+$/g, '');
+      if (!base) {
+        base = 'cat_' + Date.now().toString(36);
+      }
+      let key = base;
+      let counter = 2;
+      while (categoriesList.some(function (c) { return c.key === key; })) {
+        key = base + '_' + counter;
+        counter++;
+      }
+      return key;
+    }
+
     function condLabel(cond) {
       if (cond === 'new') return 'New';
       if (cond === 'vintage') return 'Vintage';
@@ -652,11 +754,11 @@
 
     function renderCatPicker() {
       const box = document.getElementById('bCatPicker');
-      box.innerHTML = ALL_CATS.map(function (c) {
-        const isChecked = selectedBookCats.indexOf(c[0]) !== -1;
+      box.innerHTML = categoriesList.map(function (c) {
+        const isChecked = selectedBookCats.indexOf(c.key) !== -1;
         return '<label class="cat-chip ' + (isChecked ? 'checked' : '') + '">' +
-          '<input type="checkbox" ' + (isChecked ? 'checked' : '') + ' onchange="toggleBookCat(\'' + c[0] + '\')" />' +
-          '<span>' + esc(c[1]) + '</span>' +
+          '<input type="checkbox" ' + (isChecked ? 'checked' : '') + ' onchange="toggleBookCat(\'' + esc(c.key) + '\')" />' +
+          '<span>' + esc(c.ta) + '</span>' +
         '</label>';
       }).join('');
       updateTranslatorVisibility();
@@ -667,6 +769,189 @@
       if (idx === -1) selectedBookCats.push(catKey);
       else selectedBookCats.splice(idx, 1);
       renderCatPicker();
+    }
+
+    /* Quick Category Add inside Book Form */
+    function toggleQuickCatBox(forceState) {
+      const box = document.getElementById('quickCatBox');
+      const show = (typeof forceState === 'boolean') ? forceState : (box.style.display !== 'block');
+      box.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('qCatTa').focus();
+      } else {
+        document.getElementById('qCatTa').value = '';
+        document.getElementById('qCatEn').value = '';
+      }
+    }
+
+    function addQuickCat() {
+      const ta = document.getElementById('qCatTa').value.trim();
+      const en = document.getElementById('qCatEn').value.trim();
+      if (!ta) {
+        alert('வகையின் தமிழ் பெயரை உள்ளிடவும்!');
+        document.getElementById('qCatTa').focus();
+        return;
+      }
+      const key = makeUniqueCatKey('', en);
+      categoriesList.push({ key: key, ta: ta, en: en || ta });
+      if (selectedBookCats.indexOf(key) === -1) selectedBookCats.push(key);
+      persistDraft();
+      renderCatPicker();
+      renderCategoriesTab();
+      toggleQuickCatBox(false);
+      showToast('புதிய வகை "' + ta + '" சேர்க்கப்பட்டது!');
+    }
+
+    /* Full Category Management Tab */
+    function autoFillCatKey() {
+      if (editCatKey) return;
+      const en = document.getElementById('catEn').value.trim().toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '')
+        .replace(/^[_-]+|[_-]+$/g, '');
+      document.getElementById('catKey').value = en;
+    }
+
+    function saveCategoryForm(e) {
+      e.preventDefault();
+      const ta = document.getElementById('catTa').value.trim();
+      const en = document.getElementById('catEn').value.trim();
+      const rawKey = document.getElementById('catKey').value.trim();
+      if (!ta) return;
+
+      if (editCatKey) {
+        const idx = categoriesList.findIndex(function (c) { return c.key === editCatKey; });
+        if (idx !== -1) {
+          categoriesList[idx].ta = ta;
+          categoriesList[idx].en = en || ta;
+        }
+        showToast('வகை புதுப்பிக்கப்பட்டது! (GitHub Push செய்யவும்)');
+      } else {
+        const cleanManual = rawKey.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        if (rawKey && !cleanManual) {
+          alert('Category Key-ல் ஆங்கில எழுத்துகள் / எண்கள் மட்டுமே இருக்க வேண்டும்.');
+          return;
+        }
+        if (cleanManual && categoriesList.some(function (c) { return c.key === cleanManual; })) {
+          alert('"' + cleanManual + '" என்ற Key ஏற்கனவே உள்ளது! வேறு Key கொடுக்கவும்.');
+          return;
+        }
+        const key = cleanManual || makeUniqueCatKey('', en);
+        categoriesList.push({ key: key, ta: ta, en: en || ta });
+        showToast('புதிய வகை சேர்க்கப்பட்டது! (GitHub Push செய்யவும்)');
+      }
+
+      persistDraft();
+      renderCatPicker();
+      renderList();
+      renderCategoriesTab();
+      resetCategoryForm();
+    }
+
+    function editCategory(key) {
+      const cat = categoriesList.find(function (c) { return c.key === key; });
+      if (!cat) return;
+      editCatKey = key;
+      document.getElementById('catTa').value = cat.ta;
+      document.getElementById('catEn').value = cat.en || '';
+      document.getElementById('catKey').value = cat.key;
+      document.getElementById('catKey').disabled = true;
+      document.getElementById('catFormTitle').textContent = '✏️ வகையைத் திருத்தவும்';
+      document.getElementById('catSubmitBtn').textContent = 'மாற்றத்தைச் சேமி';
+      document.getElementById('catCancelBtn').style.display = 'inline-block';
+      window.scrollTo({ top: 140, behavior: 'smooth' });
+    }
+
+    function resetCategoryForm() {
+      editCatKey = null;
+      document.getElementById('catForm').reset();
+      document.getElementById('catKey').disabled = false;
+      document.getElementById('catFormTitle').textContent = '🏷️ புதிய கேட்டகிரி (Category) சேர்க்க';
+      document.getElementById('catSubmitBtn').textContent = '➕ வகையைச் சேர்';
+      document.getElementById('catCancelBtn').style.display = 'none';
+    }
+
+    function moveCategory(idx, dir) {
+      const to = idx + dir;
+      if (to < 0 || to >= categoriesList.length) return;
+      const tmp = categoriesList[idx];
+      categoriesList[idx] = categoriesList[to];
+      categoriesList[to] = tmp;
+      persistDraft();
+      renderCatPicker();
+      renderCategoriesTab();
+    }
+
+    function deleteCategory(key) {
+      if (categoriesList.length <= 1) {
+        alert('குறைந்தது ஒரு வகையாவது இருக்க வேண்டும்.');
+        return;
+      }
+      const cat = categoriesList.find(function (c) { return c.key === key; });
+      const usedCount = booksList.filter(function (b) { return getBookCats(b).indexOf(key) !== -1; }).length;
+      const msg = usedCount > 0
+        ? ('"' + (cat ? cat.ta : key) + '" வகை ' + usedCount + ' புத்தகங்களில் உள்ளது. நீக்கினால் அந்தப் புத்தகங்களிலிருந்தும் இந்த வகை நீக்கப்படும். தொடரவா?')
+        : ('"' + (cat ? cat.ta : key) + '" வகையை நீக்கவா?');
+      if (!confirm(msg)) return;
+
+      categoriesList = categoriesList.filter(function (c) { return c.key !== key; });
+      selectedBookCats = selectedBookCats.filter(function (k) { return k !== key; });
+      if (usedCount > 0) {
+        booksList.forEach(function (b) {
+          if (Array.isArray(b.categories)) {
+            b.categories = b.categories.filter(function (k) { return k !== key; });
+          }
+          if (b.category === key) {
+            b.category = (Array.isArray(b.categories) && b.categories[0]) ? b.categories[0] : '';
+          }
+        });
+      }
+      if (editCatKey === key) resetCategoryForm();
+      persistDraft();
+      renderCatPicker();
+      renderList();
+      renderCategoriesTab();
+      showToast('வகை நீக்கப்பட்டது');
+    }
+
+    function resetDefaultCategories() {
+      if (!confirm('அடிப்படை 12 வகைகளில் விடுபட்டவற்றை மீண்டும் சேர்க்கவா? (நீங்கள் புதிதாகச் சேர்த்த வகைகள் அழியாது)')) return;
+      DEFAULT_CATS.forEach(function (def) {
+        if (!categoriesList.some(function (c) { return c.key === def.key; })) {
+          categoriesList.push(JSON.parse(JSON.stringify(def)));
+        }
+      });
+      persistDraft();
+      renderCatPicker();
+      renderCategoriesTab();
+      showToast('அடிப்படை வகைகள் சரிபார்க்கப்பட்டன!');
+    }
+
+    function renderCategoriesTab() {
+      const box = document.getElementById('categoryManageList');
+      if (!box) return;
+      if (categoriesList.length === 0) {
+        box.innerHTML = '<div style="color:#64748b;font-size:0.88rem;">வகைகள் எதுவும் இல்லை.</div>';
+        return;
+      }
+      box.innerHTML = categoriesList.map(function (c, idx) {
+        const count = booksList.filter(function (b) { return getBookCats(b).indexOf(c.key) !== -1; }).length;
+        return '<div class="book-row">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<strong>' + esc(c.ta) + '</strong>' +
+            (c.en && c.en !== c.ta ? ' <span style="color:#64748b;font-size:0.85rem;">(' + esc(c.en) + ')</span>' : '') +
+            '<div style="margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+              '<span class="cat-key-pill">key: ' + esc(c.key) + '</span>' +
+              '<span style="font-size:0.78rem;color:#0f766e;font-weight:700;">📚 ' + count + ' புத்தகங்கள்</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="row-actions">' +
+            '<button type="button" class="qty-btn" onclick="moveCategory(' + idx + ',-1)" title="மேலே">↑</button>' +
+            '<button type="button" class="qty-btn" onclick="moveCategory(' + idx + ',1)" title="கீழே">↓</button>' +
+            '<button type="button" class="btn btn-gray" onclick="editCategory(\'' + esc(c.key) + '\')">✏️</button>' +
+            '<button type="button" class="btn btn-red" onclick="deleteCategory(\'' + esc(c.key) + '\')">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
     }
 
     function copyTextSafe(text) {
@@ -697,7 +982,7 @@
     }
 
     function switchTab(name) {
-      const order = ['books', 'combos', 'settings', 'export'];
+      const order = ['books', 'combos', 'categories', 'settings', 'export'];
       order.forEach(function (t) {
         document.getElementById('tab-' + t).style.display = (t === name) ? 'grid' : 'none';
       });
@@ -708,13 +993,14 @@
         renderComboPicker();
         renderSavedCombos();
       }
+      if (name === 'categories') renderCategoriesTab();
       if (name === 'export') refreshOutput();
     }
 
     function persistDraft() {
       refreshOutput();
       idb('readwrite', function (st) {
-        return st.put({ cfg: cfg, booksList: booksList, combosList: combosList }, DRAFT_KEY);
+        return st.put({ cfg: cfg, booksList: booksList, combosList: combosList, categoriesList: categoriesList }, DRAFT_KEY);
       }).then(function () {
         localStorage.removeItem(DRAFT_KEY);
       }).catch(function (e) {
@@ -940,6 +1226,7 @@
       renderCatPicker();
       currentBookImages = [];
       renderPhotoStrip('book');
+      toggleQuickCatBox(false);
       document.getElementById('formTitle').textContent = '➕ புதிய புத்தகம் சேர்க்க (பல வகைகள் & பல ஃபோட்டோக்கள்)';
       document.getElementById('bSubmitBtn').textContent = 'புத்தகத்தைச் சேர்';
       document.getElementById('bCancelBtn').style.display = 'none';
@@ -982,7 +1269,7 @@
         const badgeText = st <= 0 ? '❌ Out of Stock (0)' : (st <= 2 ? '⚠️ குறைந்த ஸ்டாக்: ' + st : '✅ ஸ்டாக்: ' + st);
         const photoCount = Array.isArray(b.images) ? b.images.length : (b.image ? 1 : 0);
         const cover = getBookCover(b);
-        const catTags = getBookCats(b).map(function (c) { return CAT_MAP[c] || c; }).join(', ');
+        const catTags = getBookCats(b).map(getCatLabel).join(', ');
         const yearTxt = b.year ? (' • 📅 ' + b.year) : '';
         const transTxt = b.translatorTa ? (' • 🌐 மொ.பெ: ' + b.translatorTa) : '';
         const thumbHtml = cover
@@ -1230,6 +1517,7 @@
 
     function buildBooksJsText() {
       return '// உங்கள் கடையின் அமைப்புகள் (Settings)\nconst STORE_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';\n\n' +
+        '// புத்தக வகைகள் (Categories)\nconst CATEGORIES = ' + JSON.stringify(categoriesList, null, 2) + ';\n\n' +
         '// புத்தகங்களின் பட்டியல்\nconst BOOKS = ' + JSON.stringify(booksList, null, 2) + ';\n\n' +
         '// காம்போ சலுகைகள் (Combos)\nconst COMBOS = ' + JSON.stringify(combosList, null, 2) + ';\n// END_OF_BOOKS_JS\n';
     }
@@ -1340,6 +1628,7 @@
       loadGhSettings();
       loadSettingsUI();
       renderCatPicker();
+      renderCategoriesTab();
       renderList();
       refreshOutput();
       document.body.inert = false;

@@ -30,7 +30,10 @@ const STR = {
       selfhelp: 'சுயமுன்னேற்றம்',
       education: 'கல்வி & தேர்வு',
       history: 'வரலாறு & மரபு',
+      biography: 'வாழ்க்கை வரலாறு',
+      law: 'சட்டம்',
       kids: 'சிறுவர் நூல்கள்',
+      vintage: 'விண்டேஜ்',
       english: 'English',
       malayalam: 'Malayalam'
     },
@@ -109,7 +112,10 @@ const STR = {
       selfhelp: 'Self-Help',
       education: 'Education & Exams',
       history: 'History & Heritage',
+      biography: 'Biography',
+      law: 'Law',
       kids: 'Kids Books',
+      vintage: 'Vintage',
       english: 'English',
       malayalam: 'Malayalam'
     },
@@ -203,6 +209,31 @@ function getWaNumber() {
 
 function getAllCombos() {
   return (typeof COMBOS !== 'undefined' && Array.isArray(COMBOS)) ? COMBOS : [];
+}
+
+function getCatsMap() {
+  const fallback = STR[lang].cats;
+  const map = { all: fallback.all };
+  if (typeof CATEGORIES !== 'undefined' && Array.isArray(CATEGORIES) && CATEGORIES.length > 0) {
+    CATEGORIES.forEach(function (item) {
+      let key = '';
+      let label = '';
+      if (Array.isArray(item)) {
+        key = String(item[0] || '').trim();
+        label = String((lang === 'ta' ? item[1] : (item[2] || item[1])) || fallback[key] || key).trim();
+      } else if (item && typeof item === 'object') {
+        key = String(item.key || item.id || '').trim();
+        label = String((lang === 'ta' ? (item.ta || item.label || item.nameTa) : (item.en || item.nameEn || item.ta || item.label)) || fallback[key] || key).trim();
+      }
+      key = key.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (key && label) map[key] = label;
+    });
+    return map;
+  }
+  Object.keys(fallback).forEach(function (k) {
+    map[k] = fallback[k];
+  });
+  return map;
 }
 
 function getBookCats(b) {
@@ -370,11 +401,12 @@ function renderNavAndFilters() {
     '<button type="button" class="nav-link nav-sell" onclick="openSellOldBooks()">' + t('sellOldBtn') + '</button>';
   }
 
+  const catsMap = getCatsMap();
   const catBox = document.getElementById('catPills');
   if (catBox) {
-    const cats = Object.entries(t('cats'));
+    const cats = Object.entries(catsMap);
     catBox.innerHTML = cats.map(function (c) {
-      return '<button type="button" class="pill-btn ' + (activeCat === c[0] ? 'active' : '') + '" onclick="setCat(\'' + c[0] + '\')">' + c[1] + '</button>';
+      return '<button type="button" class="pill-btn ' + (activeCat === c[0] ? 'active' : '') + '" onclick="setCat(\'' + esc(c[0]) + '\')">' + esc(c[1]) + '</button>';
     }).join('');
   }
 
@@ -385,7 +417,7 @@ function renderNavAndFilters() {
     vintage: t('condVintage'),
     combo: t('condCombo')
   };
-  const catLabelText = (activeCat !== 'all' && t('cats')[activeCat]) ? (' — ' + t('cats')[activeCat]) : '';
+  const catLabelText = (activeCat !== 'all' && catsMap[activeCat]) ? (' — ' + catsMap[activeCat]) : '';
   setText('collectionTitle', (condTitleMap[activeCond] || t('condAll')) + catLabelText);
   const cb = document.getElementById('collectionBreadcrumb');
   if (cb) {
@@ -479,9 +511,10 @@ function renderCardHtml(b) {
   const condBadge = '<span class="cond-badge ' + condBadgeClass(b.condition) + '">' + condLabel(b.condition) + '</span>';
   const photoBadge = imgs.length > 1 ? '<span class="photo-count-badge">📷 ' + imgs.length + '</span>' : '';
   const openArg = b.isCombo ? "openProductPage('combo','" + esc(b.id) + "')" : "openProductPage('book','" + esc(b.id) + "')";
+  const catsMap = getCatsMap();
   const catNames = b.isCombo
     ? t('comboTag')
-    : getBookCats(b).map(function (c) { return t('cats')[c] || c; }).join(' • ');
+    : getBookCats(b).map(function (c) { return catsMap[c] || c; }).join(' • ');
   const authorText = bookAuthor(b);
   const yearText = b.year ? String(b.year).trim() : '';
   const metaLine = [authorText, yearText].filter(Boolean).join(' • ');
@@ -625,9 +658,10 @@ function renderProductDetail(item, startImgIdx) {
     '</div>';
   }
 
+  const catsMap = getCatsMap();
   const catTagsHtml = !item.isCombo
     ? getBookCats(item).map(function (c) {
-        return '<span onclick="filterByCategory(\'' + esc(c) + '\')" style="font-size:0.76rem;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:3px 9px;border-radius:99px;font-weight:700;cursor:pointer;">' + esc(t('cats')[c] || c) + '</span>';
+        return '<span onclick="filterByCategory(\'' + esc(c) + '\')" style="font-size:0.76rem;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:3px 9px;border-radius:99px;font-weight:700;cursor:pointer;">' + esc(catsMap[c] || c) + '</span>';
       }).join('')
     : '';
 
@@ -1044,9 +1078,10 @@ function handleRouteFromUrl() {
     return;
   }
 
+  const catsMap = getCatsMap();
   currentDetail = null;
   activeCond = (filter && ['new', 'old', 'vintage', 'combo'].indexOf(filter) !== -1) ? filter : 'all';
-  activeCat = (catParam && STR.ta.cats[catParam]) ? catParam : 'all';
+  activeCat = (catParam && catsMap[catParam]) ? catParam : 'all';
   document.getElementById('productView').style.display = 'none';
   document.getElementById('collectionView').style.display = 'block';
   renderNavAndFilters();
