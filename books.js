@@ -90,7 +90,7 @@ const BOOKS = [
   },
   {
     "id": "b_1766729760003",
-    "condition": "good",
+    "condition": "old",
     "category": "biography",
     "categories": [
       "biography"
@@ -102,16 +102,18 @@ const BOOKS = [
     "authorEn": "Dr. P. Samraj",
     "translatorTa": "",
     "translatorEn": "",
-    "price": 240,
+    "price": 300,
     "mrp": 400,
-    "stock": 1,
+    "stock": 0,
     "condNoteTa": "மிக நல்ல நிலை; புதியது போன்ற சுத்தமான அட்டை மற்றும் உட்பக்கங்கள்.",
     "condNoteEn": "Very good condition; like-new clean cover and interior pages.",
     "descTa": "இந்திய வேளாண் ஆராய்ச்சி கழகத்தின் (ICAR, உதகை) முன்னாள் வனவியல் தலைமை விஞ்ஞானி முனைவர் பா. சாம்ராஜின் 90வது பிறந்தநாள் வெளியீடான 444 பக்கச் சுயசரிதை நூல். அசிசி பதிப்பகம், நாகர்கோவில் (செப்டம்பர் 2025) முதற்பதிப்பு.",
     "descEn": "A 444-page autobiography of Dr. P. Samraj, former Principal Scientist (Forestry) at ICAR, Ooty, released on his 90th birthday. First edition published by Assisi Pathippagam, Nagercoil (September 2025).",
     "color": "#8c2d19",
-    "image": "",
-    "images": []
+    "image": "./images/b_1766729760003_1.jpg",
+    "images": [
+      "./images/b_1766729760003_1.jpg"
+    ]
   },
   {
     "id": "b_1766729760004",
