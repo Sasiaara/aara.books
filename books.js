@@ -8,6 +8,90 @@ const STORE_CONFIG = {
   "siteUrl": "https://sasiaara.github.io/aara.books/index.html"
 };
 
+// புத்தக வகைகள் (Categories)
+const CATEGORIES = [
+  {
+    "key": "novel",
+    "ta": "நாவல் & இலக்கியம்",
+    "en": "Novel & Literature"
+  },
+  {
+    "key": "shortstories",
+    "ta": "சிறுகதைகள்",
+    "en": "Short Stories"
+  },
+  {
+    "key": "essays",
+    "ta": "கட்டுரைகள்",
+    "en": "Essays"
+  },
+  {
+    "key": "poetry",
+    "ta": "கவிதைகள்",
+    "en": "Poetry"
+  },
+  {
+    "key": "translation",
+    "ta": "மொழிபெயர்ப்பு",
+    "en": "Translation"
+  },
+  {
+    "key": "spirituality",
+    "ta": "ஆன்மீகம்",
+    "en": "Spirituality"
+  },
+  {
+    "key": "selfhelp",
+    "ta": "சுயமுன்னேற்றம்",
+    "en": "Self-Help"
+  },
+  {
+    "key": "education",
+    "ta": "கல்வி & தேர்வு",
+    "en": "Education & Exams"
+  },
+  {
+    "key": "history",
+    "ta": "வரலாறு & மரபு",
+    "en": "History & Heritage"
+  },
+  {
+    "key": "biography",
+    "ta": "வாழ்க்கை வரலாறு",
+    "en": "Biography"
+  },
+  {
+    "key": "law",
+    "ta": "சட்டம்",
+    "en": "Law"
+  },
+  {
+    "key": "kids",
+    "ta": "சிறுவர் நூல்கள்",
+    "en": "Kids Books"
+  },
+  {
+    "key": "vintage",
+    "ta": "விண்டேஜ்",
+    "en": "Vintage"
+  },
+  {
+    "key": "english",
+    "ta": "English",
+    "en": "English"
+  },
+  {
+    "key": "malayalam",
+    "ta": "Malayalam",
+    "en": "Malayalam"
+  },
+  {
+    "key": "magazines",
+    "ta": "இதழ்கள்",
+    "en": "Magazines"
+  }
+];
+
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
@@ -242,7 +326,6 @@ const BOOKS = [
     "image": "",
     "images": []
   },
-
   {
     "id": "b_1766759520000",
     "condition": "vintage",
