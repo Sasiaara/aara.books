@@ -40,7 +40,7 @@ const BOOKS = [
   },
   {
     "id": "b_1766729760001",
-    "condition": "good",
+    "condition": "old",
     "category": "law",
     "categories": [
       "law"
@@ -52,7 +52,7 @@ const BOOKS = [
     "authorEn": "Vadakarai Selvaraj",
     "translatorTa": "",
     "translatorEn": "",
-    "price": 300,
+    "price": 450,
     "mrp": 525,
     "stock": 1,
     "condNoteTa": "நல்ல நிலை; அட்டையின் ஓரங்களில் லேசான தேய்மானம் மட்டுமே, உட்பக்கங்கள் தெளிவாகவும் சுத்தமாகவும் உள்ளன.",
@@ -60,12 +60,14 @@ const BOOKS = [
     "descTa": "டிசம்பர் 2020 வரை திருத்தப்பட்ட தமிழ்நாடு ஊராட்சிகள் சட்டம் 1994 மற்றும் நில ஆக்கிரமிப்புச் சட்டம் 1905, குளங்கள் பாதுகாப்புச் சட்டம் 2007, ஊராட்சிகள் கட்டட விதிகள் 1997 உள்ளிட்ட 8 தொடர்புடைய உள்ளாட்சிச் சட்டங்கள் அடங்கிய 616 பக்கக் கையேடு. ரேவதி பப்ளிகேஷன்ஸ் வெளியீடு.",
     "descEn": "Comprehensive 616-page Tamil legal handbook containing the Tamilnadu Panchayats Act 1994 (amended up to December 2020) along with 8 related local body and land laws including the Land Encroachment Act 1905, Protection of Tanks Act 2007, and Panchayat Building Rules 1997. Published by Revathi Publications.",
     "color": "#8c2d19",
-    "image": "",
-    "images": []
+    "image": "./images/b_1766729760001_1.jpg",
+    "images": [
+      "./images/b_1766729760001_1.jpg"
+    ]
   },
   {
     "id": "b_1766729760002",
-    "condition": "good",
+    "condition": "old",
     "category": "essays",
     "categories": [
       "essays"
@@ -77,16 +79,18 @@ const BOOKS = [
     "authorEn": "Prof. M. Durgadevi (Editor)",
     "translatorTa": "",
     "translatorEn": "",
-    "price": 280,
-    "mrp": 0,
+    "price": 350,
+    "mrp": 350,
     "stock": 1,
     "condNoteTa": "நல்ல நிலை; அட்டையும் உட்பக்கங்களும் சுத்தமாகவும் தெளிவாகவும் உள்ளன.",
     "condNoteEn": "Good condition; clean cover and clear interior pages.",
     "descTa": "கன்னிராசபுரம் தியாகி தர்மக்கண் அமிர்தம் கலை மற்றும் அறிவியல் கல்லூரி தமிழ்த்துறை சார்பில் தொகுக்கப்பட்ட 416 பக்க தேசியக் கருத்தரங்க ஆய்வுக் கட்டுரைத் தொகுப்பு. பாலபாரதி பதிப்பகம் (2016) முதற்பதிப்பு.",
     "descEn": "A 416-page national seminar research article collection exploring science in Sangam Tamil literature, compiled by the Department of Tamil, Thiyagi Dharmakkan Amirtham College of Arts and Science, Kannirajapuram. First edition by Balabharathi Pathippagam (2016).",
     "color": "#8c2d19",
-    "image": "",
-    "images": []
+    "image": "./images/b_1766729760002_1.jpg",
+    "images": [
+      "./images/b_1766729760002_1.jpg"
+    ]
   },
   {
     "id": "b_1766729760003",
@@ -117,7 +121,7 @@ const BOOKS = [
   },
   {
     "id": "b_1766729760004",
-    "condition": "good",
+    "condition": "old",
     "category": "history",
     "categories": [
       "history"
@@ -130,19 +134,21 @@ const BOOKS = [
     "translatorTa": "",
     "translatorEn": "",
     "price": 240,
-    "mrp": 0,
+    "mrp": 240,
     "stock": 1,
     "condNoteTa": "நல்ல நிலை; அட்டைப் படம் சுத்தமாக உள்ளது, ஓரங்களில் மிக லேசான தேய்மானம் மட்டுமே.",
     "condNoteEn": "Good condition; clean cover with very light edge wear.",
     "descTa": "தமிழகக் கிறித்தவச் சமூகத்தில் நிலவிய சாதி அமைப்பு மற்றும் சமத்துவப் போராட்டங்களை ஆராயும் ஆ. சிவசுப்பிரமணியனின் முக்கிய சமூக வரலாற்று நூல். காலச்சுவடு பதிப்பகம் வெளியீடு.",
     "descEn": "A notable social history study by A. Sivasubramanian examining caste structures and struggles for equality within Tamil Nadu's Christian communities. Published by Kalachuvadu Publications.",
     "color": "#8c2d19",
-    "image": "",
-    "images": []
+    "image": "./images/b_1766729760004_1.jpg",
+    "images": [
+      "./images/b_1766729760004_1.jpg"
+    ]
   },
   {
     "id": "b_1766729760005",
-    "condition": "fair",
+    "condition": "old",
     "category": "spirituality",
     "categories": [
       "spirituality"
@@ -154,16 +160,18 @@ const BOOKS = [
     "authorEn": "Paramahamsa Nithyananda",
     "translatorTa": "",
     "translatorEn": "",
-    "price": 180,
-    "mrp": 0,
+    "price": 250,
+    "mrp": 300,
     "stock": 1,
     "condNoteTa": "பயன்படுத்தப்பட்ட நிலை; அட்டை ஓரங்களில் மடிப்பு மற்றும் தேய்மானம் உள்ளது, உட்பக்கங்கள் பழுப்பு நிறமாக இருந்தாலும் எழுத்துக்கள் தெளிவாக உள்ளன.",
     "condNoteEn": "Used condition; creases and wear along cover edges, age-yellowed interior pages with clear, readable text.",
     "descTa": "வாழ்க்கை, தியானம், ஆரோக்கியம் மற்றும் ஆன்மீகத் தலைப்புகள் குறித்த 780 பக்க உரைத் தொகுப்பு. தமிழ் மற்றும் ஆங்கிலப் பொருளடக்கத்துடன் கூடிய நித்யானந்த தியானபீடம் முதற்பதிப்பு (மார்ச் 2009).",
     "descEn": "A 780-page spiritual discourse compilation covering life, meditation, and health, featuring bilingual Tamil and English contents. First edition published by Nithyananda Dhyanapeetam (March 2009).",
     "color": "#8c2d19",
-    "image": "",
-    "images": []
+    "image": "./images/b_1766729760005_1.jpg",
+    "images": [
+      "./images/b_1766729760005_1.jpg"
+    ]
   },
   {
     "id": "b_1798183877866",
