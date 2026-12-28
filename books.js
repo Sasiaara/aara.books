@@ -117,8 +117,10 @@ const BOOKS = [
     "descTa": "நியூ செஞ்சுரி புக் ஹவுஸ் (NCBH) வெளியீடான அரிய பழைய தமிழ் மின்சாரப் பொறியியல் வழிகாட்டி நூல் (முதற்பதிப்பு 1972, நான்காம் அச்சு 1989). குறியீடுகள், குழாய் விளக்கு, எர்த் இணைப்பு, சப்ஸ்டேஷன், H.T. பிரேக்கர், மோட்டார் மற்றும் ரிலே இணைப்புகள் உள்ளிட்ட 16 அத்தியாயங்களைப் படங்களுடன் விளக்குகிறது.",
     "descEn": "A rare 1989 fourth printing (first published 1972) by New Century Book House (NCBH) explaining electrical wiring in Tamil with diagrams across 16 chapters covering symbols, tube lights, earthing, substations, H.T. breakers, motors, relays, and fault troubleshooting.",
     "color": "#8c2d19",
-    "image": "",
-    "images": []
+    "image": "./images/b_1766820660001_1.jpg",
+    "images": [
+      "./images/b_1766820660001_1.jpg"
+    ]
   },
   {
     "id": "b_1766820660002",
