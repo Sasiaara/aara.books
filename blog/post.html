@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="blog.css?v=5" />
+  <link rel="stylesheet" href="blog.css?v=6" />
 </head>
 <body>
   <header class="site-header">
@@ -68,6 +68,15 @@
       if (ogTitle) ogTitle.setAttribute("content", post.title + " | ஆரா தமிழ் புத்தகங்கள்");
       if (ogDesc && post.excerpt) ogDesc.setAttribute("content", post.excerpt);
 
+      if (post.images && post.images.length > 0) {
+        const firstImg = post.images[0];
+        const fullImgUrl = firstImg.startsWith("http")
+          ? firstImg
+          : "https://sasiaara.github.io/aara.books/blog/" + firstImg.replace(/^\//, "");
+        document.querySelector('meta[property="og:image"]').setAttribute("content", fullImgUrl);
+        document.querySelector('meta[name="twitter:image"]').setAttribute("content", fullImgUrl);
+      }
+
       const shareUrl = window.location.href;
       const shareHeadline = post.title + (post.author ? " - " + post.author : "");
       const waHref = "https://wa.me/?text=" + encodeURIComponent(shareHeadline + "\n\n" + shareUrl);
@@ -76,6 +85,10 @@
 
       const bodyHtml = (post.paragraphs || [])
         .map(text => `<p>${text}</p>`)
+        .join("");
+
+      const imagesHtml = (post.images || [])
+        .map((src, i) => `<figure class="article-image"><img src="${src}" alt="${post.title} - பக்கம் ${i + 1}" loading="lazy" /></figure>`)
         .join("");
 
       const tagsHtml = (post.tags || [])
@@ -93,6 +106,7 @@
         </header>
         <div class="article-content">
           ${bodyHtml}
+          ${imagesHtml}
         </div>
         ${tagsHtml ? `<div class="article-tags">${tagsHtml}</div>` : ""}
         <div class="share-bar">
