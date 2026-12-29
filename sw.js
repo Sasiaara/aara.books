@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aara-books-pwa-v3';
+const CACHE_NAME = 'aara-books-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -37,8 +37,19 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isDynamicAsset =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('books.js') ||
+    url.pathname.endsWith('posts.js');
+
+  const fetchRequest = isDynamicAsset
+    ? new Request(event.request, { cache: 'no-cache' })
+    : event.request;
+
   event.respondWith(
-    fetch(event.request).then(function (networkRes) {
+    fetch(fetchRequest).then(function (networkRes) {
       if (networkRes && networkRes.status === 200) {
         const copy = networkRes.clone();
         caches.open(CACHE_NAME).then(function (cache) {
@@ -48,7 +59,13 @@ self.addEventListener('fetch', function (event) {
       return networkRes;
     }).catch(function () {
       return caches.match(event.request, { ignoreSearch: true }).then(function (cached) {
-        return cached || caches.match('./index.html');
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return url.pathname.includes('/blog/')
+            ? caches.match('./blog/index.html')
+            : caches.match('./index.html');
+        }
+        return Response.error();
       });
     })
   );
