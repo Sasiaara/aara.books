@@ -1,1 +1,520 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>கட்டுரை எடிட்டர் (Admin) | ஆரா தமிழ் புத்தகங்கள்</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="blog.css" />
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .admin-layout {
+        grid-template-columns: 260px 1fr;
+        align-items: start;
+      }
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow-soft);
+    }
+    .panel-title {
+      font-family: 'Noto Serif Tamil', Georgia, serif;
+      font-size: 1.1rem;
+      color: var(--wood-primary);
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .post-list-item {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background: var(--bg-paper);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .post-list-item.active {
+      background: var(--wood-primary);
+      color: #fff;
+      border-color: var(--wood-primary);
+    }
+    .post-list-item small {
+      display: block;
+      font-size: 0.74rem;
+      opacity: 0.8;
+      margin-top: 0.2rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      margin-bottom: 0.35rem;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .form-group textarea.content-box {
+      font-family: 'Noto Serif Tamil', Georgia, serif;
+      min-height: 320px;
+      line-height: 1.85;
+      resize: vertical;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+    @media (min-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .help-text {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 0.25rem;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+    .btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-paper);
+      color: var(--ink-dark);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: var(--border-soft);
+    }
+    .btn-primary {
+      background: var(--wood-primary);
+      color: #fff;
+      border-color: var(--wood-primary);
+    }
+    .btn-primary:hover {
+      background: var(--wood-hover);
+    }
+    .btn-danger {
+      background: #fff5f5;
+      color: #a61b1b;
+      border-color: #f1c0c0;
+    }
+    .btn-danger:hover {
+      background: #ffe3e3;
+    }
+    .btn-block {
+      width: 100%;
+    }
+    .status-msg {
+      margin-top: 0.9rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #eef7ee;
+      color: #1f5e24;
+      border: 1px solid #c5e3c7;
+      display: none;
+    }
+    .status-msg.show {
+      display: block;
+    }
+    .export-box {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-soft);
+    }
+    .preview-box {
+      display: none;
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+    .preview-box.show {
+      display: block;
+    }
+    .preview-box h2 {
+      font-family: 'Noto Serif Tamil', Georgia, serif;
+      font-size: 1.45rem;
+      margin-bottom: 0.35rem;
+    }
+    .preview-meta {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 1rem;
+    }
+    .preview-body {
+      font-family: 'Noto Serif Tamil', Georgia, serif;
+      line-height: 1.9;
+    }
+    .preview-body p {
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-link">
+        <span class="brand-title">ஆரா கட்டுரை எடிட்டர்</span>
+        <span class="brand-sub">கட்டுரைகளைச் சேர்க்க, திருத்த & posts.js பெற</span>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <a href="index.html" class="nav-back">கட்டுரைகள்</a>
+        <a href="../index.html" class="nav-back">புத்தகக் கடை</a>
+      </div>
+    </div>
+  </header>
 
+  <main class="container" style="max-width: 1020px;">
+    <div class="admin-layout">
+      <!-- Sidebar: Post List -->
+      <aside class="panel">
+        <div class="panel-title">
+          <span>கட்டுரைகள் (<span id="postCount">0</span>)</span>
+        </div>
+        <div id="postList" class="post-list"></div>
+        <button type="button" id="newPostBtn" class="btn btn-primary btn-block">+ புதிய கட்டுரை</button>
+      </aside>
+
+      <!-- Editor Panel -->
+      <section class="panel">
+        <div class="panel-title">
+          <span id="editorHeading">கட்டுரை திருத்தம்</span>
+          <button type="button" id="togglePreviewBtn" class="btn">முன்னோட்டம்</button>
+        </div>
+
+        <form id="postForm">
+          <div class="form-group">
+            <label for="fTitle">தலைப்பு *</label>
+            <input type="text" id="fTitle" required placeholder="எ.கா: குறுநில மன்னர்களே குறும்பர்களானார்கள்" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fAuthor">ஆசிரியர்</label>
+              <input type="text" id="fAuthor" placeholder="எ.கா: பிலோ இருதயநாத்" />
+            </div>
+            <div class="form-group">
+              <label for="fSource">மூலம் / இதழ்</label>
+              <input type="text" id="fSource" placeholder="எ.கா: தினமணி கதிர் அனுபந்தம் | 15-2-76" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fDate">பதிவுத் தேதி</label>
+              <input type="date" id="fDate" />
+            </div>
+            <div class="form-group">
+              <label for="fSlug">URL பெயர் (Slug)</label>
+              <input type="text" id="fSlug" placeholder="எ.கா: kurunila-mannargale" />
+              <div class="help-text">ஆங்கில எழுத்துகளில் மட்டும் (இடைவெளிக்குப் பதிலாக - இடவும்).</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="fTags">குறிச்சொற்கள் (Tags)</label>
+            <input type="text" id="fTags" placeholder="வரலாறு, குறும்பர்கள், தினமணி கதிர்" />
+            <div class="help-text">கமா (,) இட்டுப் பிரிக்கவும்.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="fExcerpt">சுருக்கம் (Excerpt)</label>
+            <textarea id="fExcerpt" rows="2" placeholder="கட்டுரையின் 1–2 வரி அறிமுகம்..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="fContent">கட்டுரை உரை *</label>
+            <textarea id="fContent" class="content-box" required placeholder="ஒவ்வொரு பத்திக்கும் இடையே ஒரு காலி வரி (Enter x 2) விடவும்..."></textarea>
+            <div class="help-text">குறிப்பு: ஒவ்வொரு பத்திக்கும் இடையே ஒரு காலி வரி விட்டால் தானாகவே தனித்தனிப் பத்திகளாகப் பிரிந்துவிடும்.</div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">மாற்றங்களைச் சேமி</button>
+            <button type="button" id="deletePostBtn" class="btn btn-danger">இந்தக் கட்டுரையை நீக்கு</button>
+          </div>
+        </form>
+
+        <div id="previewBox" class="preview-box">
+          <div class="preview-meta" id="previewMeta"></div>
+          <h2 id="previewTitle"></h2>
+          <div class="preview-body" id="previewBody"></div>
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+
+        <!-- Export section -->
+        <div class="export-box">
+          <div class="panel-title">
+            <span>GitHub-இல் புதுப்பிக்க (`blog/posts.js`)</span>
+          </div>
+          <p class="help-text" style="margin-bottom:0.85rem;">
+            கட்டுரைகளைத் திருத்தி “மாற்றங்களைச் சேமி” கொடுத்த பிறகு, கீழே உள்ள பொத்தான் மூலம் <strong>posts.js</strong> கோப்பைப் பதிவிறக்கம் செய்தோ அல்லது நகலெடுத்தோ GitHub-இல் உள்ள <code>blog/posts.js</code> கோப்பை மாற்றவும்.
+          </p>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" id="downloadJsBtn" class="btn btn-primary">posts.js பதிவிறக்கு</button>
+            <button type="button" id="copyJsBtn" class="btn">posts.js நகலெடு (Copy)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 ஆரா தமிழ் புத்தகங்கள் (AaRa Books) · Admin Editor
+  </footer>
+
+  <script src="posts.js"></script>
+  <script>
+    (function () {
+      let posts = Array.isArray(window.AARA_POSTS)
+        ? JSON.parse(JSON.stringify(window.AARA_POSTS))
+        : [];
+      let selectedIndex = posts.length > 0 ? 0 : -1;
+
+      const postCount = document.getElementById("postCount");
+      const postList = document.getElementById("postList");
+      const newPostBtn = document.getElementById("newPostBtn");
+      const deletePostBtn = document.getElementById("deletePostBtn");
+      const editorHeading = document.getElementById("editorHeading");
+      const postForm = document.getElementById("postForm");
+      const statusMsg = document.getElementById("statusMsg");
+      const togglePreviewBtn = document.getElementById("togglePreviewBtn");
+      const previewBox = document.getElementById("previewBox");
+      const previewMeta = document.getElementById("previewMeta");
+      const previewTitle = document.getElementById("previewTitle");
+      const previewBody = document.getElementById("previewBody");
+      const downloadJsBtn = document.getElementById("downloadJsBtn");
+      const copyJsBtn = document.getElementById("copyJsBtn");
+
+      const fTitle = document.getElementById("fTitle");
+      const fAuthor = document.getElementById("fAuthor");
+      const fSource = document.getElementById("fSource");
+      const fDate = document.getElementById("fDate");
+      const fSlug = document.getElementById("fSlug");
+      const fTags = document.getElementById("fTags");
+      const fExcerpt = document.getElementById("fExcerpt");
+      const fContent = document.getElementById("fContent");
+
+      function showStatus(msg) {
+        statusMsg.textContent = msg;
+        statusMsg.classList.add("show");
+        setTimeout(() => statusMsg.classList.remove("show"), 4000);
+      }
+
+      function renderList() {
+        postCount.textContent = posts.length;
+        postList.innerHTML = "";
+        if (posts.length === 0) {
+          postList.innerHTML = '<div class="help-text">இன்னும் கட்டுரைகள் இல்லை.</div>';
+          return;
+        }
+        posts.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "post-list-item" + (idx === selectedIndex ? " active" : "");
+          btn.innerHTML = `${p.title || "(தலைப்பு இல்லை)"}<small>${p.source || p.date || ""}</small>`;
+          btn.addEventListener("click", () => {
+            selectedIndex = idx;
+            loadPostToForm();
+            renderList();
+          });
+          postList.appendChild(btn);
+        });
+      }
+
+      function loadPostToForm() {
+        if (selectedIndex < 0 || selectedIndex >= posts.length) {
+          editorHeading.textContent = "புதிய கட்டுரை";
+          fTitle.value = "";
+          fAuthor.value = "";
+          fSource.value = "";
+          fDate.value = new Date().toISOString().slice(0, 10);
+          fSlug.value = "";
+          fTags.value = "";
+          fExcerpt.value = "";
+          fContent.value = "";
+          deletePostBtn.style.display = "none";
+          return;
+        }
+        const p = posts[selectedIndex];
+        editorHeading.textContent = "கட்டுரை திருத்தம்";
+        fTitle.value = p.title || "";
+        fAuthor.value = p.author || "";
+        fSource.value = p.source || "";
+        fDate.value = p.date || "";
+        fSlug.value = p.slug || "";
+        fTags.value = (p.tags || []).join(", ");
+        fExcerpt.value = p.excerpt || "";
+        fContent.value = (p.paragraphs || []).join("
+
+");
+        deletePostBtn.style.display = "inline-block";
+        updatePreview();
+      }
+
+      function getFormData() {
+        const rawSlug = fSlug.value.trim();
+        const fallbackSlug = "post-" + Date.now();
+        const slug = rawSlug
+          ? rawSlug.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-_]/g, "")
+          : fallbackSlug;
+
+        const tags = fTags.value
+          .split(",")
+          .map(t => t.trim())
+          .filter(Boolean);
+
+        const paragraphs = fContent.value
+          .split(/
+\s*
+/)
+          .map(p => p.trim())
+          .filter(Boolean);
+
+        return {
+          slug: slug || fallbackSlug,
+          title: fTitle.value.trim(),
+          author: fAuthor.value.trim(),
+          source: fSource.value.trim(),
+          date: fDate.value || new Date().toISOString().slice(0, 10),
+          tags: tags,
+          excerpt: fExcerpt.value.trim(),
+          paragraphs: paragraphs
+        };
+      }
+
+      function updatePreview() {
+        const d = getFormData();
+        previewMeta.textContent = [d.source, d.author ? "ஆசிரியர்: " + d.author : "", d.date].filter(Boolean).join(" · ");
+        previewTitle.textContent = d.title || "(தலைப்பு இல்லை)";
+        previewBody.innerHTML = d.paragraphs.map(t => {
+          const el = document.createElement("p");
+          el.textContent = t;
+          return el.outerHTML;
+        }).join("");
+      }
+
+      function buildPostsJs() {
+        return "// AaRa Books - கட்டுரைகள் தரவுக் கோப்பு (புதிய கட்டுரைகளை மேலே சேர்க்கவும்)
+"
+          + "window.AARA_POSTS = "
+          + JSON.stringify(posts, null, 2)
+          + ";
+";
+      }
+
+      postForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = getFormData();
+        if (selectedIndex >= 0 && selectedIndex < posts.length) {
+          posts[selectedIndex] = data;
+          showStatus("மாற்றங்கள் சேமிக்கப்பட்டன. இப்போது posts.js கோப்பைப் பதிவிறக்கவும் அல்லது நகலெடுக்கவும்.");
+        } else {
+          posts.unshift(data);
+          selectedIndex = 0;
+          showStatus("புதிய கட்டுரை சேர்க்கப்பட்டது. இப்போது posts.js கோப்பைப் பதிவிறக்கவும் அல்லது நகலெடுக்கவும்.");
+        }
+        renderList();
+        loadPostToForm();
+      });
+
+      newPostBtn.addEventListener("click", () => {
+        selectedIndex = -1;
+        renderList();
+        loadPostToForm();
+        fTitle.focus();
+      });
+
+      deletePostBtn.addEventListener("click", () => {
+        if (selectedIndex < 0) return;
+        if (!confirm("இந்தக் கட்டுரையை நீக்க வேண்டுமா?")) return;
+        posts.splice(selectedIndex, 1);
+        selectedIndex = posts.length > 0 ? 0 : -1;
+        renderList();
+        loadPostToForm();
+        showStatus("கட்டுரை நீக்கப்பட்டது. புதுப்பிக்கப்பட்ட posts.js கோப்பைப் பதிவிறக்கவும்.");
+      });
+
+      togglePreviewBtn.addEventListener("click", () => {
+        updatePreview();
+        const isOpen = previewBox.classList.toggle("show");
+        togglePreviewBtn.textContent = isOpen ? "முன்னோட்டம் மூடு" : "முன்னோட்டம்";
+      });
+
+      downloadJsBtn.addEventListener("click", () => {
+        const content = buildPostsJs();
+        const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "posts.js";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showStatus("posts.js பதிவிறக்கம் செய்யப்பட்டது.");
+      });
+
+      copyJsBtn.addEventListener("click", async () => {
+        const content = buildPostsJs();
+        try {
+          await navigator.clipboard.writeText(content);
+          showStatus("posts.js நகலெடுக்கப்பட்டது (Copied). GitHub-இல் Paste செய்யலாம்.");
+        } catch (err) {
+          showStatus("நகலெடுக்க முடியவில்லை. தயவுசெய்து 'posts.js பதிவிறக்கு' பொத்தானைப் பயன்படுத்தவும்.");
+        }
+      });
+
+      renderList();
+      loadPostToForm();
+    })();
+  </script>
+</body>
+</html>

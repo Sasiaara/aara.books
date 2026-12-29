@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>கட்டுரைகள் | ஆரா தமிழ் புத்தகங்கள் (AaRa Books)</title>
+  <meta name="description" content="ஆரா தமிழ் புத்தகங்களின் தனிப்பட்ட வரலாறு, பழைய இதழ்கள் மற்றும் வாசிப்புக் கட்டுரைகள் பகுதி." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link">
+        <span class="brand-title">ஆரா கட்டுரைகள்</span>
+        <span class="brand-sub">அரிய வரலாறு, பழைய இதழ்கள் & வாசிப்புப் பதிவுகள்</span>
+      </a>
+      <a href="../index.html" class="nav-back">← புத்தகக் கடைக்கு</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-intro">
+      <h1>கட்டுரைகள்</h1>
+      <p>பழைய இதழ்கள் மற்றும் வரலாற்று ஆவணங்களிலிருந்து தொகுக்கப்பட்ட பதிவுகள்.</p>
+    </section>
+
+    <section class="filter-bar">
+      <input type="search" id="searchInput" class="search-input" placeholder="கட்டுரைத் தலைப்பு, ஆசிரியர் அல்லது சொல் மூலம் தேடவும்..." />
+      <div id="tagsWrap" class="tags-wrap"></div>
+    </section>
+
+    <section id="postsGrid" class="posts-grid"></section>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 ஆரா தமிழ் புத்தகங்கள் (AaRa Books) · <a href="../index.html">முகப்புப் பக்கம்</a>
+  </footer>
+
+  <script src="posts.js"></script>
+  <script>
+    (function () {
+      const posts = window.AARA_POSTS || [];
+      const grid = document.getElementById("postsGrid");
+      const searchInput = document.getElementById("searchInput");
+      const tagsWrap = document.getElementById("tagsWrap");
+      let activeTag = "அனைத்தும்";
+
+      const allTags = ["அனைத்தும்"];
+      posts.forEach(p => {
+        (p.tags || []).forEach(t => {
+          if (!allTags.includes(t)) allTags.push(t);
+        });
+      });
+
+      function renderTags() {
+        tagsWrap.innerHTML = "";
+        allTags.forEach(tag => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tag-btn" + (tag === activeTag ? " active" : "");
+          btn.textContent = tag;
+          btn.addEventListener("click", () => {
+            activeTag = tag;
+            renderTags();
+            renderPosts();
+          });
+          tagsWrap.appendChild(btn);
+        });
+      }
+
+      function renderPosts() {
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = posts.filter(p => {
+          const matchesTag = activeTag === "அனைத்தும்" || (p.tags || []).includes(activeTag);
+          const haystack = [p.title, p.author, p.source, p.excerpt, ...(p.tags || [])].join(" ").toLowerCase();
+          const matchesSearch = !q || haystack.includes(q);
+          return matchesTag && matchesSearch;
+        });
+
+        grid.innerHTML = "";
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="empty-state">தேடலுக்குப் பொருந்தும் கட்டுரைகள் எதுவும் கிடைக்கவில்லை.</div>';
+          return;
+        }
+
+        filtered.forEach(p => {
+          const card = document.createElement("a");
+          card.href = "post.html?slug=" + encodeURIComponent(p.slug);
+          card.className = "post-card";
+          card.innerHTML = `
+            <div class="post-meta">
+              <span>${p.source || ""}</span>
+              <span>ஆசிரியர்: ${p.author || ""}</span>
+            </div>
+            <h2>${p.title}</h2>
+            <p class="post-excerpt">${p.excerpt || ""}</p>
+            <span class="read-more">முழுமையாகப் படிக்க →</span>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      searchInput.addEventListener("input", renderPosts);
+      renderTags();
+      renderPosts();
+    })();
+  </script>
+</body>
+</html>

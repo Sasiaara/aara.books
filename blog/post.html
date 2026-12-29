@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>கட்டுரை | ஆரா தமிழ் புத்தகங்கள்</title>
+  <meta id="metaDesc" name="description" content="ஆரா தமிழ் புத்தகங்களின் கட்டுரைப் பதிவு." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="blog.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link">
+        <span class="brand-title">ஆரா கட்டுரைகள்</span>
+        <span class="brand-sub">← அனைத்து கட்டுரைகளும்</span>
+      </a>
+      <a href="../index.html" class="nav-back">புத்தகக் கடை</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <article id="articleContainer" class="article-card"></article>
+
+    <div class="shop-cta">
+      <p>பழைய, அரிய தமிழ் புத்தகங்கள் மற்றும் பழங்கால இதழ்களைப் பார்க்க வேண்டுமா?</p>
+      <a href="../index.html" class="cta-btn">ஆரா புத்தகத் தளத்திற்குச் செல்ல →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 ஆரா தமிழ் புத்தகங்கள் (AaRa Books) · <a href="index.html">கட்டுரைகள்</a> · <a href="../index.html">புத்தகக் கடை</a>
+  </footer>
+
+  <script src="posts.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("slug");
+      const posts = window.AARA_POSTS || [];
+      const post = posts.find(p => p.slug === slug) || posts[0];
+      const container = document.getElementById("articleContainer");
+
+      if (!post) {
+        container.innerHTML = '<div class="empty-state">கட்டுரை கிடைக்கவில்லை. <a href="index.html">கட்டுரைகள் பட்டியலுக்குத் திரும்பவும்</a>.</div>';
+        return;
+      }
+
+      document.title = post.title + " | ஆரா தமிழ் புத்தகங்கள்";
+      const metaDesc = document.getElementById("metaDesc");
+      if (metaDesc && post.excerpt) {
+        metaDesc.setAttribute("content", post.excerpt);
+      }
+
+      const bodyHtml = (post.paragraphs || [])
+        .map(text => `<p>${text}</p>`)
+        .join("");
+
+      const tagsHtml = (post.tags || [])
+        .map(tag => `<span class="article-tag">#${tag}</span>`)
+        .join("");
+
+      container.innerHTML = `
+        <header class="article-header">
+          ${post.source ? `<div class="article-source">${post.source}</div>` : ""}
+          <h1>${post.title}</h1>
+          <div class="article-byline">
+            ${post.author ? `<span>ஆசிரியர்: <strong>${post.author}</strong></span>` : ""}
+            ${post.date ? `<span>பதிவு: ${post.date}</span>` : ""}
+          </div>
+        </header>
+        <div class="article-content">
+          ${bodyHtml}
+        </div>
+        ${tagsHtml ? `<div class="article-tags">${tagsHtml}</div>` : ""}
+      `;
+    })();
+  </script>
+</body>
+</html>
