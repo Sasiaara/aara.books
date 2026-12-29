@@ -471,3 +471,15 @@ a:hover {
   color: #fff;
   border-color: var(--wood-primary);
 }
+.article-image {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+.article-image img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-soft);
+}
+
