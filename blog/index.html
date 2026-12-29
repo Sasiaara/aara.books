@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="blog.css" />
+  <link rel="stylesheet" href="blog.css?v=7" />
 </head>
 <body>
   <header class="site-header">
@@ -29,7 +29,14 @@
 
     <section class="filter-bar">
       <input type="search" id="searchInput" class="search-input" placeholder="கட்டுரைத் தலைப்பு, ஆசிரியர் அல்லது சொல் மூலம் தேடவும்..." />
-      <div id="tagsWrap" class="tags-wrap"></div>
+      
+      <details class="tags-accordion">
+        <summary class="tags-toggle">
+          <span>குறிச்சொற்கள்: <strong id="activeTagLabel">அனைத்தும்</strong></span>
+          <span class="toggle-icon">▾</span>
+        </summary>
+        <div id="tagsWrap" class="tags-wrap"></div>
+      </details>
     </section>
 
     <section id="postsGrid" class="posts-grid"></section>
@@ -46,6 +53,8 @@
       const grid = document.getElementById("postsGrid");
       const searchInput = document.getElementById("searchInput");
       const tagsWrap = document.getElementById("tagsWrap");
+      const activeTagLabel = document.getElementById("activeTagLabel");
+      const tagsAccordion = document.querySelector(".tags-accordion");
       let activeTag = "அனைத்தும்";
 
       const allTags = ["அனைத்தும்"];
@@ -64,6 +73,8 @@
           btn.textContent = tag;
           btn.addEventListener("click", () => {
             activeTag = tag;
+            activeTagLabel.textContent = tag;
+            tagsAccordion.removeAttribute("open"); // தேர்வு செய்ததும் தானாக மடங்கிவிடும்
             renderTags();
             renderPosts();
           });
