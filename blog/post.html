@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="ஆரா தமிழ் புத்தகங்கள்" />
+  <meta property="og:url" content="https://sasiaara.github.io/aara.books/blog/post.html" />
+  <meta property="og:title" content="ஆரா கட்டுரைகள் | ஆரா தமிழ் புத்தகங்கள்" />
+  <meta property="og:description" content="அரிய வரலாற்று மற்றும் பழைய இதழ் கட்டுரைகள் — ஆரா தமிழ் புத்தகங்கள்." />
+  <meta property="og:image" content="https://sasiaara.github.io/aara.books/logo.png" />
+  <meta property="og:image:alt" content="ஆரா புத்தகங்கள் லோகோ" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://sasiaara.github.io/aara.books/logo.png" />
+
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link">
+        <span class="brand-title">ஆரா கட்டுரைகள்</span>
+        <span class="brand-sub">← அனைத்து கட்டுரைகளும்</span>
+      </a>
+      <a href="../index.html" class="nav-back">புத்தகக் கடை</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <article id="articleContainer" class="article-card"></article>
+
+    <div class="shop-cta">
+      <p>பழைய, அரிய தமிழ் புத்தகங்கள் மற்றும் பழங்கால இதழ்களைப் பார்க்க வேண்டுமா?</p>
+      <a href="../index.html" class="cta-btn">ஆரா புத்தகக் கடை →</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 ஆரா தமிழ் புத்தகங்கள் (AaRa Books) · <a href="index.html">கட்டுரைகள்</a> · <a href="../index.html">புத்தகக் கடை</a>
+  </footer>
+
+  <script src="posts.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("slug");
+      const posts = window.AARA_POSTS || [];
+      const post = posts.find(p => p.slug === slug) || posts[0];
+      const container = document.getElementById("articleContainer");
+
+      if (!post) {
+        container.innerHTML = '<div class="empty-state">கட்டுரை கிடைக்கவில்லை. <a href="index.html">கட்டுரைகள் பட்டியலுக்குத் திரும்பவும்</a>.</div>';
+        return;
+      }
+
+      document.title = post.title + " | ஆரா தமிழ் புத்தகங்கள்";
+      const metaDesc = document.getElementById("metaDesc");
+      const ogTitle = document.getElementById("ogTitle");
+      const ogDesc = document.getElementById("ogDesc");
+      if (metaDesc && post.excerpt) metaDesc.setAttribute("content", post.excerpt);
+      if (ogTitle) ogTitle.setAttribute("content", post.title + " | ஆரா தமிழ் புத்தகங்கள்");
+      if (ogDesc && post.excerpt) ogDesc.setAttribute("content", post.excerpt);
+
+      const shareUrl = window.location.href;
+      const shareHeadline = post.title + (post.author ? " - " + post.author : "");
+      const waHref = "https://wa.me/?text=" + encodeURIComponent(shareHeadline + "\n\n" + shareUrl);
+      const fbHref = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
+      const xHref = "https://x.com/intent/tweet?text=" + encodeURIComponent(shareHeadline) + "&url=" + encodeURIComponent(shareUrl);
+
+      const bodyHtml = (post.paragraphs || [])
+        .map(text => `<p>${text}</p>`)
+        .join("");
+
+      const tagsHtml = (post.tags || [])
+        .map(tag => `<span class="article-tag">#${tag}</span>`)
+        .join("");
+
+      container.innerHTML = `
+        <header class="article-header">
+          ${post.source ? `<div class="article-source">${post.source}</div>` : ""}
+          <h1>${post.title}</h1>
+          <div class="article-byline">
+            ${post.author ? `<span>ஆசிரியர்: <strong>${post.author}</strong></span>` : ""}
+            ${post.date ? `<span>பதிவு: ${post.date}</span>` : ""}
+          </div>
+        </header>
+        <div class="article-content">
+          ${bodyHtml}
+        </div>
+        ${tagsHtml ? `<div class="article-tags">${tagsHtml}</div>` : ""}
+        <div class="share-bar">
+          <div class="share-label">இந்தக் கட்டுரையைப் பகிர:</div>
+          <div class="share-buttons">
+            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="share-btn share-wa">WhatsApp</a>
+            <a href="${fbHref}" target="_blank" rel="noopener noreferrer" class="share-btn share-fb">Facebook</a>
+            <a href="${xHref}" target="_blank" rel="noopener noreferrer" class="share-btn share-x">X</a>
+            <button type="button" id="copyLinkBtn" class="share-btn share-copy">லிங்க் நகலெடு</button>
+          </div>
+        </div>
+      `;
+
+      const copyBtn = document.getElementById("copyLinkBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            copyBtn.textContent = "நகலெடுக்கப்பட்டது ✓";
+            setTimeout(() => { copyBtn.textContent = "லிங்க் நகலெடு"; }, 2500);
+          } catch (err) {
+            copyBtn.textContent = "நகலெடுக்க முடியவில்லை";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

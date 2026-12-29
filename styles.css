@@ -610,4 +610,91 @@ body { background: var(--bg); color: var(--ink); line-height: 1.5; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   z-index: 999;
 }
+/* === Noolulagam-style Home Shelves & Pagination === */
+.home-shelves {
+  display: grid;
+  gap: 28px;
+}
+
+.shelf-section {
+  display: grid;
+  gap: 12px;
+}
+
+.shelf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border);
+}
+
+.shelf-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.shelf-more-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--primary);
+  background: #fff;
+  color: var(--primary);
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.shelf-more-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.pagination-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.page-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 580px) {
+  .shelf-title { font-size: 1rem; }
+  .shelf-more-btn { font-size: 0.72rem; padding: 4px 10px; }
+}
+
 
