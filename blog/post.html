@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>கட்டுரை | ஆரா தமிழ் புத்தகங்கள்</title>
   <meta id="metaDesc" name="description" content="ஆரா தமிழ் புத்தகங்களின் கட்டுரைப் பதிவு." />
+  <meta id="ogTitle" property="og:title" content="ஆரா கட்டுரைகள் | ஆரா தமிழ் புத்தகங்கள்" />
+  <meta id="ogDesc" property="og:description" content="ஆரா தமிழ் புத்தகங்களின் கட்டுரைப் பதிவு." />
+  <meta property="og:type" content="article" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="blog.css" />
+  <link rel="stylesheet" href="blog.css?v=3" />
 </head>
 <body>
   <header class="site-header">
@@ -26,7 +29,7 @@
 
     <div class="shop-cta">
       <p>பழைய, அரிய தமிழ் புத்தகங்கள் மற்றும் பழங்கால இதழ்களைப் பார்க்க வேண்டுமா?</p>
-      <a href="../index.html" class="cta-btn">ஆரா புத்தகத் தளத்திற்குச் செல்ல →</a>
+      <a href="../index.html" class="cta-btn">ஆரா புத்தகக் கடை →</a>
     </div>
   </main>
 
@@ -50,9 +53,18 @@
 
       document.title = post.title + " | ஆரா தமிழ் புத்தகங்கள்";
       const metaDesc = document.getElementById("metaDesc");
-      if (metaDesc && post.excerpt) {
-        metaDesc.setAttribute("content", post.excerpt);
-      }
+      const ogTitle = document.getElementById("ogTitle");
+      const ogDesc = document.getElementById("ogDesc");
+      if (metaDesc && post.excerpt) metaDesc.setAttribute("content", post.excerpt);
+      if (ogTitle) ogTitle.setAttribute("content", post.title + " | ஆரா தமிழ் புத்தகங்கள்");
+      if (ogDesc && post.excerpt) ogDesc.setAttribute("content", post.excerpt);
+
+      const shareUrl = window.location.href;
+      const shareText = post.title + (post.author ? " - " + post.author : "") + "
+
+" + shareUrl;
+      const waHref = "https://wa.me/?text=" + encodeURIComponent(shareText);
+      const fbHref = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
 
       const bodyHtml = (post.paragraphs || [])
         .map(text => `<p>${text}</p>`)
@@ -75,7 +87,28 @@
           ${bodyHtml}
         </div>
         ${tagsHtml ? `<div class="article-tags">${tagsHtml}</div>` : ""}
+        <div class="share-bar">
+          <div class="share-label">இந்தக் கட்டுரையைப் பகிர:</div>
+          <div class="share-buttons">
+            <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="share-btn share-wa">WhatsApp</a>
+            <a href="${fbHref}" target="_blank" rel="noopener noreferrer" class="share-btn share-fb">Facebook</a>
+            <button type="button" id="copyLinkBtn" class="share-btn share-copy">லிங்க் நகலெடு</button>
+          </div>
+        </div>
       `;
+
+      const copyBtn = document.getElementById("copyLinkBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            copyBtn.textContent = "நகலெடுக்கப்பட்டது ✓";
+            setTimeout(() => { copyBtn.textContent = "லிங்க் நகலெடு"; }, 2500);
+          } catch (err) {
+            copyBtn.textContent = "நகலெடுக்க முடியவில்லை";
+          }
+        });
+      }
     })();
   </script>
 </body>
