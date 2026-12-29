@@ -195,6 +195,18 @@
     .preview-body p {
       margin-bottom: 1rem;
     }
+    .preview-images {
+      margin-top: 1rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+    .preview-images img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
   </style>
 </head>
 <body>
@@ -202,7 +214,7 @@
     <div class="header-inner">
       <div class="brand-link">
         <span class="brand-title">ஆரா கட்டுரை எடிட்டர்</span>
-        <span class="brand-sub">கட்டுரைகளைச் சேர்க்க, திருத்த & posts.js பெற</span>
+        <span class="brand-sub">கட்டுரைகள், படங்கள் சேர்க்க, திருத்த & posts.js பெற</span>
       </div>
       <div style="display:flex; gap:0.5rem;">
         <a href="index.html" class="nav-back">கட்டுரைகள்</a>
@@ -265,6 +277,12 @@
           </div>
 
           <div class="form-group">
+            <label for="fImages">படங்கள் (Images)</label>
+            <textarea id="fImages" rows="3" placeholder="images/dasarathan-1.jpg&#10;images/dasarathan-2.jpg"></textarea>
+            <div class="help-text">ஒவ்வொரு படத்தின் பாதையையும் (path) அல்லது முழு URL-ஐயும் தனித்தனி வரியில் உள்ளிடவும். (படங்களை GitHub-ல் <code>blog/images/</code> கோப்புறையில் பதிவேற்றவும்.)</div>
+          </div>
+
+          <div class="form-group">
             <label for="fExcerpt">சுருக்கம் (Excerpt)</label>
             <textarea id="fExcerpt" rows="2" placeholder="கட்டுரையின் 1–2 வரி அறிமுகம்..."></textarea>
           </div>
@@ -285,6 +303,7 @@
           <div class="preview-meta" id="previewMeta"></div>
           <h2 id="previewTitle"></h2>
           <div class="preview-body" id="previewBody"></div>
+          <div class="preview-images" id="previewImages"></div>
         </div>
 
         <div id="statusMsg" class="status-msg"></div>
@@ -292,7 +311,7 @@
         <!-- Export section -->
         <div class="export-box">
           <div class="panel-title">
-            <span>GitHub-இல் புதுப்பிக்க (`blog/posts.js`)</span>
+            <span>GitHub-இல் புதுப்பிக்க (<code>blog/posts.js</code>)</span>
           </div>
           <p class="help-text" style="margin-bottom:0.85rem;">
             கட்டுரைகளைத் திருத்தி “மாற்றங்களைச் சேமி” கொடுத்த பிறகு, கீழே உள்ள பொத்தான் மூலம் <strong>posts.js</strong> கோப்பைப் பதிவிறக்கம் செய்தோ அல்லது நகலெடுத்தோ GitHub-இல் உள்ள <code>blog/posts.js</code> கோப்பை மாற்றவும்.
@@ -330,6 +349,7 @@
       const previewMeta = document.getElementById("previewMeta");
       const previewTitle = document.getElementById("previewTitle");
       const previewBody = document.getElementById("previewBody");
+      const previewImages = document.getElementById("previewImages");
       const downloadJsBtn = document.getElementById("downloadJsBtn");
       const copyJsBtn = document.getElementById("copyJsBtn");
 
@@ -339,6 +359,7 @@
       const fDate = document.getElementById("fDate");
       const fSlug = document.getElementById("fSlug");
       const fTags = document.getElementById("fTags");
+      const fImages = document.getElementById("fImages");
       const fExcerpt = document.getElementById("fExcerpt");
       const fContent = document.getElementById("fContent");
 
@@ -378,6 +399,7 @@
           fDate.value = new Date().toISOString().slice(0, 10);
           fSlug.value = "";
           fTags.value = "";
+          fImages.value = "";
           fExcerpt.value = "";
           fContent.value = "";
           deletePostBtn.style.display = "none";
@@ -391,10 +413,9 @@
         fDate.value = p.date || "";
         fSlug.value = p.slug || "";
         fTags.value = (p.tags || []).join(", ");
+        fImages.value = (p.images || []).join("\n");
         fExcerpt.value = p.excerpt || "";
-        fContent.value = (p.paragraphs || []).join("
-
-");
+        fContent.value = (p.paragraphs || []).join("\n\n");
         deletePostBtn.style.display = "inline-block";
         updatePreview();
       }
@@ -411,14 +432,17 @@
           .map(t => t.trim())
           .filter(Boolean);
 
+        const images = fImages.value
+          .split(/\r?\n/)
+          .map(url => url.trim())
+          .filter(Boolean);
+
         const paragraphs = fContent.value
-          .split(/
-\s*
-/)
+          .split(/\r?\n\s*\r?\n/)
           .map(p => p.trim())
           .filter(Boolean);
 
-        return {
+        const postData = {
           slug: slug || fallbackSlug,
           title: fTitle.value.trim(),
           author: fAuthor.value.trim(),
@@ -428,6 +452,12 @@
           excerpt: fExcerpt.value.trim(),
           paragraphs: paragraphs
         };
+
+        if (images.length > 0) {
+          postData.images = images;
+        }
+
+        return postData;
       }
 
       function updatePreview() {
@@ -439,15 +469,21 @@
           el.textContent = t;
           return el.outerHTML;
         }).join("");
+
+        previewImages.innerHTML = "";
+        (d.images || []).forEach((src, i) => {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = (d.title || "கட்டுரை") + " - பக்கம் " + (i + 1);
+          previewImages.appendChild(img);
+        });
       }
 
       function buildPostsJs() {
-        return "// AaRa Books - கட்டுரைகள் தரவுக் கோப்பு (புதிய கட்டுரைகளை மேலே சேர்க்கவும்)
-"
+        return "// AaRa Books - கட்டுரைகள் தரவுக் கோப்பு (புதிய கட்டுரைகளை மேலே சேர்க்கவும்)\n"
           + "window.AARA_POSTS = "
           + JSON.stringify(posts, null, 2)
-          + ";
-";
+          + ";\n";
       }
 
       postForm.addEventListener("submit", (e) => {
