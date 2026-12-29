@@ -60,7 +60,8 @@
       if (ogDesc && post.excerpt) ogDesc.setAttribute("content", post.excerpt);
 
       const shareUrl = window.location.href;
-      const shareText = post.title + (post.author ? " - " + post.author : "") + "
+      const shareText = post.title + (post.author ? " - " + post.author : "") + "\n\n" + shareUrl;
+      
 
 " + shareUrl;
       const waHref = "https://wa.me/?text=" + encodeURIComponent(shareText);
