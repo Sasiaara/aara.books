@@ -382,3 +382,13 @@ a:hover {
   border: 1px dashed var(--border-soft);
   border-radius: 10px;
 }
+
+.share-x {
+  background: #000000;
+  color: #fff;
+}
+
+.share-x:hover {
+  color: #fff;
+}
+
