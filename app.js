@@ -3,6 +3,7 @@
 const CART_KEY = 'aara_books_cart_v1';
 const LANG_KEY = 'aara_books_lang_v1';
 const BUNDLE_CACHE_KEY = 'aara_books_bundles_v1';
+const ITEMS_PER_PAGE = 12;
 
 const STR = {
   ta: {
@@ -19,6 +20,12 @@ const STR = {
     condVintage: '🏛️ விண்டேஜ்',
     condCombo: '🎁 காம்போ சலுகை',
     sortLabel: 'வரிசை:',
+    viewAll: 'அனைத்தும் →',
+    shelfCombo: '🎁 காம்போ சலுகைகள்',
+    shelfNew: '✨ புதிய வரவுகள்',
+    shelfVintage: '🏛️ விண்டேஜ் பொக்கிஷங்கள்',
+    shelfOld: '📜 பழைய புத்தகங்கள்',
+    shelfAll: '📚 அனைத்துப் புத்தகங்களும்',
     cats: {
       all: 'அனைத்துப் பிரிவுகள்',
       novel: 'நாவல் & இலக்கியம்',
@@ -101,6 +108,12 @@ const STR = {
     condVintage: '🏛️ Vintage',
     condCombo: '🎁 Combos',
     sortLabel: 'Sort by:',
+    viewAll: 'View All →',
+    shelfCombo: '🎁 Combo Offers',
+    shelfNew: '✨ New Arrivals',
+    shelfVintage: '🏛️ Vintage Treasures',
+    shelfOld: '📜 Pre-loved / Used Books',
+    shelfAll: '📚 All Books',
     cats: {
       all: 'All Categories',
       novel: 'Novels & Literature',
@@ -175,6 +188,8 @@ let lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ta';
 let activeCond = 'all';
 let activeCat = 'all';
 let activeSort = 'featured';
+let activePage = 1;
+let showAllBooks = false;
 let cart = loadCart();
 let runtimeBundles = loadBundles();
 let currentDetail = null;
@@ -429,6 +444,10 @@ function navigateHome(pushState) {
   currentDetail = null;
   activeCond = 'all';
   activeCat = 'all';
+  activePage = 1;
+  showAllBooks = false;
+  const searchEl = document.getElementById('searchInput');
+  if (searchEl) searchEl.value = '';
   document.getElementById('productView').style.display = 'none';
   document.getElementById('collectionView').style.display = 'block';
   if (pushState !== false) {
@@ -442,16 +461,21 @@ function navigateHome(pushState) {
 function setCond(c) {
   currentDetail = null;
   activeCond = c;
+  activePage = 1;
+  showAllBooks = (c === 'all');
   document.getElementById('productView').style.display = 'none';
   document.getElementById('collectionView').style.display = 'block';
-  const url = c === 'all' ? window.location.pathname : (window.location.pathname + '?filter=' + c);
+  const url = c === 'all' ? window.location.pathname + '?all=1' : (window.location.pathname + '?filter=' + c);
   history.pushState({ filter: c }, '', url);
   renderNavAndFilters();
   renderBooks();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function setCat(c) {
   activeCat = c;
+  activePage = 1;
+  showAllBooks = (c === 'all');
   renderNavAndFilters();
   renderBooks();
 }
@@ -460,9 +484,11 @@ function filterByCategory(catKey) {
   currentDetail = null;
   activeCond = 'all';
   activeCat = catKey;
+  activePage = 1;
+  showAllBooks = (catKey === 'all');
   document.getElementById('productView').style.display = 'none';
   document.getElementById('collectionView').style.display = 'block';
-  const url = catKey === 'all' ? window.location.pathname : (window.location.pathname + '?cat=' + encodeURIComponent(catKey));
+  const url = catKey === 'all' ? window.location.pathname + '?all=1' : (window.location.pathname + '?cat=' + encodeURIComponent(catKey));
   history.pushState({ cat: catKey }, '', url);
   renderNavAndFilters();
   renderBooks();
@@ -470,6 +496,7 @@ function filterByCategory(catKey) {
 }
 
 function onSearchInput() {
+  activePage = 1;
   if (currentDetail) {
     currentDetail = null;
     document.getElementById('productView').style.display = 'none';
@@ -481,7 +508,14 @@ function onSearchInput() {
 
 function onSortChange() {
   activeSort = document.getElementById('sortSelect').value;
+  activePage = 1;
   renderBooks();
+}
+
+function goToPage(pageNum) {
+  activePage = pageNum;
+  renderBooks();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderCoverHtml(item) {
@@ -543,10 +577,79 @@ function renderCardHtml(b) {
   '</div>';
 }
 
+function renderShelfSection(title, items, onMoreAction) {
+  if (!items || items.length === 0) return '';
+  return '<section class="shelf-section">' +
+    '<div class="shelf-header">' +
+      '<h2 class="shelf-title">' + esc(title) + '</h2>' +
+      '<button type="button" class="shelf-more-btn" onclick="' + onMoreAction + '">' + esc(t('viewAll')) + '</button>' +
+    '</div>' +
+    '<div class="book-grid">' + items.map(renderCardHtml).join('') + '</div>' +
+  '</section>';
+}
+
+function renderHomeShelves(catalog) {
+  const shelvesEl = document.getElementById('homeShelves');
+  if (!shelvesEl) return;
+
+  const combos = catalog.filter(function (b) { return b.condition === 'combo'; }).slice(0, 4);
+  const newBooks = catalog.filter(function (b) { return b.condition === 'new' && getStock(b) > 0; }).slice(0, 4);
+  const vintageBooks = catalog.filter(function (b) { return b.condition === 'vintage' && getStock(b) > 0; }).slice(0, 4);
+  const oldBooks = catalog.filter(function (b) { return b.condition === 'old' && getStock(b) > 0; }).slice(0, 4);
+  const allSample = catalog.filter(function (b) { return !b.isCombo; }).slice(0, 4);
+
+  const html = [
+    renderShelfSection(t('shelfCombo'), combos, "setCond('combo')"),
+    renderShelfSection(t('shelfNew'), newBooks, "setCond('new')"),
+    renderShelfSection(t('shelfVintage'), vintageBooks, "setCond('vintage')"),
+    renderShelfSection(t('shelfOld'), oldBooks, "setCond('old')"),
+    renderShelfSection(t('shelfAll') + ' (' + catalog.length + ')', allSample, "setCond('all')")
+  ].filter(Boolean).join('');
+
+  shelvesEl.innerHTML = html;
+}
+
+function renderPagination(totalItems, totalPages) {
+  const bar = document.getElementById('paginationBar');
+  if (!bar) return;
+  if (totalPages <= 1) {
+    bar.innerHTML = '';
+    return;
+  }
+
+  let html = '<button type="button" class="page-btn" ' + (activePage <= 1 ? 'disabled' : 'onclick="goToPage(' + (activePage - 1) + ')"') + '>←</button>';
+  for (let i = 1; i <= totalPages; i++) {
+    html += '<button type="button" class="page-btn ' + (i === activePage ? 'active' : '') + '" onclick="goToPage(' + i + ')">' + i + '</button>';
+  }
+  html += '<button type="button" class="page-btn" ' + (activePage >= totalPages ? 'disabled' : 'onclick="goToPage(' + (activePage + 1) + ')"') + '>→</button>';
+  bar.innerHTML = html;
+}
+
 function renderBooks() {
   const searchEl = document.getElementById('searchInput');
   const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
   const catalog = getAllCatalogItems();
+
+  const shelvesEl = document.getElementById('homeShelves');
+  const headerEl = document.getElementById('collectionHeader');
+  const grid = document.getElementById('bookGrid');
+  const paginationEl = document.getElementById('paginationBar');
+  if (!grid) return;
+
+  const isHomeMode = activeCond === 'all' && activeCat === 'all' && !q && !showAllBooks;
+
+  if (isHomeMode && shelvesEl) {
+    renderHomeShelves(catalog);
+    shelvesEl.style.display = 'grid';
+    if (headerEl) headerEl.style.display = 'none';
+    grid.style.display = 'none';
+    if (paginationEl) paginationEl.innerHTML = '';
+    return;
+  }
+
+  if (shelvesEl) shelvesEl.style.display = 'none';
+  if (headerEl) headerEl.style.display = 'flex';
+  grid.style.display = 'grid';
 
   let list = catalog.filter(function (b) {
     const mc = activeCond === 'all' || b.condition === activeCond;
@@ -566,15 +669,21 @@ function renderBooks() {
   else if (activeSort === 'newest') list.sort(function (a, b) { return String(b.id).localeCompare(String(a.id)); });
 
   setText('resultsCount', list.length + ' ' + t('results'));
-  const grid = document.getElementById('bookGrid');
-  if (!grid) return;
 
   if (list.length === 0) {
     grid.innerHTML = '<div class="empty-box">' + t('noBooks') + '</div>';
+    if (paginationEl) paginationEl.innerHTML = '';
     return;
   }
 
-  grid.innerHTML = list.map(renderCardHtml).join('');
+  const totalPages = Math.ceil(list.length / ITEMS_PER_PAGE);
+  if (activePage > totalPages) activePage = totalPages;
+  if (activePage < 1) activePage = 1;
+  const startIdx = (activePage - 1) * ITEMS_PER_PAGE;
+  const pageItems = list.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+  grid.innerHTML = pageItems.map(renderCardHtml).join('');
+  renderPagination(list.length, totalPages);
 }
 
 function openProductPage(type, id, pushState) {
@@ -1030,6 +1139,7 @@ function handleRouteFromUrl() {
   const bundleIds = params.get('bundle');
   const filter = params.get('filter');
   const catParam = params.get('cat');
+  const allParam = params.get('all');
   const books = getBooksList();
 
   if (bundleIds) {
@@ -1082,6 +1192,8 @@ function handleRouteFromUrl() {
   currentDetail = null;
   activeCond = (filter && ['new', 'old', 'vintage', 'combo'].indexOf(filter) !== -1) ? filter : 'all';
   activeCat = (catParam && catsMap[catParam]) ? catParam : 'all';
+  activePage = 1;
+  showAllBooks = allParam === '1';
   document.getElementById('productView').style.display = 'none';
   document.getElementById('collectionView').style.display = 'block';
   renderNavAndFilters();
