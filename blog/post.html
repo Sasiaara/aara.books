@@ -1,71 +1,149 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ta">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>கட்டுரை | ஆரா தமிழ் புத்தகங்கள்</title>
-  <meta id="metaDesc" name="description" content="அரிய வரலாற்று மற்றும் பழைய இதழ் கட்டுரைகள் — ஆரா தமிழ் புத்தகங்கள்." />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>கட்டுரை | ஆரா சுவடுகள் — Aara History & Literature</title>
+  <meta id="metaDesc" name="description" content="அரிய வரலாற்று மற்றும் பழைய இதழ் கட்டுரைகள் — ஆரா சுவடுகள்." />
 
   <!-- Open Graph (Facebook & WhatsApp Preview) -->
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="ஆரா தமிழ் புத்தகங்கள்" />
+  <meta property="og:site_name" content="ஆரா சுவடுகள் | Aara History & Literature" />
   <meta property="og:url" content="https://sasiaara.github.io/aara.books/blog/post.html" />
-  <meta id="ogTitle" property="og:title" content="ஆரா கட்டுரைகள் | ஆரா தமிழ் புத்தகங்கள்" />
-  <meta id="ogDesc" property="og:description" content="அரிய வரலாற்று மற்றும் பழைய இதழ் கட்டுரைகள் — ஆரா தமிழ் புத்தகங்கள்." />
+  <meta id="ogTitle" property="og:title" content="கட்டுரை | ஆரா சுவடுகள்" />
+  <meta id="ogDesc" property="og:description" content="அரிய வரலாற்று மற்றும் பழைய இதழ் கட்டுரைகள் — ஆரா சுவடுகள்." />
   <meta property="og:image" content="https://sasiaara.github.io/aara.books/logo.png" />
-  <meta property="og:image:alt" content="ஆரா புத்தகங்கள் லோகோ" />
+  <meta property="og:image:alt" content="ஆரா சுவடுகள் லோகோ" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://sasiaara.github.io/aara.books/logo.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="blog.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="blog.css?v=8" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="index.html" class="brand-link">
-        <span class="brand-title">ஆரா கட்டுரைகள்</span>
-        <span class="brand-sub">← அனைத்து கட்டுரைகளும்</span>
-      </a>
-      <a href="../index.html" class="nav-back">புத்தகக் கடை</a>
-    </div>
+  <div class="topbar"><span>இலக்கியம் பேசும்; வரலாறு சுவடாகும்.</span><span id="today"></span></div>
+  <header class="masthead">
+    <a class="identity" href="../index.html#home" aria-label="ஆரா சுவடுகள் முகப்பு">
+      <span class="emblem" aria-hidden="true"><span class="temple">⌂</span><span class="open-book">▱</span></span>
+      <span class="identity-copy"><strong>ஆரா சுவடுகள்</strong><small>AARA HISTORY &amp; LITERATURE</small><em>இலக்கியம் பேசும்; வரலாறு சுவடாகும்.</em></span>
+      <span class="quill" aria-hidden="true">✒</span>
+    </a>
+    <div class="masthead-note">புத்தகங்கள் · சிந்தனைகள் · வரலாற்று ஆவணங்கள்</div>
   </header>
 
+  <nav class="nav-wrap" aria-label="முதன்மை வழிசெலுத்தல்">
+    <button class="menu-button" id="menuBtn" aria-label="மெனுவைத் திற">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a href="../index.html#home">முகப்பு</a><a href="../index.html#books">புத்தகங்கள்</a><a href="../index.html#literature">இலக்கியம்</a>
+      <a class="active" href="index.html">கட்டுரைகள்</a><a href="../index.html#oldnews">பழைய செய்திகள்</a><a href="../index.html#history">வரலாறு</a>
+      <a href="../index.html#authors">எழுத்தாளர்கள்</a><a href="../index.html#archives">ஆவணக் காப்பகம்</a>
+    </div>
+    <div class="nav-tools"><button id="searchToggle" aria-label="தேடல்">⌕</button><button id="themeToggle" aria-label="Dark mode">◐</button></div>
+  </nav>
+  <form class="search-panel" id="searchPanel" action="index.html" method="get">
+    <input name="q" id="siteSearch" type="search" placeholder="கட்டுரைத் தலைப்பு, ஆசிரியர் அல்லது சொல்லைத் தேடுங்கள்..." aria-label="கட்டுரைகளில் தேடுங்கள்" />
+    <span>Enter அழுத்தித் தேடவும்</span>
+  </form>
+
   <main class="container">
+    <nav class="breadcrumb" aria-label="பாதை">
+      <a href="../index.html">முகப்பு</a> <span>/</span>
+      <a href="index.html">கட்டுரைகள்</a> <span>/</span>
+      <span id="crumbTitle">வாசிப்பு</span>
+    </nav>
+
     <article id="articleContainer" class="article-card"></article>
 
+    <nav id="articleNav" class="article-nav" aria-label="மற்ற கட்டுரைகள்"></nav>
+
     <div class="shop-cta">
-      <p>பழைய, அரிய தமிழ் புத்தகங்கள் மற்றும் பழங்கால இதழ்களைப் பார்க்க வேண்டுமா?</p>
-      <a href="../index.html" class="cta-btn">ஆரா புத்தகக் கடை →</a>
+      <div>
+        <span class="kicker">AARA HISTORY &amp; LITERATURE</span>
+        <p>பழைய, அரிய தமிழ் புத்தகங்கள் மற்றும் வரலாற்று ஆவணப் பகுதிகளைப் பார்க்க வேண்டுமா?</p>
+      </div>
+      <a href="../index.html" class="gold-button">ஆரா சுவடுகள் முகப்பு <span>↗</span></a>
     </div>
   </main>
 
-  <footer class="site-footer">
-    © 2026 ஆரா தமிழ் புத்தகங்கள் (AaRa Books) · <a href="index.html">கட்டுரைகள்</a> · <a href="../index.html">புத்தகக் கடை</a>
+  <footer class="footer">
+    <div class="layout footer-columns">
+      <div class="footer-brand"><div class="footer-logo">ஆ</div><h2>ஆரா சுவடுகள்</h2><b>Aara History &amp; Literature</b><p>இலக்கியம் பேசும்; வரலாறு சுவடாகும்.</p></div>
+      <div><h3>எங்களைப் பற்றி</h3><p>புத்தகங்கள், தமிழ் இலக்கியம், சிந்தனைக் கட்டுரைகள், பழைய செய்திகள் மற்றும் வரலாற்று ஆவணங்களை வாசகர்களுடன் பகிரும் டிஜிட்டல் இதழ்.</p></div>
+      <div><h3>விரைவு இணைப்புகள்</h3><a href="../index.html#books">புத்தகங்கள்</a><a href="../index.html#literature">இலக்கியம்</a><a href="index.html">கட்டுரைகள்</a><a href="../index.html#oldnews">பழைய செய்திகள்</a><a href="../index.html#history">வரலாறு</a></div>
+      <div><h3>தொடர்பில் இருங்கள்</h3><a href="mailto:hello@example.com">hello@example.com</a><p class="social">◉　f　𝕏　◎</p><small>மின்னஞ்சல் முகவரியை உங்கள் உண்மையான முகவரியால் மாற்றவும்.</small></div>
+    </div>
+    <div class="layout footer-bottom"><span>© <span id="year"></span> ஆரா சுவடுகள் – Aara History &amp; Literature. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</span><span>Designed for Readers, Researchers &amp; History Enthusiasts.</span></div>
   </footer>
 
   <script src="posts.js"></script>
   <script>
     (function () {
+      const todayEl = document.getElementById("today");
+      const yearEl = document.getElementById("year");
+      if (todayEl) todayEl.textContent = new Intl.DateTimeFormat("ta-IN", { dateStyle: "full" }).format(new Date());
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      const menuBtn = document.getElementById("menuBtn");
+      const navLinks = document.getElementById("navLinks");
+      if (menuBtn && navLinks) {
+        menuBtn.addEventListener("click", () => navLinks.classList.toggle("open"));
+        navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => navLinks.classList.remove("open")));
+      }
+
+      const themeToggle = document.getElementById("themeToggle");
+      try {
+        if (localStorage.getItem("aara_theme") === "dark") document.body.classList.add("dark");
+      } catch (e) {}
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          document.body.classList.toggle("dark");
+          try {
+            localStorage.setItem("aara_theme", document.body.classList.contains("dark") ? "dark" : "light");
+          } catch (e) {}
+        });
+      }
+
+      const searchToggle = document.getElementById("searchToggle");
+      const searchPanel = document.getElementById("searchPanel");
+      const siteSearch = document.getElementById("siteSearch");
+      if (searchToggle && searchPanel) {
+        searchToggle.addEventListener("click", () => {
+          searchPanel.classList.toggle("show");
+          if (searchPanel.classList.contains("show") && siteSearch) siteSearch.focus();
+        });
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str == null ? "" : String(str);
+        return div.innerHTML;
+      }
+
       const params = new URLSearchParams(window.location.search);
       const slug = params.get("slug");
       const posts = window.AARA_POSTS || [];
-      const post = posts.find(p => p.slug === slug) || posts[0];
+      let postIndex = posts.findIndex(p => p.slug === slug);
+      if (postIndex === -1 && posts.length > 0) postIndex = 0;
+      const post = posts[postIndex];
+
       const container = document.getElementById("articleContainer");
+      const crumbTitle = document.getElementById("crumbTitle");
+      const articleNav = document.getElementById("articleNav");
 
       if (!post) {
         container.innerHTML = '<div class="empty-state">கட்டுரை கிடைக்கவில்லை. <a href="index.html">கட்டுரைகள் பட்டியலுக்குத் திரும்பவும்</a>.</div>';
         return;
       }
 
-      document.title = post.title + " | ஆரா தமிழ் புத்தகங்கள்";
+      if (crumbTitle) crumbTitle.textContent = post.title;
+      document.title = post.title + " | ஆரா சுவடுகள்";
       const metaDesc = document.getElementById("metaDesc");
       const ogTitle = document.getElementById("ogTitle");
       const ogDesc = document.getElementById("ogDesc");
       if (metaDesc && post.excerpt) metaDesc.setAttribute("content", post.excerpt);
-      if (ogTitle) ogTitle.setAttribute("content", post.title + " | ஆரா தமிழ் புத்தகங்கள்");
+      if (ogTitle) ogTitle.setAttribute("content", post.title + " | ஆரா சுவடுகள்");
       if (ogDesc && post.excerpt) ogDesc.setAttribute("content", post.excerpt);
 
       if (post.images && post.images.length > 0) {
@@ -83,25 +161,34 @@
       const fbHref = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
       const xHref = "https://x.com/intent/tweet?text=" + encodeURIComponent(shareHeadline) + "&url=" + encodeURIComponent(shareUrl);
 
-      const bodyHtml = (post.paragraphs || [])
-        .map(text => `<p>${text}</p>`)
+      const allLines = (post.paragraphs || [])
+        .flatMap(text => String(text).split(/\r?\n/))
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const wordCount = allLines.join(" ").split(/\s+/).filter(Boolean).length;
+      const readMinutes = Math.max(1, Math.round(wordCount / 140));
+
+      const bodyHtml = allLines
+        .map(text => `<p>${escapeHtml(text)}</p>`)
         .join("");
 
       const imagesHtml = (post.images || [])
-        .map((src, i) => `<figure class="article-image"><img src="${src}" alt="${post.title} - பக்கம் ${i + 1}" loading="lazy" /></figure>`)
+        .map((src, i) => `<figure class="article-image"><img src="${escapeHtml(src)}" alt="${escapeHtml(post.title)} - பக்கம் ${i + 1}" loading="lazy" /><figcaption>பக்கம் ${i + 1} · ${escapeHtml(post.title)}</figcaption></figure>`)
         .join("");
 
       const tagsHtml = (post.tags || [])
-        .map(tag => `<span class="article-tag">#${tag}</span>`)
+        .map(tag => `<a href="index.html?tag=${encodeURIComponent(tag)}" class="article-tag">#${escapeHtml(tag)}</a>`)
         .join("");
 
       container.innerHTML = `
         <header class="article-header">
-          ${post.source ? `<div class="article-source">${post.source}</div>` : ""}
-          <h1>${post.title}</h1>
+          ${post.source ? `<div class="article-source">${escapeHtml(post.source)}</div>` : ""}
+          <h1>${escapeHtml(post.title)}</h1>
           <div class="article-byline">
-            ${post.author ? `<span>ஆசிரியர்: <strong>${post.author}</strong></span>` : ""}
-            ${post.date ? `<span>பதிவு: ${post.date}</span>` : ""}
+            ${post.author ? `<span>ஆசிரியர்: <strong>${escapeHtml(post.author)}</strong></span>` : ""}
+            ${post.date ? `<span>பதிவு: ${escapeHtml(post.date)}</span>` : ""}
+            <span>${readMinutes} நிமிட வாசிப்பு</span>
           </div>
         </header>
         <div class="article-content">
@@ -119,6 +206,19 @@
           </div>
         </div>
       `;
+
+      const prevPost = postIndex > 0 ? posts[postIndex - 1] : null;
+      const nextPost = postIndex < posts.length - 1 ? posts[postIndex + 1] : null;
+      if (articleNav && (prevPost || nextPost)) {
+        articleNav.innerHTML = `
+          ${prevPost
+            ? `<a class="article-nav-link prev" href="post.html?slug=${encodeURIComponent(prevPost.slug)}"><small>← முந்தைய கட்டுரை</small><strong>${escapeHtml(prevPost.title)}</strong></a>`
+            : `<div></div>`}
+          ${nextPost
+            ? `<a class="article-nav-link next" href="post.html?slug=${encodeURIComponent(nextPost.slug)}"><small>அடுத்த கட்டுரை →</small><strong>${escapeHtml(nextPost.title)}</strong></a>`
+            : `<div></div>`}
+        `;
+      }
 
       const copyBtn = document.getElementById("copyLinkBtn");
       if (copyBtn) {
