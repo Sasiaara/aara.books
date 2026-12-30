@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aara Books — Billing & Stock POS</title>
+  <!-- Same-folder books.js auto-loader (works both locally via file:// and on GitHub Pages) -->
+  <script src="./books.js" onerror="window.__BOOKS_JS_MISSING = true;"></script>
+  <style>
+    :root {
+      --primary: #8c2d19;
+      --primary-dark: #6b2112;
+      --accent: #d97706;
+      --bg: #f6f4f0;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand small { font-size: 0.78rem; opacity: 0.85; display: block; }
+    nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    nav.tabs button {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    nav.tabs button.active {
+      background: #fff;
+      color: var(--primary);
+    }
+    .status-bar {
+      background: #fff8eb;
+      border-bottom: 1px solid #fde68a;
+      padding: 7px 16px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #f3f4f6; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-green:hover { background: #166534; }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-amber { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 14px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Billing Layout */
+    .pos-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .pos-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .book-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .book-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .book-card:hover { border-color: var(--primary); box-shadow: 0 2px 6px rgba(140,45,25,0.12); }
+    .book-card.out { opacity: 0.55; background: #fafafa; }
+    .code-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .code-N { background: var(--green-bg); color: var(--green); }
+    .code-U { background: var(--blue-bg); color: var(--blue); }
+    .code-V { background: var(--amber-bg); color: var(--amber); }
+    .code-C { background: #f3e8ff; color: #7e22ce; }
+
+    .book-title { font-weight: 700; font-size: 0.9rem; color: #111827; }
+    .book-sub { font-size: 0.78rem; color: var(--muted); }
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.86rem;
+    }
+    .price { font-weight: 800; color: var(--primary); font-size: 0.98rem; }
+    .mrp { text-decoration: line-through; color: var(--muted); font-size: 0.76rem; margin-left: 4px; }
+    .stock-tag { font-size: 0.75rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+    .stock-ok { background: #ecfdf5; color: #065f46; }
+    .stock-zero { background: var(--red-bg); color: var(--red); }
+
+    /* Cart / Bill Panel */
+    .cart-panel { position: sticky; top: 72px; }
+    .cart-items {
+      max-height: 36vh;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 10px 0;
+    }
+    .cart-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.86rem;
+    }
+    .cart-row:last-child { border-bottom: none; }
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 4px; }
+    .qty-ctrl button {
+      width: 24px; height: 24px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 3px; }
+    .form-group label { font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      border-top: 2px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f9fafb; font-weight: 700; color: #374151; position: sticky; top: 0; }
+    tr:hover td { background: #fdfaf6; }
+    .inline-input {
+      width: 68px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Receipt & Label Print Area */
+    .receipt-box {
+      font-family: "Courier New", monospace;
+      background: #fff;
+      border: 1px dashed #9ca3af;
+      padding: 14px;
+      font-size: 0.85rem;
+      color: #000;
+    }
+    .label-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .label-card {
+      border: 1px dashed #6b7280;
+      padding: 8px;
+      border-radius: 4px;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .label-code { font-size: 1.35rem; font-weight: 900; }
+
+    /* Print rules */
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <h1>📚 Aara Books — POS & Stock</h1>
+      <small>பில்லிங் • ஸ்டாக் • குறுக்கு எண் (N / U / V / C) • GitHub Sync</small>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="active" onclick="switchTab('billing')">🧾 பில் போட (Billing)</button>
+    <button onclick="switchTab('stock')">📦 ஸ்டாக் (Stock)</button>
+    <button onclick="switchTab('history')">📜 பில் வரலாறு (Bills)</button>
+    <button onclick="switchTab('sync')">☁️ GitHub / books.js</button>
+  </nav>
+</header>
+
+<div class="status-bar">
+  <div id="statusSummary">தரவு ஏற்றப்படுகிறது...</div>
+  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <button class="btn btn-sm btn-amber" onclick="autoAssignAllCodes()" title="Code இல்லாத புத்தகங்களுக்கு தானாக N1, U1, V1 உருவாக்கும்">🏷️ Auto-Assign Codes</button>
+    <label class="btn btn-sm" style="cursor:pointer;">
+      📂 Load Local books.js
+      <input type="file" accept=".js" style="display:none" onchange="handleLocalFileUpload(event)" />
+    </label>
+    <button class="btn btn-sm btn-green" onclick="downloadBooksJs()">⬇️ Export books.js</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ==================== TAB 1: BILLING ==================== -->
+  <section id="tab-billing" class="tab-pane active">
+    <div class="pos-grid">
+      <!-- Left: Search & Catalog -->
+      <div class="card">
+        <div class="search-box">
+          <input type="text" id="billSearch" placeholder="தேடுக: u2, n1, v1, c1 அல்லது புத்தக பெயர் / ஆசிரியர்... (Enter = Add)" oninput="renderBillCatalog()" onkeydown="handleSearchEnter(event)" autofocus />
+          <button class="btn" onclick="document.getElementById('billSearch').value=''; renderBillCatalog();">✖</button>
+        </div>
+        <div class="filter-pills" id="billFilterPills">
+          <button class="pill active" onclick="setBillFilter('all', this)">அனைத்தும்</button>
+          <button class="pill" onclick="setBillFilter('new', this)">New (N)</button>
+          <button class="pill" onclick="setBillFilter('used', this)">Used/Old (U)</button>
+          <button class="pill" onclick="setBillFilter('vintage', this)">Vintage (V)</button>
+          <button class="pill" onclick="setBillFilter('combo', this)">Combos (C)</button>
+          <button class="pill" onclick="setBillFilter('instock', this)">In Stock மட்டும்</button>
+        </div>
+        <div class="book-list" id="billBookList"></div>
+      </div>
+
+      <!-- Right: Current Bill -->
+      <div class="card cart-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="font-size:1.05rem;">🧾 புதிய பில் (Current Bill)</h2>
+          <button class="btn btn-sm" onclick="clearCart()">🗑️ Clear</button>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+          <p style="padding:18px; text-align:center; color:var(--muted);">பில்லில் சேர்க்க இடதுபுறம் உள்ள புத்தகத்தை கிளிக் செய்யவும் (அல்லது `u2`, `v1` என டைப் செய்து Enter அழுத்தவும்).</p>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>வாடிக்கையாளர் பெயர் (Optional)</label>
+            <input type="text" id="custName" placeholder="Walk-in Customer" />
+          </div>
+          <div class="form-group">
+            <label>WhatsApp எண் (Optional)</label>
+            <input type="tel" id="custPhone" placeholder="9876543210" />
+          </div>
+          <div class="form-group">
+            <label>டெலிவரி வகை</label>
+            <select id="deliveryMode" onchange="updateCartSummary()">
+              <option value="walkin">நேரடி விற்பனை (Shop / ₹0)</option>
+              <option value="courier">தபால் / கொரியர் (Auto ₹60 / Free ≥ ₹1000)</option>
+              <option value="custom">தனிப்பயன் கட்டணம் (Custom)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>கட்டண முறை (Payment)</label>
+            <select id="payMode">
+              <option value="UPI">UPI / GPay / PhonePe</option>
+              <option value="Cash">ரொக்கம் (Cash)</option>
+              <option value="Bank">Bank Transfer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>தள்ளுபடி (Discount ₹)</label>
+            <input type="number" id="billDiscount" value="0" min="0" oninput="updateCartSummary()" />
+          </div>
+          <div class="form-group">
+            <label>தபால் கட்டணம் (Shipping ₹)</label>
+            <input type="number" id="billShipping" value="0" min="0" oninput="document.getElementById('deliveryMode').value='custom'; updateCartSummary()" />
+          </div>
+        </div>
+
+        <div class="summary-row"><span>புத்தகங்கள் (Items / Qty):</span><strong id="sumItems">0 / 0</strong></div>
+        <div class="summary-row"><span>கூட்டுத்தொகை (Subtotal):</span><strong id="sumSubtotal">₹0</strong></div>
+        <div class="summary-row"><span>தள்ளுபடி (Discount):</span><span id="sumDiscount">-₹0</span></div>
+        <div class="summary-row"><span>தபால் கட்டணம் (Shipping):</span><span id="sumShipping">+₹0</span></div>
+        <div class="summary-total"><span>மொத்தத் தொகை (Total):</span><span id="sumTotal">₹0</span></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+          <button class="btn btn-primary" style="justify-content:center; padding:10px;" onclick="completeBill(false)">✅ பில் சேமி & Print</button>
+          <button class="btn btn-green" style="justify-content:center; padding:10px;" onclick="completeBill(true)">💬 சேமி & WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: STOCK MANAGEMENT ==================== -->
+  <section id="tab-stock" class="tab-pane">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+          <input type="text" id="stockSearch" placeholder="Code (u2, v1), தலைப்பு, ஆசிரியர் தேடு..." oninput="renderStockTable()" style="padding:8px 10px; border:1px solid var(--border); border-radius:6px; min-width:230px; flex:1;" />
+          <select id="stockFilter" onchange="renderStockTable()" style="padding:8px; border:1px solid var(--border); border-radius:6px;">
+            <option value="all">அனைத்தும் (All)</option>
+            <option value="new">New (N)</option>
+            <option value="used">Used / Old (U)</option>
+            <option value="vintage">Vintage (V)</option>
+            <option value="combo">Combos (C)</option>
+            <option value="zero">ஸ்டாக் இல்லை (Out of Stock = 0)</option>
+            <option value="nocode">Code இல்லாதவை</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="openStickerModal()">🏷️ Print Code Labels</button>
+          <button class="btn btn-primary" onclick="openBookModal()">➕ புதிய புத்தகம் சேர்</button>
+        </div>
+      </div>
+
+      <div id="stockStats" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; font-size:0.84rem;"></div>
+
+      <div class="table-wrap" style="max-height:68vh; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>நிலை (Cond.)</th>
+              <th>புத்தகப் பெயர் & ஆசிரியர்</th>
+              <th>விற்பனை விலை (₹)</th>
+              <th>MRP (₹)</th>
+              <th>ஸ்டாக் (Stock)</th>
+              <th>செயல்கள்</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: BILL HISTORY ==================== -->
+  <section id="tab-history" class="tab-pane">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 style="font-size:1.05rem;">📜 விற்பனை & பில் வரலாறு</h2>
+          <small id="salesSummaryText" style="color:var(--muted);"></small>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="date" id="historyDateFilter" onchange="renderHistory()" style="padding:6px; border:1px solid var(--border); border-radius:6px;" />
+          <button class="btn btn-sm" onclick="document.getElementById('historyDateFilter').value=''; renderHistory();">All Dates</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>பில் எண்</th>
+              <th>தேதி / நேரம்</th>
+              <th>வாடிக்கையாளர்</th>
+              <th>புத்தகங்கள்</th>
+              <th>கட்டணம்</th>
+              <th>மொத்தம்</th>
+              <th>செயல்</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: GITHUB & LOCAL SYNC ==================== -->
+  <section id="tab-sync" class="tab-pane">
+    <div class="pos-grid">
+      <div class="card">
+        <h2 style="font-size:1.05rem; margin-bottom:8px;">☁️ GitHub நேரடி இணைப்பு (Direct GitHub Sync)</h2>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          உங்கள் GitHub Repository-ல் உள்ள <code>books.js</code> ஃபைலை நேரடியாகப் படிக்கவும், ஸ்டாக் மாற்றங்களை 1 கிளிக்கில் GitHub-க்கு Push செய்யவும் கீழே விவரங்களை உள்ளிடவும்.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>GitHub Username</label>
+            <input type="text" id="ghOwner" value="sasiaara" />
+          </div>
+          <div class="form-group">
+            <label>Repository Name</label>
+            <input type="text" id="ghRepo" value="aara.books" />
+          </div>
+          <div class="form-group">
+            <label>Branch</label>
+            <input type="text" id="ghBranch" value="main" />
+          </div>
+          <div class="form-group">
+            <label>File Path</label>
+            <input type="text" id="ghPath" value="books.js" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>GitHub Personal Access Token (PAT - Push செய்வதற்கு மட்டும், உங்கள் browser-ல் மட்டும் சேமிக்கப்படும்)</label>
+          <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" onclick="saveGhSettings()">💾 Save Settings</button>
+          <button class="btn btn-primary" onclick="pullFromGitHub()">⬇️ GitHub-லிருந்து Pull செய்</button>
+          <button class="btn btn-green" onclick="pushToGitHub()">⬆️ GitHub-க்கு Update Push செய்</button>
+        </div>
+        <p id="ghStatusMsg" style="margin-top:10px; font-size:0.84rem; font-weight:600;"></p>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.05rem; margin-bottom:8px;">💾 Local `books.js` & Store Config</h2>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          கடையில் இணையம் இல்லாதபோதும் வேலை செய்யும். எப்போது வேண்டுமானாலும் <code>books.js</code> ஃபைலாக Export செய்து வைத்துக்கொள்ளலாம்.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label class="btn" style="justify-content:center; cursor:pointer;">
+            📂 கணினி / மொபைலில் உள்ள books.js-ஐ ஏற்று (Import)
+            <input type="file" accept=".js" style="display:none" onchange="handleLocalFileUpload(event)" />
+          </label>
+          <button class="btn btn-green" style="justify-content:center;" onclick="downloadBooksJs()">⬇️ புதுப்பிக்கப்பட்ட books.js-ஐ Download செய்</button>
+          <button class="btn" style="justify-content:center;" onclick="reloadBundledBooksJs()">🔄 இந்த ஃபோல்டரில் உள்ள ./books.js-லிருந்து Reset செய்</button>
+        </div>
+
+        <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
+        <h3 style="font-size:0.95rem; margin-bottom:8px;">⚙️ கடை அமைப்புகள் (STORE_CONFIG)</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Shop Name (UPI Name)</label>
+            <input type="text" id="cfgUpiName" onchange="saveStoreConfigUI()" />
+          </div>
+          <div class="form-group">
+            <label>WhatsApp Number</label>
+            <input type="text" id="cfgWhatsapp" onchange="saveStoreConfigUI()" />
+          </div>
+          <div class="form-group">
+            <label>UPI ID</label>
+            <input type="text" id="cfgUpiId" onchange="saveStoreConfigUI()" />
+          </div>
+          <div class="form-group">
+            <label>Free Shipping Above (₹)</label>
+            <input type="number" id="cfgFreeShip" onchange="saveStoreConfigUI()" />
+          </div>
+          <div class="form-group">
+            <label>Shipping Fee (₹)</label>
+            <input type="number" id="cfgShipFee" onchange="saveStoreConfigUI()" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ==================== MODAL: ADD / EDIT BOOK ==================== -->
+<div class="modal-backdrop" id="bookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="bookModalTitle">புத்தகம் சேர் / திருத்து</h3>
+      <button class="btn btn-sm" onclick="closeModal('bookModal')">✖</button>
+    </div>
+    <input type="hidden" id="editBookId" />
+    <div class="form-grid">
+      <div class="form-group">
+        <label>குறுக்கு எண் (Short Code - உதா: N1, U2, V1)</label>
+        <input type="text" id="fCode" placeholder="காலியாக விட்டால் தானாக உருவாகும்" />
+      </div>
+      <div class="form-group">
+        <label>நிலை (Condition)</label>
+        <select id="fCondition" onchange="suggestCodeForModal()">
+          <option value="new">New (N)</option>
+          <option value="used">Used (U)</option>
+          <option value="old">Old (U)</option>
+          <option value="vintage">Vintage (V)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>பிரிவு (Category)</label>
+        <select id="fCategory"></select>
+      </div>
+      <div class="form-group">
+        <label>ஆண்டு (Year - Optional)</label>
+        <input type="text" id="fYear" placeholder="உதா: 1995" />
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>புத்தகப் பெயர் (தமிழ்) *</label>
+        <input type="text" id="fTitleTa" required />
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>Book Title (English)</label>
+        <input type="text" id="fTitleEn" />
+      </div>
+      <div class="form-group">
+        <label>ஆசிரியர் (தமிழ்)</label>
+        <input type="text" id="fAuthorTa" />
+      </div>
+      <div class="form-group">
+        <label>Author (English)</label>
+        <input type="text" id="fAuthorEn" />
+      </div>
+      <div class="form-group">
+        <label>விற்பனை விலை (Price ₹) *</label>
+        <input type="number" id="fPrice" min="0" />
+      </div>
+      <div class="form-group">
+        <label>MRP (₹)</label>
+        <input type="number" id="fMrp" min="0" />
+      </div>
+      <div class="form-group">
+        <label>ஸ்டாக் எண்ணிக்கை (Stock) *</label>
+        <input type="number" id="fStock" min="0" value="1" />
+      </div>
+      <div class="form-group">
+        <label>Image Path (Optional)</label>
+        <input type="text" id="fImage" placeholder="./images/book_084.jpg" />
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>நிலை குறிப்பு (Condition Note - Tamil)</label>
+        <input type="text" id="fCondNoteTa" placeholder="நல்ல நிலையில் உள்ளது" />
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>விளக்கம் (Description - Tamil)</label>
+        <textarea id="fDescTa" rows="2"></textarea>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button class="btn" onclick="closeModal('bookModal')">ரத்து செய்</button>
+      <button class="btn btn-primary" onclick="saveBookModal()">💾 சேமி (Save)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: RECEIPT / PRINT ==================== -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h3>🧾 பில் ரசீது (Bill Receipt)</h3>
+      <button class="btn btn-sm" onclick="closeModal('receiptModal')">✖</button>
+    </div>
+    <div id="receiptPreview" class="receipt-box"></div>
+    <div style="display:flex; gap:8px; margin-top:12px; justify-content:flex-end;">
+      <button class="btn btn-green" id="btnReceiptWhatsapp">💬 WhatsApp அனுப்பு</button>
+      <button class="btn btn-primary" onclick="printElement('receiptPreview')">🖨️ Print Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CODE STICKER LABELS ==================== -->
+<div class="modal-backdrop" id="stickerModal">
+  <div class="modal" style="max-width:780px;">
+    <div class="modal-header">
+      <h3>🏷️ புத்தக Code Stickers (Print Labels)</h3>
+      <button class="btn btn-sm" onclick="closeModal('stickerModal')">✖</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+      <select id="stickerFilter" onchange="renderStickerPreview()" style="padding:6px; border:1px solid var(--border); border-radius:6px;">
+        <option value="instock">In Stock புத்தகங்கள் மட்டும்</option>
+        <option value="all">அனைத்து புத்தகங்களும்</option>
+        <option value="new">New (N) மட்டும்</option>
+        <option value="used">Used (U) மட்டும்</option>
+        <option value="vintage">Vintage (V) மட்டும்</option>
+      </select>
+      <button class="btn btn-primary" onclick="printElement('stickerPreview')">🖨️ Print Stickers</button>
+    </div>
+    <div id="stickerPreview" class="label-grid"></div>
+  </div>
+</div>
+
+<!-- Hidden Print Container -->
+<div id="printArea" style="display:none;"></div>
+
+<script>
+  const LS_DATA_KEY = 'aara_pos_data_v1';
+  const LS_BILLS_KEY = 'aara_pos_bills_v1';
+  const LS_GH_KEY = 'aara_pos_gh_v1';
+
+  let store = {
+    STORE_CONFIG: {
+      whatsappNumber: '916381734745',
+      upiId: 'sasithangaswamy@okhdfcbank',
+      upiName: 'Aara Books',
+      freeShippingAbove: 1000,
+      shippingFee: 60,
+      siteUrl: 'https://sasiaara.github.io/aara.books/index.html'
+    },
+    CATEGORIES: [],
+    BOOKS: [],
+    COMBOS: []
+  };
+
+  let bills = [];
+  let cart = []; // { id, isCombo, code, titleTa, price, mrp, qty, maxStock }
+  let billFilter = 'all';
+
+  // ---------- INIT ----------
+  window.addEventListener('DOMContentLoaded', () => {
+    loadGhSettings();
+    try {
+      const savedBills = localStorage.getItem(LS_BILLS_KEY);
+      if (savedBills) bills = JSON.parse(savedBills);
+    } catch(e) {}
+
+    const savedData = localStorage.getItem(LS_DATA_KEY);
+    if (savedData) {
+      try {
+        store = JSON.parse(savedData);
+        normalizeStore();
+        refreshAllUI('சேமிக்கப்பட்ட லோக்கல் தரவு (LocalStorage) ஏற்றப்பட்டது');
+        return;
+      } catch(e) {}
+    }
+
+    if (typeof BOOKS !== 'undefined' && Array.isArray(BOOKS)) {
+      loadFromGlobalObjects('அருகில் உள்ள ./books.js-லிருந்து தரவு ஏற்றப்பட்டது');
+    } else {
+      refreshAllUI('⚠️ books.js கிடைக்கவில்லை. மேலே "Load Local books.js" அல்லது GitHub Sync பயன்படுத்தவும்.');
+    }
+  });
+
+  function loadFromGlobalObjects(msg) {
+    store = {
+      STORE_CONFIG: typeof STORE_CONFIG !== 'undefined' ? structuredClone(STORE_CONFIG) : store.STORE_CONFIG,
+      CATEGORIES: typeof CATEGORIES !== 'undefined' ? structuredClone(CATEGORIES) : [],
+      BOOKS: typeof BOOKS !== 'undefined' ? structuredClone(BOOKS) : [],
+      COMBOS: typeof COMBOS !== 'undefined' ? structuredClone(COMBOS) : []
+    };
+    normalizeStore();
+    saveStoreToLS();
+    refreshAllUI(msg);
+  }
+
+  function reloadBundledBooksJs() {
+    if (typeof BOOKS === 'undefined') {
+      alert('./books.js இந்த ஃபோல்டரில் இல்லை! "Load Local books.js" அல்லது GitHub Pull பயன்படுத்தவும்.');
+      return;
+    }
+    if (!confirm('தற்போதைய லோக்கல் மாற்றங்கள் நீங்கி ./books.js-லிருந்து மீண்டும் ஏற்றப்படும். தொடரலாமா?')) return;
+    loadFromGlobalObjects('./books.js-லிருந்து மீண்டும் ஏற்றப்பட்டது');
+  }
+
+  function normalizeStore() {
+    store.BOOKS.forEach(b => {
+      if (b.stock === undefined || b.stock === null || b.stock === '') b.stock = 1;
+      b.stock = Number(b.stock);
+      b.price = Number(b.price || 0);
+      b.mrp = Number(b.mrp || 0);
+    });
+    store.COMBOS.forEach(c => {
+      if (c.stock === undefined || c.stock === null || c.stock === '') c.stock = 1;
+      c.stock = Number(c.stock);
+      c.price = Number(c.price || 0);
+      c.mrp = Number(c.mrp || 0);
+    });
+  }
+
+  function saveStoreToLS() {
+    localStorage.setItem(LS_DATA_KEY, JSON.stringify(store));
+  }
+
+  function saveBillsToLS() {
+    localStorage.setItem(LS_BILLS_KEY, JSON.stringify(bills));
+  }
+
+  // ---------- SHORT CODE (N / U / V / C) LOGIC ----------
+  function getConditionPrefix(condition) {
+    const c = (condition || '').toLowerCase();
+    if (c === 'new') return 'N';
+    if (c === 'vintage') return 'V';
+    if (c === 'combo') return 'C';
+    return 'U'; // used, old, etc.
+  }
+
+  function getNextCodeForPrefix(prefix) {
+    const usedNums = new Set();
+    const allItems = [...store.BOOKS, ...store.COMBOS];
+    allItems.forEach(item => {
+      if (item.code) {
+        const m = String(item.code).toUpperCase().match(new RegExp('^' + prefix + '(\\d+)$'));
+        if (m) usedNums.add(Number(m[1]));
+      }
+    });
+    let n = 1;
+    while (usedNums.has(n)) n++;
+    return prefix + n;
+  }
+
+  function autoAssignAllCodes() {
+    let assigned = 0;
+    store.BOOKS.forEach(b => {
+      if (!b.code || !String(b.code).trim()) {
+        b.code = getNextCodeForPrefix(getConditionPrefix(b.condition));
+        assigned++;
+      } else {
+        b.code = String(b.code).toUpperCase().trim();
+      }
+    });
+    store.COMBOS.forEach(c => {
+      if (!c.code || !String(c.code).trim()) {
+        c.code = getNextCodeForPrefix('C');
+        assigned++;
+      } else {
+        c.code = String(c.code).toUpperCase().trim();
+      }
+    });
+    saveStoreToLS();
+    refreshAllUI(assigned > 0 ? `${assigned} புத்தகங்களுக்கு புதிய Code உருவாக்கப்பட்டது!` : 'அனைத்து புத்தகங்களுக்கும் ஏற்கனவே Code உள்ளது.');
+  }
+
+  function getDisplayCode(item, isCombo) {
+    if (item.code) return item.code;
+    return isCombo ? 'C?' : getConditionPrefix(item.condition) + '?';
+  }
+
+  // ---------- TABS & UI REFRESH ----------
+  function switchTab(name) {
+    document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav.tabs button').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    const idx = ['billing', 'stock', 'history', 'sync'].indexOf(name);
+    if (idx >= 0) document.querySelectorAll('nav.tabs button')[idx].classList.add('active');
+
+    if (name === 'stock') renderStockTable();
+    if (name === 'history') renderHistory();
+    if (name === 'sync') populateStoreConfigUI();
+  }
+
+  function refreshAllUI(statusMsg) {
+    const totalBooks = store.BOOKS.length;
+    const totalStock = store.BOOKS.reduce((s, b) => s + (b.stock || 0), 0);
+    const noCodeCount = store.BOOKS.filter(b => !b.code).length + store.COMBOS.filter(c => !c.code).length;
+    let html = `<strong>மொத்த தலைப்புகள்:</strong> ${totalBooks} (+ ${store.COMBOS.length} Combos) | <strong>மொத்த ஸ்டாக்:</strong> ${totalStock}`;
+    if (noCodeCount > 0) html += ` | <span style="color:var(--red); font-weight:700;">Code இல்லாதவை: ${noCodeCount}</span>`;
+    if (statusMsg) html += ` — <em>${escapeHtml(statusMsg)}</em>`;
+    document.getElementById('statusSummary').innerHTML = html;
+
+    renderBillCatalog();
+    renderCart();
+    renderStockTable();
+    renderHistory();
+    populateStoreConfigUI();
+  }
+
+  // ---------- BILLING CATALOG & SEARCH ----------
+  function setBillFilter(f, btn) {
+    billFilter = f;
+    document.querySelectorAll('#billFilterPills .pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    renderBillCatalog();
+  }
+
+  function getAllSellableItems() {
+    const bItems = store.BOOKS.map(b => ({ ...b, _isCombo: false }));
+    const cItems = store.COMBOS.map(c => ({ ...c, condition: 'combo', _isCombo: true }));
+    return [...bItems, ...cItems];
+  }
+
+  function getFilteredCatalog() {
+    const q = (document.getElementById('billSearch').value || '').trim().toLowerCase();
+    return getAllSellableItems().filter(item => {
+      if (billFilter === 'new' && item.condition !== 'new') return false;
+      if (billFilter === 'used' && item.condition !== 'used' && item.condition !== 'old') return false;
+      if (billFilter === 'vintage' && item.condition !== 'vintage') return false;
+      if (billFilter === 'combo' && !item._isCombo) return false;
+      if (billFilter === 'instock' && (item.stock || 0) <= 0) return false;
+
+      if (!q) return true;
+      const code = (item.code || '').toLowerCase();
+      if (code === q) return true;
+      const hay = [
+        code,
+        item.titleTa,
+        item.titleEn,
+        item.authorTa,
+        item.authorEn,
+        item.id
+      ].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderBillCatalog() {
+    const container = document.getElementById('billBookList');
+    const q = (document.getElementById('billSearch').value || '').trim().toLowerCase();
+    let list = getFilteredCatalog();
+
+    // Put exact code match first
+    if (q) {
+      list.sort((a, b) => {
+        const aExact = (a.code || '').toLowerCase() === q ? 0 : 1;
+        const bExact = (b.code || '').toLowerCase() === q ? 0 : 1;
+        return aExact - bExact;
+      });
+    }
+
+    if (list.length === 0) {
+      container.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:20px;">புத்தகங்கள் எதுவும் கிடைக்கவில்லை.</p>`;
+      return;
+    }
+
+    container.innerHTML = list.map(item => {
+      const code = getDisplayCode(item, item._isCombo);
+      const prefix = code.charAt(0);
+      const out = (item.stock || 0) <= 0;
+      return `
+        <div class="book-card ${out ? 'out' : ''}" onclick="addToCart('${escapeHtml(item.id)}', ${item._isCombo})">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <span class="code-badge code-${prefix}">${escapeHtml(code)}</span>
+              <span class="stock-tag ${out ? 'stock-zero' : 'stock-ok'}">${out ? 'Out of Stock' : 'Stock: ' + item.stock}</span>
+            </div>
+            <div class="book-title">${escapeHtml(item.titleTa || item.titleEn)}</div>
+            <div class="book-sub">${escapeHtml(item.authorTa || item.authorEn || '')}</div>
+          </div>
+          <div class="book-meta">
+            <div>
+              <span class="price">₹${item.price}</span>
+              ${item.mrp > item.price ? `<span class="mrp">₹${item.mrp}</span>` : ''}
+            </div>
+            <span style="font-size:0.75rem; color:var(--primary); font-weight:700;">+ சேர்</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function handleSearchEnter(e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const q = (document.getElementById('billSearch').value || '').trim().toLowerCase();
+    if (!q) return;
+    const all = getAllSellableItems();
+    const exact = all.find(x => (x.code || '').toLowerCase() === q);
+    if (exact) {
+      addToCart(exact.id, exact._isCombo);
+      document.getElementById('billSearch').value = '';
+      renderBillCatalog();
+      return;
+    }
+    const filtered = getFilteredCatalog();
+    if (filtered.length === 1) {
+      addToCart(filtered[0].id, filtered[0]._isCombo);
+      document.getElementById('billSearch').value = '';
+      renderBillCatalog();
+    }
+  }
+
+  // ---------- CART OPERATIONS ----------
+  function addToCart(id, isCombo) {
+    const src = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
+    if (!src) return;
+
+    if ((src.stock || 0) <= 0) {
+      if (!confirm(`"${src.titleTa}" ஸ்டாக் 0 ஆக உள்ளது! இருந்தாலும் பில்லில் சேர்க்க வேண்டுமா?`)) return;
+    }
+
+    const existing = cart.find(c => c.id === id && c.isCombo === isCombo);
+    if (existing) {
+      if (src.stock > 0 && existing.qty >= src.stock) {
+        if (!confirm(`ஸ்டாக்கில் ${src.stock} மட்டுமே உள்ளது. மேலும் 1 சேர்க்க வேண்டுமா?`)) return;
+      }
+      existing.qty += 1;
+    } else {
+      cart.push({
+        id: src.id,
+        isCombo,
+        code: getDisplayCode(src, isCombo),
+        titleTa: src.titleTa || src.titleEn,
+        price: Number(src.price || 0),
+        mrp: Number(src.mrp || 0),
+        qty: 1
+      });
+    }
+    renderCart();
+  }
+
+  function changeCartQty(idx, delta) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    renderCart();
+  }
+
+  function changeCartPrice(idx, val) {
+    cart[idx].price = Math.max(0, Number(val || 0));
+    updateCartSummary();
+  }
+
+  function clearCart() {
+    if (cart.length && !confirm('பில்லில் உள்ள அனைத்தையும் நீக்கவா?')) return;
+    cart = [];
+    document.getElementById('custName').value = '';
+    document.getElementById('custPhone').value = '';
+    document.getElementById('billDiscount').value = 0;
+    document.getElementById('deliveryMode').value = 'walkin';
+    renderCart();
+  }
+
+  function renderCart() {
+    const el = document.getElementById('cartItems');
+    if (cart.length === 0) {
+      el.innerHTML = `<p style="padding:18px; text-align:center; color:var(--muted);">பில்லில் சேர்க்க இடதுபுறம் உள்ள புத்தகத்தை கிளிக் செய்யவும் (அல்லது <b>u2</b>, <b>v1</b> என டைப் செய்து Enter அழுத்தவும்).</p>`;
+      updateCartSummary();
+      return;
+    }
+
+    el.innerHTML = cart.map((item, i) => `
+      <div class="cart-row">
+        <div>
+          <span class="code-badge code-${item.code.charAt(0)}" style="font-size:0.7rem;">${escapeHtml(item.code)}</span>
+          <strong style="margin-left:4px;">${escapeHtml(item.titleTa)}</strong>
+          <div style="font-size:0.75rem; color:var(--muted);">
+            விலை: ₹<input type="number" value="${item.price}" onchange="changeCartPrice(${i}, this.value)" style="width:55px; border:1px solid #ddd; border-radius:4px; padding:1px 4px; font-size:0.75rem;" />
+          </div>
+        </div>
+        <div class="qty-ctrl">
+          <button onclick="changeCartQty(${i}, -1)">-</button>
+          <span style="min-width:18px; text-align:center; font-weight:700;">${item.qty}</span>
+          <button onclick="changeCartQty(${i}, 1)">+</button>
+        </div>
+        <div style="text-align:right; font-weight:700; min-width:56px;">
+          ₹${item.price * item.qty}
+        </div>
+      </div>
+    `).join('');
+
+    updateCartSummary();
+  }
+
+  function updateCartSummary() {
+    const totalQty = cart.reduce((s, x) => s + x.qty, 0);
+    const subtotal = cart.reduce((s, x) => s + (x.price * x.qty), 0);
+    const discount = Math.max(0, Number(document.getElementById('billDiscount').value || 0));
+
+    const mode = document.getElementById('deliveryMode').value;
+    let shipping = Number(document.getElementById('billShipping').value || 0);
+    if (mode === 'walkin') {
+      shipping = 0;
+      document.getElementById('billShipping').value = 0;
+    } else if (mode === 'courier') {
+      const afterDisc = Math.max(0, subtotal - discount);
+      shipping = (subtotal > 0 && afterDisc < Number(store.STORE_CONFIG.freeShippingAbove || 1000))
+        ? Number(store.STORE_CONFIG.shippingFee || 60)
+        : 0;
+      document.getElementById('billShipping').value = shipping;
+    }
+
+    const total = Math.max(0, subtotal - discount + shipping);
+    document.getElementById('sumItems').textContent = `${cart.length} / ${totalQty}`;
+    document.getElementById('sumSubtotal').textContent = `₹${subtotal}`;
+    document.getElementById('sumDiscount').textContent = `-₹${discount}`;
+    document.getElementById('sumShipping').textContent = `+₹${shipping}`;
+    document.getElementById('sumTotal').textContent = `₹${total}`;
+  }
+
+  // ---------- COMPLETE BILL & DEDUCT STOCK ----------
+  function completeBill(openWhatsappImmediately) {
+    if (cart.length === 0) {
+      alert('பில்லில் குறைந்தது ஒரு புத்தகமாவது சேர்க்கவும்!');
+      return;
+    }
+
+    const subtotal = cart.reduce((s, x) => s + (x.price * x.qty), 0);
+    const discount = Math.max(0, Number(document.getElementById('billDiscount').value || 0));
+    const shipping = Math.max(0, Number(document.getElementById('billShipping').value || 0));
+    const total = Math.max(0, subtotal - discount + shipping);
+
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const todayBills = bills.filter(b => b.billNo.startsWith('AB-' + dateStr)).length;
+    const billNo = `AB-${dateStr}-${String(todayBills + 1).padStart(3, '0')}`;
+
+    const billObj = {
+      billNo,
+      date: now.toISOString(),
+      custName: (document.getElementById('custName').value || 'Walk-in Customer').trim(),
+      custPhone: (document.getElementById('custPhone').value || '').trim(),
+      payMode: document.getElementById('payMode').value,
+      deliveryMode: document.getElementById('deliveryMode').value,
+      items: structuredClone(cart),
+      subtotal,
+      discount,
+      shipping,
+      total,
+      cancelled: false
+    };
+
+    // Deduct stock
+    cart.forEach(item => {
+      const target = item.isCombo
+        ? store.COMBOS.find(c => c.id === item.id)
+        : store.BOOKS.find(b => b.id === item.id);
+      if (target) {
+        target.stock = Math.max(0, Number(target.stock || 0) - item.qty);
+      }
+    });
+
+    bills.unshift(billObj);
+    saveStoreToLS();
+    saveBillsToLS();
+
+    cart = [];
+    document.getElementById('custName').value = '';
+    document.getElementById('custPhone').value = '';
+    document.getElementById('billDiscount').value = 0;
+    document.getElementById('deliveryMode').value = 'walkin';
+
+    refreshAllUI(`பில் ${billNo} சேமிக்கப்பட்டு ஸ்டாக் குறைக்கப்பட்டது!`);
+
+    if (openWhatsappImmediately) {
+      sendBillWhatsapp(billObj);
+    } else {
+      showReceiptModal(billObj);
+    }
+  }
+
+  function showReceiptModal(bill) {
+    const dt = new Date(bill.date).toLocaleString('en-IN');
+    const itemsHtml = bill.items.map(it =>
+      `<tr>
+        <td>[${escapeHtml(it.code)}] ${escapeHtml(it.titleTa)}</td>
+        <td style="text-align:center;">${it.qty}</td>
+        <td style="text-align:right;">₹${it.price * it.qty}</td>
+      </tr>`
+    ).join('');
+
+    document.getElementById('receiptPreview').innerHTML = `
+      <div style="text-align:center; border-bottom:1px dashed #999; padding-bottom:6px; margin-bottom:8px;">
+        <strong style="font-size:1.1rem;">${escapeHtml(store.STORE_CONFIG.upiName || 'Aara Books')}</strong><br/>
+        <span>WhatsApp: ${escapeHtml(store.STORE_CONFIG.whatsappNumber || '')}</span><br/>
+        <span>UPI: ${escapeHtml(store.STORE_CONFIG.upiId || '')}</span>
+      </div>
+      <div style="font-size:0.8rem; margin-bottom:8px;">
+        <div><strong>Bill No:</strong> ${escapeHtml(bill.billNo)}</div>
+        <div><strong>Date:</strong> ${dt}</div>
+        <div><strong>Customer:</strong> ${escapeHtml(bill.custName)} ${bill.custPhone ? '(' + escapeHtml(bill.custPhone) + ')' : ''}</div>
+        <div><strong>Payment:</strong> ${escapeHtml(bill.payMode)}</div>
+      </div>
+      <table style="width:100%; font-size:0.8rem; border-collapse:collapse; margin-bottom:8px;">
+        <thead>
+          <tr style="border-top:1px dashed #999; border-bottom:1px dashed #999;">
+            <th style="background:none; padding:4px 0;">Book</th>
+            <th style="background:none; text-align:center; padding:4px 0;">Qty</th>
+            <th style="background:none; text-align:right; padding:4px 0;">Amt</th>
+          </tr>
+        </thead>
+        <tbody>${itemsHtml}</tbody>
+      </table>
+      <div style="border-top:1px dashed #999; padding-top:6px; font-size:0.84rem;">
+        <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹${bill.subtotal}</span></div>
+        ${bill.discount > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Discount:</span><span>-₹${bill.discount}</span></div>` : ''}
+        ${bill.shipping > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Shipping:</span><span>+₹${bill.shipping}</span></div>` : ''}
+        <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1rem; margin-top:4px;">
+          <span>TOTAL:</span><span>₹${bill.total}</span>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:10px; font-size:0.78rem;">நன்றி! மீண்டும் வருக 🙏</div>
+    `;
+
+    document.getElementById('btnReceiptWhatsapp').onclick = () => sendBillWhatsapp(bill);
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function sendBillWhatsapp(bill) {
+    const lines = [
+      `📚 *${store.STORE_CONFIG.upiName || 'Aara Books'} - ரசீது (Bill)*`,
+      `பில் எண்: *${bill.billNo}*`,
+      `தேதி: ${new Date(bill.date).toLocaleString('en-IN')}`,
+      `வாடிக்கையாளர்: ${bill.custName}`,
+      `--------------------------------`,
+      ...bill.items.map((it, idx) => `${idx + 1}. [${it.code}] ${it.titleTa} × ${it.qty} = ₹${it.price * it.qty}`),
+      `--------------------------------`,
+      `கூட்டுத்தொகை: ₹${bill.subtotal}`
+    ];
+    if (bill.discount > 0) lines.push(`தள்ளுபடி: -₹${bill.discount}`);
+    if (bill.shipping > 0) lines.push(`தபால் கட்டணம்: +₹${bill.shipping}`);
+    lines.push(`*மொத்தத் தொகை: ₹${bill.total}*`);
+    lines.push(`Payment: ${bill.payMode}`);
+    if (store.STORE_CONFIG.upiId) lines.push(`UPI ID: ${store.STORE_CONFIG.upiId}`);
+    lines.push(`நன்றி! 🙏`);
+
+    let phone = (bill.custPhone || '').replace(/\D/g, '');
+    if (phone.length === 10) phone = '91' + phone;
+    const url = phone
+      ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`
+      : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank');
+  }
+
+  // ---------- STOCK TABLE & MANAGEMENT ----------
+  function renderStockTable() {
+    const tbody = document.getElementById('stockTableBody');
+    const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
+    const filter = document.getElementById('stockFilter').value;
+
+    const nCount = store.BOOKS.filter(b => b.condition === 'new').length;
+    const uCount = store.BOOKS.filter(b => b.condition === 'used' || b.condition === 'old').length;
+    const vCount = store.BOOKS.filter(b => b.condition === 'vintage').length;
+    const zeroCount = store.BOOKS.filter(b => (b.stock || 0) <= 0).length;
+
+    document.getElementById('stockStats').innerHTML = `
+      <span class="code-badge code-N">New (N): ${nCount}</span>
+      <span class="code-badge code-U">Used/Old (U): ${uCount}</span>
+      <span class="code-badge code-V">Vintage (V): ${vCount}</span>
+      <span class="code-badge code-C">Combos (C): ${store.COMBOS.length}</span>
+      <span class="stock-tag stock-zero">Out of Stock: ${zeroCount}</span>
+    `;
+
+    const all = getAllSellableItems().filter(item => {
+      if (filter === 'new' && item.condition !== 'new') return false;
+      if (filter === 'used' && item.condition !== 'used' && item.condition !== 'old') return false;
+      if (filter === 'vintage' && item.condition !== 'vintage') return false;
+      if (filter === 'combo' && !item._isCombo) return false;
+      if (filter === 'zero' && (item.stock || 0) > 0) return false;
+      if (filter === 'nocode' && item.code) return false;
+
+      if (!q) return true;
+      const hay = [item.code, item.titleTa, item.titleEn, item.authorTa, item.authorEn].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    tbody.innerHTML = all.map(item => {
+      const code = getDisplayCode(item, item._isCombo);
+      const prefix = code.charAt(0);
+      return `
+        <tr>
+          <td>
+            <input class="inline-input" style="width:62px; font-weight:800;" value="${escapeHtml(item.code || '')}" placeholder="${prefix}?" onchange="updateField('${item.id}', ${item._isCombo}, 'code', this.value.toUpperCase().trim())" />
+          </td>
+          <td><span class="code-badge code-${prefix}">${escapeHtml(item.condition)}</span></td>
+          <td>
+            <strong>${escapeHtml(item.titleTa || item.titleEn)}</strong>
+            <div style="font-size:0.76rem; color:var(--muted);">${escapeHtml(item.authorTa || item.authorEn || '')} ${item.year ? '(' + escapeHtml(item.year) + ')' : ''}</div>
+          </td>
+          <td><input type="number" class="inline-input" value="${item.price}" onchange="updateField('${item.id}', ${item._isCombo}, 'price', Number(this.value))" /></td>
+          <td><input type="number" class="inline-input" value="${item.mrp}" onchange="updateField('${item.id}', ${item._isCombo}, 'mrp', Number(this.value))" /></td>
+          <td>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <button class="btn btn-sm" onclick="adjustStock('${item.id}', ${item._isCombo}, -1)">-</button>
+              <input type="number" class="inline-input" style="width:52px; font-weight:700; ${item.stock <= 0 ? 'background:#fee2e2;color:#b91c1c;' : ''}" value="${item.stock}" onchange="updateField('${item.id}', ${item._isCombo}, 'stock', Math.max(0, Number(this.value)))" />
+              <button class="btn btn-sm" onclick="adjustStock('${item.id}', ${item._isCombo}, 1)">+</button>
+            </div>
+          </td>
+          <td>
+            ${!item._isCombo ? `<button class="btn btn-sm" onclick="openBookModal('${item.id}')">✏️</button>` : ''}
+            <button class="btn btn-sm" onclick="addToCart('${item.id}', ${item._isCombo}); switchTab('billing');">🧾 Bill</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function updateField(id, isCombo, field, val) {
+    const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
+    if (!obj) return;
+    obj[field] = val;
+    saveStoreToLS();
+    refreshAllUI();
+  }
+
+  function adjustStock(id, isCombo, delta) {
+    const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
+    if (!obj) return;
+    obj.stock = Math.max(0, Number(obj.stock || 0) + delta);
+    saveStoreToLS();
+    refreshAllUI();
+  }
+
+  // ---------- ADD / EDIT BOOK MODAL ----------
+  function openBookModal(bookId) {
+    const catSelect = document.getElementById('fCategory');
+    catSelect.innerHTML = store.CATEGORIES.map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.ta)} (${escapeHtml(c.en)})</option>`).join('');
+
+    if (bookId) {
+      const b = store.BOOKS.find(x => x.id === bookId);
+      if (!b) return;
+      document.getElementById('bookModalTitle').textContent = 'புத்தகம் திருத்து (Edit Book)';
+      document.getElementById('editBookId').value = b.id;
+      document.getElementById('fCode').value = b.code || '';
+      document.getElementById('fCondition').value = b.condition || 'old';
+      if (![...catSelect.options].some(o => o.value === b.category)) {
+        catSelect.innerHTML += `<option value="${escapeHtml(b.category)}">${escapeHtml(b.category)}</option>`;
+      }
+      catSelect.value = b.category || 'novel';
+      document.getElementById('fYear').value = b.year || '';
+      document.getElementById('fTitleTa').value = b.titleTa || '';
+      document.getElementById('fTitleEn').value = b.titleEn || '';
+      document.getElementById('fAuthorTa').value = b.authorTa || '';
+      document.getElementById('fAuthorEn').value = b.authorEn || '';
+      document.getElementById('fPrice').value = b.price || 0;
+      document.getElementById('fMrp').value = b.mrp || 0;
+      document.getElementById('fStock').value = b.stock ?? 1;
+      document.getElementById('fImage').value = b.image || '';
+      document.getElementById('fCondNoteTa').value = b.condNoteTa || '';
+      document.getElementById('fDescTa').value = b.descTa || '';
+    } else {
+      document.getElementById('bookModalTitle').textContent = 'புதிய புத்தகம் சேர் (Add New Book)';
+      document.getElementById('editBookId').value = '';
+      document.getElementById('fCondition').value = 'old';
+      document.getElementById('fCode').value = getNextCodeForPrefix('U');
+      document.getElementById('fYear').value = '';
+      document.getElementById('fTitleTa').value = '';
+      document.getElementById('fTitleEn').value = '';
+      document.getElementById('fAuthorTa').value = '';
+      document.getElementById('fAuthorEn').value = '';
+      document.getElementById('fPrice').value = '';
+      document.getElementById('fMrp').value = '';
+      document.getElementById('fStock').value = 1;
+      document.getElementById('fImage').value = '';
+      document.getElementById('fCondNoteTa').value = 'நல்ல நிலையில் உள்ளது';
+      document.getElementById('fDescTa').value = '';
+    }
+    document.getElementById('bookModal').classList.add('open');
+  }
+
+  function suggestCodeForModal() {
+    if (document.getElementById('editBookId').value) return;
+    const cond = document.getElementById('fCondition').value;
+    document.getElementById('fCode').value = getNextCodeForPrefix(getConditionPrefix(cond));
+  }
+
+  function saveBookModal() {
+    const titleTa = document.getElementById('fTitleTa').value.trim();
+    if (!titleTa) { alert('புத்தகப் பெயர் (தமிழ்) அவசியம்!'); return; }
+
+    const id = document.getElementById('editBookId').value;
+    const cond = document.getElementById('fCondition').value;
+    let code = document.getElementById('fCode').value.trim().toUpperCase();
+    if (!code) code = getNextCodeForPrefix(getConditionPrefix(cond));
+
+    const cat = document.getElementById('fCategory').value;
+    const img = document.getElementById('fImage').value.trim();
+
+    if (id) {
+      const b = store.BOOKS.find(x => x.id === id);
+      if (b) {
+        b.code = code;
+        b.condition = cond;
+        b.category = cat;
+        b.categories = [cat];
+        b.year = document.getElementById('fYear').value.trim();
+        b.titleTa = titleTa;
+        b.titleEn = document.getElementById('fTitleEn').value.trim();
+        b.authorTa = document.getElementById('fAuthorTa').value.trim();
+        b.authorEn = document.getElementById('fAuthorEn').value.trim();
+        b.price = Number(document.getElementById('fPrice').value || 0);
+        b.mrp = Number(document.getElementById('fMrp').value || 0);
+        b.stock = Math.max(0, Number(document.getElementById('fStock').value || 0));
+        b.image = img;
+        b.images = img ? [img] : [];
+        b.condNoteTa = document.getElementById('fCondNoteTa').value.trim();
+        b.descTa = document.getElementById('fDescTa').value.trim();
+      }
+    } else {
+      store.BOOKS.unshift({
+        id: 'b_' + Date.now(),
+        code,
+        condition: cond,
+        category: cat,
+        categories: [cat],
+        year: document.getElementById('fYear').value.trim(),
+        titleTa,
+        titleEn: document.getElementById('fTitleEn').value.trim(),
+        authorTa: document.getElementById('fAuthorTa').value.trim(),
+        authorEn: document.getElementById('fAuthorEn').value.trim(),
+        translatorTa: '',
+        translatorEn: '',
+        price: Number(document.getElementById('fPrice').value || 0),
+        mrp: Number(document.getElementById('fMrp').value || 0),
+        stock: Math.max(0, Number(document.getElementById('fStock').value || 0)),
+        condNoteTa: document.getElementById('fCondNoteTa').value.trim(),
+        condNoteEn: '',
+        descTa: document.getElementById('fDescTa').value.trim(),
+        descEn: '',
+        color: '#8c2d19',
+        image: img,
+        images: img ? [img] : []
+      });
+    }
+
+    saveStoreToLS();
+    closeModal('bookModal');
+    refreshAllUI(`புத்தகம் [${code}] சேமிக்கப்பட்டது!`);
+  }
+
+  // ---------- STICKERS ----------
+  function openStickerModal() {
+    renderStickerPreview();
+    document.getElementById('stickerModal').classList.add('open');
+  }
+
+  function renderStickerPreview() {
+    const f = document.getElementById('stickerFilter').value;
+    const list = store.BOOKS.filter(b => {
+      if (f === 'instock') return (b.stock || 0) > 0;
+      if (f === 'new') return b.condition === 'new';
+      if (f === 'used') return b.condition === 'used' || b.condition === 'old';
+      if (f === 'vintage') return b.condition === 'vintage';
+      return true;
+    });
+
+    document.getElementById('stickerPreview').innerHTML = list.map(b => `
+      <div class="label-card">
+        <div class="label-code">${escapeHtml(b.code || getConditionPrefix(b.condition) + '?')}</div>
+        <div style="font-size:0.75rem; font-weight:700; margin:3px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(b.titleTa)}</div>
+        <div style="font-size:0.88rem; font-weight:800;">₹${b.price}</div>
+      </div>
+    `).join('');
+  }
+
+  // ---------- BILL HISTORY ----------
+  function renderHistory() {
+    const df = document.getElementById('historyDateFilter').value;
+    const list = bills.filter(b => !df || b.date.slice(0, 10) === df);
+    const activeBills = list.filter(b => !b.cancelled);
+    const totalSales = activeBills.reduce((s, b) => s + b.total, 0);
+
+    document.getElementById('salesSummaryText').textContent = `பில்கள்: ${activeBills.length} | மொத்த விற்பனை: ₹${totalSales}`;
+
+    const tbody = document.getElementById('historyTableBody');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">பில் வரலாறு இல்லை.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((b, idx) => `
+      <tr style="${b.cancelled ? 'opacity:0.5; text-decoration:line-through;' : ''}">
+        <td><strong>${escapeHtml(b.billNo)}</strong></td>
+        <td>${new Date(b.date).toLocaleString('en-IN')}</td>
+        <td>${escapeHtml(b.custName)}<br/><small>${escapeHtml(b.custPhone)}</small></td>
+        <td>${b.items.map(i => `<span class="code-badge code-${i.code.charAt(0)}">${escapeHtml(i.code)}</span> ×${i.qty}`).join(' ')}</td>
+        <td>${escapeHtml(b.payMode)}</td>
+        <td><strong>₹${b.total}</strong></td>
+        <td>
+          <button class="btn btn-sm" onclick="viewHistoryBill('${b.billNo}')">🧾</button>
+          <button class="btn btn-sm btn-green" onclick="waHistoryBill('${b.billNo}')">💬</button>
+          ${!b.cancelled ? `<button class="btn btn-sm btn-red" onclick="cancelBill('${b.billNo}')" title="ரத்து செய்து ஸ்டாக்கைத் திரும்ப ஏற்று">✖</button>` : '<small>Cancelled</small>'}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function viewHistoryBill(billNo) {
+    const b = bills.find(x => x.billNo === billNo);
+    if (b) showReceiptModal(b);
+  }
+  function waHistoryBill(billNo) {
+    const b = bills.find(x => x.billNo === billNo);
+    if (b) sendBillWhatsapp(b);
+  }
+
+  function cancelBill(billNo) {
+    const b = bills.find(x => x.billNo === billNo);
+    if (!b || b.cancelled) return;
+    if (!confirm(`பில் ${billNo}-ஐ ரத்து செய்து புத்தக ஸ்டாக்கைத் திரும்ப ஏற்றவா?`)) return;
+
+    b.items.forEach(item => {
+      const target = item.isCombo
+        ? store.COMBOS.find(c => c.id === item.id)
+        : store.BOOKS.find(x => x.id === item.id);
+      if (target) target.stock = Number(target.stock || 0) + item.qty;
+    });
+    b.cancelled = true;
+    saveStoreToLS();
+    saveBillsToLS();
+    refreshAllUI(`பில் ${billNo} ரத்து செய்யப்பட்டு ஸ்டாக் திரும்பச் சேர்க்கப்பட்டது.`);
+  }
+
+  // ---------- PARSE & EXPORT books.js ----------
+  function parseBooksJsText(jsText) {
+    const fn = new Function(jsText + `
+      return {
+        STORE_CONFIG: typeof STORE_CONFIG !== 'undefined' ? STORE_CONFIG : {},
+        CATEGORIES: typeof CATEGORIES !== 'undefined' ? CATEGORIES : [],
+        BOOKS: typeof BOOKS !== 'undefined' ? BOOKS : [],
+        COMBOS: typeof COMBOS !== 'undefined' ? COMBOS : []
+      };
+    `);
+    return fn();
+  }
+
+  function generateBooksJsText() {
+    return `// உங்கள் கடையின் அமைப்புகள் (Settings)
+const STORE_CONFIG = ${JSON.stringify(store.STORE_CONFIG, null, 2)};
+
+// புத்தக வகைகள் (Categories)
+const CATEGORIES = ${JSON.stringify(store.CATEGORIES, null, 2)};
+
+// புத்தகங்களின் பட்டியல்
+const BOOKS = ${JSON.stringify(store.BOOKS, null, 2)};
+
+// காம்போ சலுகைகள் (Combos)
+const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
+// END_OF_BOOKS_JS
+`;
+  }
+
+  function handleLocalFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = parseBooksJsText(e.target.result);
+        store = parsed;
+        normalizeStore();
+        saveStoreToLS();
+        refreshAllUI(`லோக்கல் ஃபைல் (${file.name}) வெற்றிகரமாக ஏற்றப்பட்டது!`);
+      } catch (err) {
+        alert('books.js ஃபைலைப் படிக்க முடியவில்லை: ' + err.message);
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    event.target.value = '';
+  }
+
+  function downloadBooksJs() {
+    const text = generateBooksJsText();
+    const blob = new Blob([text], { type: 'text/javascript;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'books.js';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- GITHUB API SYNC ----------
+  function loadGhSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_GH_KEY) || '{}');
+      if (s.owner) document.getElementById('ghOwner').value = s.owner;
+      if (s.repo) document.getElementById('ghRepo').value = s.repo;
+      if (s.branch) document.getElementById('ghBranch').value = s.branch;
+      if (s.path) document.getElementById('ghPath').value = s.path;
+      if (s.token) document.getElementById('ghToken').value = s.token;
+    } catch(e) {}
+  }
+
+  function saveGhSettings() {
+    const s = {
+      owner: document.getElementById('ghOwner').value.trim(),
+      repo: document.getElementById('ghRepo').value.trim(),
+      branch: document.getElementById('ghBranch').value.trim() || 'main',
+      path: document.getElementById('ghPath').value.trim() || 'books.js',
+      token: document.getElementById('ghToken').value.trim()
+    };
+    localStorage.setItem(LS_GH_KEY, JSON.stringify(s));
+    document.getElementById('ghStatusMsg').textContent = '✅ GitHub அமைப்புகள் சேமிக்கப்பட்டன.';
+    return s;
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function pullFromGitHub() {
+    const s = saveGhSettings();
+    const status = document.getElementById('ghStatusMsg');
+    status.textContent = '⏳ GitHub-லிருந்து தரவு இறக்கப்படுகிறது...';
+    try {
+      const headers = s.token ? { Authorization: `Bearer ${s.token}` } : {};
+      const res = await fetch(`https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}?ref=${s.branch}&t=${Date.now()}`, { headers });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const text = base64ToUtf8(json.content);
+      store = parseBooksJsText(text);
+      normalizeStore();
+      saveStoreToLS();
+      refreshAllUI('GitHub-லிருந்து books.js ஏற்றப்பட்டது!');
+      status.textContent = '✅ GitHub-லிருந்து books.js வெற்றிகரமாக ஏற்றப்பட்டது!';
+    } catch (err) {
+      status.textContent = '❌ பிழை: ' + err.message;
+    }
+  }
+
+  async function pushToGitHub() {
+    const s = saveGhSettings();
+    const status = document.getElementById('ghStatusMsg');
+    if (!s.token) {
+      alert('GitHub-க்கு Push செய்ய Personal Access Token (PAT) அவசியம்!');
+      return;
+    }
+    if (!confirm('தற்போதைய ஸ்டாக் மற்றும் புத்தக விவரங்களை GitHub books.js-ல் Update செய்யவா?')) return;
+
+    status.textContent = '⏳ GitHub-க்கு Push செய்யப்படுகிறது...';
+    try {
+      const apiUrl = `https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}`;
+      const headers = {
+        Authorization: `Bearer ${s.token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      // Get existing SHA
+      let sha;
+      const getRes = await fetch(`${apiUrl}?ref=${s.branch}`, { headers });
+      if (getRes.ok) {
+        const getJson = await getRes.json();
+        sha = getJson.sha;
+      }
+      const content = utf8ToBase64(generateBooksJsText());
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: `POS Stock Update (${new Date().toLocaleString('en-IN')})`,
+          content,
+          branch: s.branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+      if (!putRes.ok) {
+        const errBody = await putRes.json();
+        throw new Error(errBody.message || `HTTP ${putRes.status}`);
+      }
+      status.textContent = '✅ GitHub books.js வெற்றிகரமாக Update செய்யப்பட்டது!';
+    } catch (err) {
+      status.textContent = '❌ Push பிழை: ' + err.message;
+    }
+  }
+
+  // ---------- STORE CONFIG UI ----------
+  function populateStoreConfigUI() {
+    document.getElementById('cfgUpiName').value = store.STORE_CONFIG.upiName || '';
+    document.getElementById('cfgWhatsapp').value = store.STORE_CONFIG.whatsappNumber || '';
+    document.getElementById('cfgUpiId').value = store.STORE_CONFIG.upiId || '';
+    document.getElementById('cfgFreeShip').value = store.STORE_CONFIG.freeShippingAbove || 0;
+    document.getElementById('cfgShipFee').value = store.STORE_CONFIG.shippingFee || 0;
+  }
+
+  function saveStoreConfigUI() {
+    store.STORE_CONFIG.upiName = document.getElementById('cfgUpiName').value.trim();
+    store.STORE_CONFIG.whatsappNumber = document.getElementById('cfgWhatsapp').value.trim();
+    store.STORE_CONFIG.upiId = document.getElementById('cfgUpiId').value.trim();
+    store.STORE_CONFIG.freeShippingAbove = Number(document.getElementById('cfgFreeShip').value || 0);
+    store.STORE_CONFIG.shippingFee = Number(document.getElementById('cfgShipFee').value || 0);
+    saveStoreToLS();
+  }
+
+  // ---------- HELPERS ----------
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function printElement(elId) {
+    const src = document.getElementById(elId);
+    const pa = document.getElementById('printArea');
+    pa.innerHTML = src.outerHTML;
+    pa.style.display = 'block';
+    window.print();
+    pa.style.display = 'none';
+    pa.innerHTML = '';
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+</script>
+</body>
+</html>
