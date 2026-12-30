@@ -1903,7 +1903,6 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_081.jpg",
-    "stock": 1,
     "code": "N30"
   },
   {
@@ -1922,7 +1921,6 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_082.jpg",
-    "stock": 1,
     "code": "U26"
   },
   {
@@ -1941,7 +1939,6 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_083.jpg",
-    "stock": 1,
     "code": "U27"
   }
 ];
