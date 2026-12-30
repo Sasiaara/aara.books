@@ -21,6 +21,7 @@
     .card h2 { font-size: 1.06rem; margin-bottom: 12px; color: #0f172a; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
     .stat-box { padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; background: #f8fafc; }
     .stat-box strong { display: block; font-size: 1.3rem; }
     .stat-box span { font-size: 0.78rem; color: #64748b; }
@@ -32,6 +33,7 @@
     .btn-primary { background: #8c2d19; color: #fff; }
     .btn-green { background: #15803d; color: #fff; }
     .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
     .btn-red { background: #fee2e2; color: #dc2626; }
     .btn-gray { background: #e2e8f0; color: #1e293b; }
     .btn-fb { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
@@ -42,6 +44,14 @@
     .st-ok { background: #dcfce7; color: #15803d; }
     .st-low { background: #fef3c7; color: #b45309; }
     .st-out { background: #fee2e2; color: #dc2626; }
+
+    .code-badge { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 0.75rem; font-weight: 800; margin-right: 6px; vertical-align: middle; }
+    .code-N { background: #dcfce7; color: #15803d; }
+    .code-U { background: #dbeafe; color: #1d4ed8; }
+    .code-V { background: #fef3c7; color: #b45309; }
+    .code-C { background: #f3e8ff; color: #7e22ce; }
+    .code-missing { background: #f1f5f9; color: #64748b; }
+
     .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .qty-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; font-weight: 800; cursor: pointer; }
     .code-box { width: 100%; height: 220px; font-family: monospace; font-size: 0.8rem; background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; }
@@ -80,27 +90,13 @@
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; font-weight: 600; display: none; z-index: 99; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
     .toast.show { display: block; }
 
-    @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
-    /* மொபைல் portrait திரைக்கான சரியான வடிவமைப்பு */
-@media (max-width: 600px) {
-  .book-row {
-    flex-direction: column !important;
-    align-items: stretch !important;
-  }
-
-  .book-row-left {
-    width: 100% !important;
-    flex: none !important;
-  }
-
-  .row-actions {
-    width: 100% !important;
-    justify-content: flex-end !important;
-    padding-top: 8px !important;
-    border-top: 1px dashed #e2e8f0 !important;
-  }
-}
-
+    @media (max-width: 600px) {
+      .grid2, .grid3 { grid-template-columns: 1fr; }
+      .grid4 { grid-template-columns: 1fr 1fr; }
+      .book-row { flex-direction: column !important; align-items: stretch !important; }
+      .book-row-left { width: 100% !important; flex: none !important; }
+      .row-actions { width: 100% !important; justify-content: flex-end !important; padding-top: 8px !important; border-top: 1px dashed #e2e8f0 !important; }
+    }
   </style>
 </head>
 <body>
@@ -164,16 +160,23 @@
     <!-- TAB 1: SINGLE BOOKS & MULTI-CATEGORY TAGS -->
     <div id="tab-books" style="display:grid;gap:16px;">
       <div class="card">
-        <h2 id="formTitle">➕ புதிய புத்தகம் சேர்க்க (பல வகைகள் & பல ஃபோட்டோக்கள்)</h2>
+        <h2 id="formTitle">➕ புதிய புத்தகம் சேர்க்க (Auto Code, பல வகைகள் & பல ஃபோட்டோக்கள்)</h2>
         <form id="bookForm" onsubmit="saveBook(event)">
-          <div class="grid3">
+          <div class="grid4">
             <div class="fg">
               <label>புத்தக நிலை (Condition)</label>
-              <select id="bCond">
-                <option value="new">✨ New</option>
-                <option value="old">📜 Used</option>
-                <option value="vintage">🏛️ Vintage</option>
+              <select id="bCond" onchange="onBookCondChange()">
+                <option value="new">✨ New (N)</option>
+                <option value="old">📜 Used (U)</option>
+                <option value="vintage">🏛️ Vintage (V)</option>
               </select>
+            </div>
+            <div class="fg">
+              <label>🏷️ Code Number (Auto)</label>
+              <div style="display:flex;gap:4px;">
+                <input id="bCode" placeholder="N1 / U1 / V1" style="font-weight:800;text-transform:uppercase;" />
+                <button type="button" class="btn btn-gray" style="padding:6px 9px;font-size:0.78rem;" onclick="suggestBookCode(true)" title="புதிய Auto Code உருவாக்கு">🔄</button>
+              </div>
             </div>
             <div class="fg">
               <label>பதிப்பு ஆண்டு (Year)</label>
@@ -248,7 +251,10 @@
       </div>
 
       <div class="card">
-        <h2>📋 புத்தகப் பட்டியல் & தனி புத்தக லிங்க் (Single Book FB Link)</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin-bottom:0;">📋 புத்தகப் பட்டியல் & தனி புத்தக லிங்க் (Single Book FB Link)</h2>
+          <button type="button" class="btn btn-amber" id="autoAssignMissingBtn" onclick="autoAssignAllMissingCodes()">🏷️ Code இல்லாதவற்றிற்கு Auto Code உருவாக்கு</button>
+        </div>
         <div class="grid3" id="stockSummary"></div>
 
         <div id="singleBookLinkBox" class="link-preview-box">
@@ -260,7 +266,7 @@
           </div>
         </div>
 
-        <div class="fg"><input id="adminBookSearch" placeholder="🔍 புத்தகம் தேட..." oninput="renderList()" /></div>
+        <div class="fg"><input id="adminBookSearch" placeholder="🔍 Code (u2, v1, n1) அல்லது புத்தகப் பெயர் தேட..." oninput="renderList()" /></div>
         <div id="bookList"></div>
       </div>
     </div>
@@ -271,7 +277,7 @@
         <h2 id="comboFormTitle">🎁 பேஸ்புக் விளம்பரக் காம்போ (3, 4 அல்லது பல புத்தகங்கள்)</h2>
         <div class="fg">
           <label>1. காம்போவில் சேர்க்க வேண்டிய புத்தகங்களை Tick செய்யவும்:</label>
-          <input id="comboBookSearch" placeholder="🔍 புத்தகம் தேடி Tick செய்யவும்..." oninput="renderComboPicker()" style="margin-bottom:8px;" />
+          <input id="comboBookSearch" placeholder="🔍 புத்தகம் அல்லது Code தேடி Tick செய்யவும்..." oninput="renderComboPicker()" style="margin-bottom:8px;" />
           <div id="comboBookPicker" class="combo-picker"></div>
           <div id="comboCalcInfo" style="margin-top:8px;font-size:0.86rem;font-weight:700;color:#0f766e;">தேர்ந்தெடுக்கப்பட்டவை: 0 புத்தகங்கள்</div>
         </div>
@@ -282,8 +288,9 @@
           <div class="fg"><label>காம்போ சலுகை விலை (₹) *</label><input type="number" id="cPrice" min="1" placeholder="உதா: 350" /></div>
           <div class="fg"><label>மொத்த அசல் விலை / MRP (₹)</label><input type="number" id="cMrp" min="0" placeholder="தானாகக் கணக்கிடும்" /></div>
           <div class="fg"><label>ஸ்டாக் எண்ணிக்கை</label><input type="number" id="cStock" value="5" min="0" /></div>
-          <div class="fg"><label>சிறப்புக் குறிப்பு</label><input id="cNoteTa" placeholder="உதா: 3 புத்தகங்கள் சேர்த்து சலுகை விலையில்!" /></div>
+          <div class="fg"><label>🏷️ காம்போ Code (Auto)</label><input id="cCode" placeholder="C1" style="font-weight:800;text-transform:uppercase;" /></div>
         </div>
+        <div class="fg"><label>சிறப்புக் குறிப்பு</label><input id="cNoteTa" placeholder="உதா: 3 புத்தகங்கள் சேர்த்து சலுகை விலையில்!" /></div>
         <div class="fg"><label>காம்போ விளக்கம் (விருப்பம்)</label><textarea id="cDescTa" rows="2" placeholder="இந்த காம்போவில் உள்ள சிறப்புகள்..."></textarea></div>
 
         <div class="fg" style="background:#f8fafc;border:1px dashed #cbd5e1;padding:12px;border-radius:10px;">
@@ -474,7 +481,91 @@
       img.src = './icon.svg';
     })();
 
-    // Draft IndexedDB-ல் சேமிக்கப்படுகிறது (localStorage-ன் ~5MB வரம்பு இதற்கு இல்லை)
+    // ---------- SHORT CODE SYSTEM (N / U / V / C) ----------
+    function getConditionPrefix(cond) {
+      const c = String(cond || '').toLowerCase();
+      if (c === 'new') return 'N';
+      if (c === 'vintage') return 'V';
+      if (c === 'combo') return 'C';
+      return 'U'; // old, used, etc.
+    }
+
+    function getNextCodeForPrefix(prefix, ignoreId) {
+      const used = new Set();
+      booksList.concat(combosList).forEach(function (item) {
+        if (ignoreId && item.id === ignoreId) return;
+        if (item.code) {
+          const m = String(item.code).toUpperCase().match(new RegExp('^' + prefix + '(\\d+)$'));
+          if (m) used.add(Number(m[1]));
+        }
+      });
+      let n = 1;
+      while (used.has(n)) n++;
+      return prefix + n;
+    }
+
+    function suggestBookCode(forceRefresh) {
+      const el = document.getElementById('bCode');
+      if (!el) return;
+      const cond = document.getElementById('bCond').value;
+      const prefix = getConditionPrefix(cond);
+      if (forceRefresh || !editId || !el.value.trim()) {
+        el.value = getNextCodeForPrefix(prefix, editId);
+      }
+    }
+
+    function onBookCondChange() {
+      // புதுப் புத்தகம் சேர்க்கும்போது நிலை (New/Used/Vintage) மாற்றினால் Code-ம் தானாக மாறும்
+      if (!editId) {
+        suggestBookCode(true);
+      }
+    }
+
+    function suggestComboCode(forceRefresh) {
+      const el = document.getElementById('cCode');
+      if (!el) return;
+      if (forceRefresh || !editComboId || !el.value.trim()) {
+        el.value = getNextCodeForPrefix('C', editComboId);
+      }
+    }
+
+    function autoAssignAllMissingCodes() {
+      let count = 0;
+      booksList.forEach(function (b) {
+        if (!b.code || !String(b.code).trim()) {
+          b.code = getNextCodeForPrefix(getConditionPrefix(b.condition), b.id);
+          count++;
+        } else {
+          b.code = String(b.code).toUpperCase().trim();
+        }
+      });
+      combosList.forEach(function (c) {
+        if (!c.code || !String(c.code).trim()) {
+          c.code = getNextCodeForPrefix('C', c.id);
+          count++;
+        } else {
+          c.code = String(c.code).toUpperCase().trim();
+        }
+      });
+      persistDraft();
+      renderList();
+      renderSavedCombos();
+      if (!editId) suggestBookCode(true);
+      if (!editComboId) suggestComboCode(true);
+      showToast(count > 0 ? ('🏷️ ' + count + ' புத்தகங்களுக்கு Code உருவாக்கப்பட்டது! (GitHub Push செய்யவும்)') : '✅ அனைத்து புத்தகங்களுக்கும் ஏற்கனவே Code உள்ளது!');
+    }
+
+    function codeBadgeHtml(item, fallbackCond) {
+      if (item.code) {
+        const ch = String(item.code).charAt(0).toUpperCase();
+        const cls = ['N', 'U', 'V', 'C'].indexOf(ch) !== -1 ? ('code-' + ch) : 'code-missing';
+        return '<span class="code-badge ' + cls + '">' + esc(item.code) + '</span>';
+      }
+      const p = getConditionPrefix(fallbackCond || item.condition);
+      return '<span class="code-badge code-missing">' + p + '?</span>';
+    }
+
+    // Draft IndexedDB-ல் சேமிக்கப்படுகிறது
     function idb(mode, action) {
       return new Promise(function (resolve, reject) {
         const open = indexedDB.open('aara_admin', 1);
@@ -938,7 +1029,7 @@
     }
 
     function resetDefaultCategories() {
-      if (!confirm('அடிப்படை 12 வகைகளில் விடுபட்டவற்றை மீண்டும் சேர்க்கவா? (நீங்கள் புதிதாகச் சேர்த்த வகைகள் அழியாது)')) return;
+      if (!confirm('அடிப்படை வகைகளில் விடுபட்டவற்றை மீண்டும் சேர்க்கவா? (நீங்கள் புதிதாகச் சேர்த்த வகைகள் அழியாது)')) return;
       DEFAULT_CATS.forEach(function (def) {
         if (!categoriesList.some(function (c) { return c.key === def.key; })) {
           categoriesList.push(JSON.parse(JSON.stringify(def)));
@@ -1014,6 +1105,7 @@
         btn.classList.toggle('active', order[idx] === name);
       });
       if (name === 'combos') {
+        suggestComboCode(!editComboId);
         renderComboPicker();
         renderSavedCombos();
       }
@@ -1143,9 +1235,28 @@
         return;
       }
 
+      const cond = document.getElementById('bCond').value;
+      const id = editId || ('b_' + Date.now());
+      let code = document.getElementById('bCode').value.trim().toUpperCase();
+      if (!code) {
+        code = getNextCodeForPrefix(getConditionPrefix(cond), id);
+      } else {
+        const dup = booksList.concat(combosList).find(function (x) {
+          return x.id !== id && String(x.code || '').toUpperCase() === code;
+        });
+        if (dup) {
+          if (!confirm('"' + code + '" என்ற Code ஏற்கனவே "' + (dup.titleTa || dup.id) + '" புத்தகத்திற்கு உள்ளது! புதிய Auto Code கொடுக்கவா? (OK = Auto Code, Cancel = அதே Code வைத்திரு)')) {
+            // Keep manual code if user prefers
+          } else {
+            code = getNextCodeForPrefix(getConditionPrefix(cond), id);
+          }
+        }
+      }
+
       const item = {
-        id: editId || ('b_' + Date.now()),
-        condition: document.getElementById('bCond').value,
+        id: id,
+        code: code,
+        condition: cond,
         category: selectedBookCats[0],
         categories: selectedBookCats.slice(),
         year: document.getElementById('bYear').value.trim(),
@@ -1176,7 +1287,7 @@
       persistDraft();
       renderList();
       resetBookForm();
-      showToast(wasEdit ? 'புத்தகம் புதுப்பிக்கப்பட்டது! (GitHub Push செய்யவும்)' : 'புதிய புத்தகம் சேர்க்கப்பட்டது! (GitHub Push செய்யவும்)');
+      showToast((wasEdit ? 'புத்தகம் [' + code + '] புதுப்பிக்கப்பட்டது!' : 'புதிய புத்தகம் [' + code + '] சேர்க்கப்பட்டது!') + ' (GitHub Push செய்யவும்)');
     }
 
     function quickStock(id, delta) {
@@ -1203,6 +1314,7 @@
       if (!b) return;
       editId = id;
       document.getElementById('bCond').value = b.condition || 'old';
+      document.getElementById('bCode').value = b.code || getNextCodeForPrefix(getConditionPrefix(b.condition), b.id);
       document.getElementById('bYear').value = b.year || '';
       document.getElementById('bTranslatorTa').value = b.translatorTa || '';
       document.getElementById('bTranslatorEn').value = b.translatorEn || '';
@@ -1251,7 +1363,8 @@
       currentBookImages = [];
       renderPhotoStrip('book');
       toggleQuickCatBox(false);
-      document.getElementById('formTitle').textContent = '➕ புதிய புத்தகம் சேர்க்க (பல வகைகள் & பல ஃபோட்டோக்கள்)';
+      suggestBookCode(true);
+      document.getElementById('formTitle').textContent = '➕ புதிய புத்தகம் சேர்க்க (Auto Code, பல வகைகள் & பல ஃபோட்டோக்கள்)';
       document.getElementById('bSubmitBtn').textContent = 'புத்தகத்தைச் சேர்';
       document.getElementById('bCancelBtn').style.display = 'none';
     }
@@ -1261,6 +1374,7 @@
         booksList = booksList.filter(function (x) { return x.id !== id; });
         persistDraft();
         renderList();
+        if (!editId) suggestBookCode(true);
         showToast('புத்தகம் நீக்கப்பட்டது');
       }
     }
@@ -1269,6 +1383,14 @@
       const total = booksList.length;
       const outCount = booksList.filter(function (b) { return getStock(b) <= 0; }).length;
       const inCount = total - outCount;
+      const missingCodes = booksList.filter(function (b) { return !b.code; }).length;
+
+      const missingBtn = document.getElementById('autoAssignMissingBtn');
+      if (missingBtn) {
+        missingBtn.textContent = missingCodes > 0
+          ? ('🏷️ Code இல்லாத ' + missingCodes + ' புத்தகங்களுக்கு Auto Code உருவாக்கு')
+          : '✅ அனைத்து புத்தகங்களுக்கும் Code உள்ளது';
+      }
 
       document.getElementById('stockSummary').innerHTML =
         '<div class="stat-box"><strong>' + total + '</strong><span>மொத்தப் புத்தகங்கள்</span></div>' +
@@ -1278,12 +1400,19 @@
       const q = (document.getElementById('adminBookSearch').value || '').trim().toLowerCase();
       const filtered = booksList.filter(function (b) {
         return !q ||
+          (b.code || '').toLowerCase() === q ||
+          (b.code || '').toLowerCase().includes(q) ||
           (b.titleTa || '').toLowerCase().includes(q) ||
           (b.titleEn || '').toLowerCase().includes(q) ||
           (b.authorTa || '').toLowerCase().includes(q) ||
           (b.translatorTa || '').toLowerCase().includes(q) ||
           String(b.year || '').toLowerCase().includes(q);
       });
+      if (q) {
+        filtered.sort(function (a, b) {
+          return ((a.code || '').toLowerCase() === q ? 0 : 1) - ((b.code || '').toLowerCase() === q ? 0 : 1);
+        });
+      }
 
       const box = document.getElementById('bookList');
       box.innerHTML = '';
@@ -1306,7 +1435,7 @@
           '<div class="book-row-left">' +
             thumbHtml +
             '<div style="min-width:0;">' +
-              '<strong>' + esc(b.titleTa) + '</strong>' +
+              '<div>' + codeBadgeHtml(b) + '<strong>' + esc(b.titleTa) + '</strong></div>' +
               '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்' + esc(yearTxt) + esc(transTxt) + '</div>' +
               '<div style="font-size:0.74rem;color:#0f766e;font-weight:600;">🏷️ ' + esc(catTags) + '</div>' +
               '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
@@ -1329,7 +1458,7 @@
       const q = (document.getElementById('comboBookSearch').value || '').trim().toLowerCase();
       const box = document.getElementById('comboBookPicker');
       const list = booksList.filter(function (b) {
-        return !q || (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q);
+        return !q || (b.code || '').toLowerCase().includes(q) || (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q);
       });
       box.innerHTML = list.map(function (b) {
         const checked = selectedComboBookIds.indexOf(b.id) !== -1;
@@ -1339,7 +1468,7 @@
           '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleComboBook(\'' + esc(b.id) + '\')" />' +
           thumb +
           '<div style="flex:1;min-width:0;">' +
-            '<div style="font-weight:700;font-size:0.86rem;">' + esc(b.titleTa) + '</div>' +
+            '<div style="font-weight:700;font-size:0.86rem;">' + codeBadgeHtml(b) + esc(b.titleTa) + '</div>' +
             '<div style="font-size:0.76rem;color:#64748b;">₹' + b.price + ' (MRP ₹' + (b.mrp || b.price) + ') • ஸ்டாக்: ' + getStock(b) + '</div>' +
           '</div>' +
         '</label>';
@@ -1409,9 +1538,13 @@
       const titleEn = document.getElementById('cTitleEn').value.trim() || (sel.length + ' Books Combo');
       const price = Number(document.getElementById('cPrice').value) || sumPrice;
       const mrp = Number(document.getElementById('cMrp').value) || sumMrp;
+      const cid = editComboId || ('c_' + Date.now());
+      let code = document.getElementById('cCode').value.trim().toUpperCase();
+      if (!code) code = getNextCodeForPrefix('C', cid);
 
       const comboObj = {
-        id: editComboId || ('c_' + Date.now()),
+        id: cid,
+        code: code,
         condition: 'combo',
         category: 'combo',
         bookIds: selectedComboBookIds.slice(),
@@ -1440,7 +1573,7 @@
       persistDraft();
       renderSavedCombos();
       resetComboForm();
-      showToast('நிரந்தர காம்போ சேமிக்கப்பட்டது! (GitHub Push செய்யவும்)');
+      showToast('நிரந்தர காம்போ [' + code + '] சேமிக்கப்பட்டது! (GitHub Push செய்யவும்)');
     }
 
     function copyComboLink(id) {
@@ -1465,6 +1598,7 @@
       if (!c) return;
       editComboId = id;
       selectedComboBookIds = Array.isArray(c.bookIds) ? c.bookIds.slice() : [];
+      document.getElementById('cCode').value = c.code || getNextCodeForPrefix('C', c.id);
       document.getElementById('cTitleTa').value = c.titleTa || '';
       document.getElementById('cTitleEn').value = c.titleEn || '';
       document.getElementById('cPrice').value = c.price || '';
@@ -1491,6 +1625,7 @@
         document.getElementById(fid).value = '';
       });
       document.getElementById('cStock').value = '5';
+      suggestComboCode(true);
       renderPhotoStrip('combo');
       renderComboPicker();
       document.getElementById('comboFormTitle').textContent = '🎁 பேஸ்புக் விளம்பரக் காம்போ (3, 4 அல்லது பல புத்தகங்கள்)';
@@ -1503,6 +1638,7 @@
         combosList = combosList.filter(function (x) { return x.id !== id; });
         persistDraft();
         renderSavedCombos();
+        if (!editComboId) suggestComboCode(true);
         showToast('காம்போ நீக்கப்பட்டது');
       }
     }
@@ -1517,7 +1653,7 @@
         const st = getStock(c);
         return '<div class="book-row">' +
           '<div>' +
-            '<strong>' + esc(c.titleTa) + '</strong>' +
+            '<div>' + codeBadgeHtml(c, 'combo') + '<strong>' + esc(c.titleTa) + '</strong></div>' +
             '<div style="font-size:0.8rem;color:#64748b;">' + (c.bookIds ? c.bookIds.length : 0) + ' புத்தகங்கள் • ₹' + c.price + ' (MRP ₹' + c.mrp + ')</div>' +
           '</div>' +
           '<div class="row-actions">' +
@@ -1654,6 +1790,8 @@
       renderCatPicker();
       renderCategoriesTab();
       renderList();
+      suggestBookCode(true);
+      suggestComboCode(true);
       refreshOutput();
       document.body.inert = false;
     });
