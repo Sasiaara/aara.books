@@ -7,497 +7,174 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Aara Books — Billing & Stock POS</title>
-  <!-- Same-folder books.js auto-loader -->
   <script src="./books.js" onerror="window.__BOOKS_JS_MISSING = true;"></script>
   <style>
     :root {
-      --primary: #8c2d19;
-      --primary-dark: #6b2112;
-      --accent: #d97706;
-      --bg: #f5f3ef;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --blue: #1d4ed8;
-      --blue-bg: #dbeafe;
-      --amber: #b45309;
-      --amber-bg: #fef3c7;
+      --primary: #8c2d19; --primary-dark: #6b2112; --accent: #d97706;
+      --bg: #f5f3ef; --card: #ffffff; --text: #1f2937; --muted: #6b7280;
+      --border: #e5e7eb; --green: #15803d; --green-bg: #dcfce7;
+      --red: #b91c1c; --red-bg: #fee2e2; --blue: #1d4ed8; --blue-bg: #dbeafe;
+      --amber: #b45309; --amber-bg: #fef3c7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      max-width: 100vw;
-      overflow-x: hidden;
+      width: 100%; max-width: 100vw; overflow-x: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.38;
+      background: var(--bg); color: var(--text); line-height: 1.38;
     }
-
-    /* Header */
     header {
-      background: var(--primary);
-      color: #fff;
-      padding: 8px 12px;
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.16);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      background: var(--primary); color: #fff; padding: 8px 12px;
+      position: sticky; top: 0; z-index: 60; box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; justify-content: space-between; width: auto; }
-    .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand h1 { font-size: 1.05rem; font-weight: 800; }
     .brand small { font-size: 0.72rem; opacity: 0.85; display: block; }
-
-    nav.tabs {
-      display: flex;
-      gap: 6px;
-    }
+    nav.tabs { display: flex; gap: 6px; }
     nav.tabs button {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.18);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 700;
-      transition: 0.15s;
-      white-space: nowrap;
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.18);
+      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
     }
-    nav.tabs button.active {
-      background: #fff;
-      color: var(--primary);
-      border-color: #fff;
-    }
-
-    /* Status & Quick Actions Strip */
+    nav.tabs button.active { background: #fff; color: var(--primary); border-color: #fff; }
     .status-bar {
-      background: #fffbeb;
-      border-bottom: 1px solid #fde68a;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 6px 12px; font-size: 0.78rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .status-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
+    .status-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.84rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      border: 1px solid var(--border); background: #fff; color: var(--text); padding: 7px 12px;
+      border-radius: 8px; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-align: center;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
     .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
     .btn-amber { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-sm { padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; }
-
-    .container {
-      width: 100%;
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 10px;
-    }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 6px; }
+    .container { width: 100%; max-width: 1400px; margin: 0 auto; padding: 10px; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-
-    /* Billing Layout */
-    .pos-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 12px;
-      align-items: start;
-    }
+    .pos-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: start; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-      min-width: 0;
-      max-width: 100%;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); min-width: 0; max-width: 100%;
     }
-
-    /* Search & Filter */
-    .search-sticky {
-      position: sticky;
-      top: 52px;
-      background: var(--card);
-      z-index: 20;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
-    }
-    .search-box {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-      width: 100%;
-    }
+    .search-sticky { position: sticky; top: 52px; background: var(--card); z-index: 20; padding-bottom: 8px; margin-bottom: 6px; }
+    .search-box { display: flex; gap: 6px; margin-bottom: 8px; width: 100%; }
     .search-box input {
-      flex: 1;
-      min-width: 0;
-      width: 100%;
-      padding: 10px 12px;
-      border: 2px solid var(--primary);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-      background: #fff;
+      flex: 1; min-width: 0; width: 100%; padding: 10px 12px; border: 2px solid var(--primary);
+      border-radius: 10px; font-size: 0.95rem; outline: none; background: #fff;
     }
     .filter-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
+      display: flex; gap: 6px; width: 100%; min-width: 0;
+      overflow-x: auto; padding-bottom: 6px; scrollbar-width: none;
     }
     .filter-pills::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: #f9fafb;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Book Grid */
-    .book-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 8px;
-      max-height: 70vh;
-      overflow-y: auto;
-    }
+    .book-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; max-height: 70vh; overflow-y: auto; }
     .book-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      cursor: pointer;
-      transition: 0.12s;
-      min-width: 0;
-      position: relative;
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px; background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px; cursor: pointer; min-width: 0;
     }
     .book-card:active { background: #fdf4f0; border-color: var(--primary); transform: scale(0.985); }
     .book-card.in-cart { border: 2px solid var(--primary); background: #fff9f7; }
     .book-card.out { opacity: 0.55; background: #fafafa; }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .code-badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .code-badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.74rem; font-weight: 800; }
     .code-N { background: var(--green-bg); color: var(--green); }
     .code-U { background: var(--blue-bg); color: var(--blue); }
     .code-V { background: var(--amber-bg); color: var(--amber); }
     .code-C { background: #f3e8ff; color: #7e22ce; }
-
+    .code-M { background: #f3f4f6; color: #374151; }
     .book-title {
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: #111827;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      word-break: break-word;
+      font-weight: 700; font-size: 0.85rem; color: #111827; display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;
     }
-    .book-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .book-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 2px;
-      gap: 4px;
-    }
+    .book-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .book-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; gap: 4px; }
     .price { font-weight: 800; color: var(--primary); font-size: 0.95rem; }
     .mrp { text-decoration: line-through; color: var(--muted); font-size: 0.72rem; margin-left: 3px; }
     .stock-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 5px; border-radius: 4px; white-space: nowrap; }
     .stock-ok { background: #ecfdf5; color: #065f46; }
     .stock-zero { background: var(--red-bg); color: var(--red); }
-    .cart-qty-pill {
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-
-    /* Cart Panel */
+    .cart-qty-pill { background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
     .cart-panel { position: sticky; top: 64px; }
-    .cart-items {
-      max-height: 36vh;
-      overflow-y: auto;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      margin: 8px 0;
-    }
-    .cart-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.84rem;
-    }
+    .cart-items { max-height: 36vh; overflow-y: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 8px 0; }
+    .cart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.84rem; }
     .cart-row:last-child { border-bottom: none; }
     .qty-ctrl { display: inline-flex; align-items: center; gap: 5px; }
-    .qty-ctrl button {
-      width: 28px; height: 28px;
-      border: 1px solid var(--border);
-      background: #f3f4f6;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .qty-ctrl button { width: 28px; height: 28px; border: 1px solid var(--border); background: #f3f4f6; border-radius: 6px; cursor: pointer; font-weight: 800; font-size: 1rem; }
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
     .form-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .form-group label { font-size: 0.73rem; font-weight: 700; color: var(--muted); }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      min-width: 0;
-      padding: 8px 9px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-family: inherit;
-      background: #fff;
+      width: 100%; min-width: 0; padding: 8px 9px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.86rem; font-family: inherit; background: #fff;
     }
     .summary-row { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
-    .summary-total {
-      display: flex;
-      justify-content: space-between;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary);
-      border-top: 2px solid var(--border);
-      padding-top: 8px;
-      margin-top: 6px;
-    }
-
-    /* Tables */
+    .summary-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; color: var(--primary); border-top: 2px solid var(--border); padding-top: 8px; margin-top: 6px; }
     .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 580px; }
-    th, td { padding: 8px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { background: #f9fafb; font-weight: 700; color: #374151; position: sticky; top: 0; z-index: 5; }
-    .inline-input {
-      width: 62px;
-      padding: 5px 4px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.82rem;
-      text-align: center;
-    }
-
-    /* Modals */
+    .inline-input { width: 62px; padding: 5px 4px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.82rem; text-align: center; }
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 120;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 120;
+      align-items: center; justify-content: center; padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      max-width: 640px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.28);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
-    /* Receipt & Stickers */
-    .receipt-box {
-      font-family: "Courier New", monospace;
-      background: #fff;
-      border: 1px dashed #9ca3af;
-      padding: 12px;
-      font-size: 0.84rem;
-      color: #000;
-    }
-    .label-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 8px;
-    }
-    .label-card {
-      border: 1px dashed #6b7280;
-      padding: 8px;
-      border-radius: 6px;
-      text-align: center;
-      page-break-inside: avoid;
-    }
+    .modal { background: #fff; border-radius: 14px; max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.28); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; }
+    .jpg-preview-wrap { background: #f3f4f6; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; max-height: 55vh; overflow-y: auto; }
+    .jpg-preview-wrap img { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .label-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+    .label-card { border: 1px dashed #6b7280; padding: 8px; border-radius: 6px; text-align: center; page-break-inside: avoid; }
     .label-code { font-size: 1.3rem; font-weight: 900; }
-
-    /* Floating Mobile Cart Bar & Toast */
-    .mobile-cart-bar {
-      display: none;
-    }
+    .mobile-cart-bar { display: none; }
     .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-80px);
-      background: #111827;
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      z-index: 200;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-      transition: transform 0.22s ease;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 0.84rem;
+      font-weight: 700; z-index: 200; box-shadow: 0 6px 18px rgba(0,0,0,0.25); transition: transform 0.22s ease;
+      white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* ==================== MOBILE RESPONSIVE OVERRIDES ==================== */
     @media (max-width: 920px) {
-      header {
-        padding: 8px 10px 6px;
-        gap: 6px;
-      }
+      header { padding: 8px 10px 6px; gap: 6px; }
       .brand { width: 100%; }
       .brand h1 { font-size: 1rem; }
       .brand small { display: none; }
-      nav.tabs {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 5px;
-      }
-      nav.tabs button {
-        padding: 7px 4px;
-        font-size: 0.72rem;
-        text-align: center;
-        white-space: normal;
-        line-height: 1.15;
-      }
-      .pos-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      nav.tabs { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      nav.tabs button { padding: 7px 4px; font-size: 0.72rem; text-align: center; white-space: normal; line-height: 1.15; }
+      .pos-grid { grid-template-columns: minmax(0, 1fr); }
       .search-sticky { top: 84px; }
-      .book-list {
-        max-height: none;
-        overflow-y: visible;
-      }
-      .cart-panel {
-        position: static;
-        margin-bottom: 64px;
-      }
+      .book-list { max-height: none; overflow-y: visible; }
+      .cart-panel { position: static; margin-bottom: 64px; }
       .cart-items { max-height: none; }
       .mobile-cart-bar.visible {
-        display: flex;
-        position: fixed;
-        bottom: 10px;
-        left: 10px;
-        right: 10px;
-        background: var(--primary);
-        color: #fff;
-        padding: 10px 14px;
-        border-radius: 12px;
-        align-items: center;
-        justify-content: space-between;
-        z-index: 80;
-        box-shadow: 0 6px 20px rgba(140,45,25,0.42);
+        display: flex; position: fixed; bottom: 10px; left: 10px; right: 10px; background: var(--primary);
+        color: #fff; padding: 10px 14px; border-radius: 12px; align-items: center; justify-content: space-between;
+        z-index: 80; box-shadow: 0 6px 20px rgba(140,45,25,0.42);
       }
     }
-
     @media (max-width: 600px) {
       .container { padding: 8px; }
       .card { padding: 10px; border-radius: 10px; }
-      .book-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
-      }
+      .book-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
       .book-card { padding: 8px; }
       .book-title { font-size: 0.8rem; }
       .price { font-size: 0.88rem; }
       .status-bar { padding: 6px 8px; font-size: 0.74rem; }
     }
-
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
       #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 10px; }
+      #printArea img { max-width: 100%; height: auto; }
     }
   </style>
 </head>
@@ -552,19 +229,23 @@
             <button class="pill" onclick="setBillFilter('vintage', this)">Vintage (V)</button>
             <button class="pill" onclick="setBillFilter('combo', this)">Combos (C)</button>
           </div>
+          <button class="btn btn-sm btn-amber" style="width:100%; margin-top:4px; padding:7px;" onclick="openCustomItemModal()">➕ பட்டியலில் இல்லாத புத்தகம் சேர் (Unlisted Book)</button>
         </div>
         <div class="book-list" id="billBookList"></div>
       </div>
 
       <!-- Right: Current Bill -->
       <div class="card cart-panel" id="cartPanel">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <h2 style="font-size:1.02rem;">🧾 புதிய பில் (Current Bill)</h2>
-          <button class="btn btn-sm" onclick="clearCart()">🗑️ Clear</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-amber" onclick="openCustomItemModal()">➕ மற்ற புத்தகம்</button>
+            <button class="btn btn-sm" onclick="clearCart()">🗑️ Clear</button>
+          </div>
         </div>
 
         <div class="cart-items" id="cartItems">
-          <p style="padding:16px; text-align:center; color:var(--muted); font-size:0.84rem;">பில்லில் சேர்க்க புத்தகத்தைத் தட்டவும் (அல்லது <b>u2</b>, <b>v1</b> என டைப் செய்து Enter அழுத்தவும்).</p>
+          <p style="padding:16px; text-align:center; color:var(--muted); font-size:0.84rem;">பில்லில் சேர்க்க புத்தகத்தைத் தட்டவும் அல்லது <b>➕ மற்ற புத்தகம்</b> மூலம் books.js-ல் இல்லாத புத்தகத்தையும் சேர்க்கலாம்.</p>
         </div>
 
         <div class="form-grid">
@@ -609,8 +290,8 @@
         <div class="summary-total"><span>மொத்தத் தொகை:</span><span id="sumTotal">₹0</span></div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
-          <button class="btn btn-primary" style="padding:11px;" onclick="completeBill(false)">✅ சேமி & Print</button>
-          <button class="btn btn-green" style="padding:11px;" onclick="completeBill(true)">💬 சேமி & WhatsApp</button>
+          <button class="btn btn-primary" style="padding:11px;" onclick="completeBill(false)">✅ பில் சேமி (.JPG / Print)</button>
+          <button class="btn btn-green" style="padding:11px;" onclick="completeBill(true)">📤 சேமி & WhatsApp (.JPG)</button>
         </div>
       </div>
     </div>
@@ -644,13 +325,7 @@
         <table>
           <thead>
             <tr>
-              <th>Code</th>
-              <th>நிலை</th>
-              <th>புத்தகப் பெயர்</th>
-              <th>விலை (₹)</th>
-              <th>MRP</th>
-              <th>ஸ்டாக்</th>
-              <th>செயல்</th>
+              <th>Code</th><th>நிலை</th><th>புத்தகப் பெயர்</th><th>விலை (₹)</th><th>MRP</th><th>ஸ்டாக்</th><th>செயல்</th>
             </tr>
           </thead>
           <tbody id="stockTableBody"></tbody>
@@ -676,13 +351,7 @@
         <table>
           <thead>
             <tr>
-              <th>பில் எண்</th>
-              <th>தேதி</th>
-              <th>வாடிக்கையாளர்</th>
-              <th>புத்தகங்கள்</th>
-              <th>கட்டணம்</th>
-              <th>மொத்தம்</th>
-              <th>செயல்</th>
+              <th>பில் எண்</th><th>தேதி</th><th>வாடிக்கையாளர்</th><th>புத்தகங்கள்</th><th>கட்டணம்</th><th>மொத்தம்</th><th>செயல்</th>
             </tr>
           </thead>
           <tbody id="historyTableBody"></tbody>
@@ -700,22 +369,10 @@
           GitHub Repository-ல் உள்ள <code>books.js</code> ஃபைலைப் படிக்கவும், ஸ்டாக் மாற்றங்களை 1 கிளிக்கில் Push செய்யவும்:
         </p>
         <div class="form-grid">
-          <div class="form-group">
-            <label>GitHub Username</label>
-            <input type="text" id="ghOwner" value="sasiaara" />
-          </div>
-          <div class="form-group">
-            <label>Repository Name</label>
-            <input type="text" id="ghRepo" value="aara.books" />
-          </div>
-          <div class="form-group">
-            <label>Branch</label>
-            <input type="text" id="ghBranch" value="main" />
-          </div>
-          <div class="form-group">
-            <label>File Path</label>
-            <input type="text" id="ghPath" value="books.js" />
-          </div>
+          <div class="form-group"><label>GitHub Username</label><input type="text" id="ghOwner" value="sasiaara" /></div>
+          <div class="form-group"><label>Repository Name</label><input type="text" id="ghRepo" value="aara.books" /></div>
+          <div class="form-group"><label>Branch</label><input type="text" id="ghBranch" value="main" /></div>
+          <div class="form-group"><label>File Path</label><input type="text" id="ghPath" value="books.js" /></div>
         </div>
         <div class="form-group" style="margin-bottom:10px;">
           <label>GitHub Personal Access Token (Push செய்ய மட்டும்)</label>
@@ -739,30 +396,14 @@
           <button class="btn btn-green" onclick="downloadBooksJs()">⬇️ புதுப்பிக்கப்பட்ட books.js Download</button>
           <button class="btn" onclick="reloadBundledBooksJs()">🔄 ./books.js-லிருந்து Reset செய்</button>
         </div>
-
         <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
         <h3 style="font-size:0.92rem; margin-bottom:8px;">⚙️ கடை அமைப்புகள் (STORE_CONFIG)</h3>
         <div class="form-grid">
-          <div class="form-group">
-            <label>Shop Name</label>
-            <input type="text" id="cfgUpiName" onchange="saveStoreConfigUI()" />
-          </div>
-          <div class="form-group">
-            <label>WhatsApp No.</label>
-            <input type="text" id="cfgWhatsapp" onchange="saveStoreConfigUI()" />
-          </div>
-          <div class="form-group">
-            <label>UPI ID</label>
-            <input type="text" id="cfgUpiId" onchange="saveStoreConfigUI()" />
-          </div>
-          <div class="form-group">
-            <label>Free Shipping ≥ (₹)</label>
-            <input type="number" id="cfgFreeShip" onchange="saveStoreConfigUI()" />
-          </div>
-          <div class="form-group">
-            <label>Shipping Fee (₹)</label>
-            <input type="number" id="cfgShipFee" onchange="saveStoreConfigUI()" />
-          </div>
+          <div class="form-group"><label>Shop Name</label><input type="text" id="cfgUpiName" onchange="saveStoreConfigUI()" /></div>
+          <div class="form-group"><label>WhatsApp No.</label><input type="text" id="cfgWhatsapp" onchange="saveStoreConfigUI()" /></div>
+          <div class="form-group"><label>UPI ID</label><input type="text" id="cfgUpiId" onchange="saveStoreConfigUI()" /></div>
+          <div class="form-group"><label>Free Shipping ≥ (₹)</label><input type="number" id="cfgFreeShip" onchange="saveStoreConfigUI()" /></div>
+          <div class="form-group"><label>Shipping Fee (₹)</label><input type="number" id="cfgShipFee" onchange="saveStoreConfigUI()" /></div>
         </div>
       </div>
     </div>
@@ -779,7 +420,42 @@
   <span style="background:#fff; color:var(--primary); padding:6px 12px; border-radius:8px; font-weight:800; font-size:0.82rem;">பில் பார் ↓</span>
 </div>
 
-<!-- ==================== MODAL: ADD / EDIT BOOK ==================== -->
+<!-- ==================== MODAL: UNLISTED / CUSTOM BOOK ==================== -->
+<div class="modal-backdrop" id="customItemModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3>➕ பட்டியலில் இல்லாத புத்தகம் சேர்</h3>
+      <button class="btn btn-sm" onclick="closeModal('customItemModal')">✖</button>
+    </div>
+    <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">
+      <code>books.js</code>-ல் இல்லாத கடை/வெளிப் புத்தகத்தை நேரடியாக பில்லில் சேர்க்க:
+    </p>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>புத்தகப் பெயர் (Book Title) *</label>
+        <input type="text" id="cTitle" placeholder="உதா: பொன்னியின் செல்வன் (பாகம் 1)" />
+      </div>
+      <div class="form-group">
+        <label>குறியீடு (Code - Optional)</label>
+        <input type="text" id="cCode" value="MISC" placeholder="MISC / U / N" />
+      </div>
+      <div class="form-group">
+        <label>எண்ணிக்கை (Qty)</label>
+        <input type="number" id="cQty" value="1" min="1" />
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>விற்பனை விலை (Price ₹) *</label>
+        <input type="number" id="cPrice" min="0" placeholder="250" />
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button class="btn" onclick="closeModal('customItemModal')">ரத்து</button>
+      <button class="btn btn-primary" onclick="addCustomItemToCart()">✅ பில்லில் சேர்</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ADD / EDIT BOOK (CATALOG) ==================== -->
 <div class="modal-backdrop" id="bookModal">
   <div class="modal">
     <div class="modal-header">
@@ -788,67 +464,26 @@
     </div>
     <input type="hidden" id="editBookId" />
     <div class="form-grid">
-      <div class="form-group">
-        <label>Short Code (N1, U2, V1)</label>
-        <input type="text" id="fCode" placeholder="Auto" />
-      </div>
+      <div class="form-group"><label>Short Code (N1, U2, V1)</label><input type="text" id="fCode" placeholder="Auto" /></div>
       <div class="form-group">
         <label>நிலை (Condition)</label>
         <select id="fCondition" onchange="suggestCodeForModal()">
-          <option value="new">New (N)</option>
-          <option value="used">Used (U)</option>
-          <option value="old">Old (U)</option>
-          <option value="vintage">Vintage (V)</option>
+          <option value="new">New (N)</option><option value="used">Used (U)</option>
+          <option value="old">Old (U)</option><option value="vintage">Vintage (V)</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>பிரிவு (Category)</label>
-        <select id="fCategory"></select>
-      </div>
-      <div class="form-group">
-        <label>ஆண்டு (Year)</label>
-        <input type="text" id="fYear" placeholder="1995" />
-      </div>
-      <div class="form-group" style="grid-column:1/-1;">
-        <label>புத்தகப் பெயர் (தமிழ்) *</label>
-        <input type="text" id="fTitleTa" required />
-      </div>
-      <div class="form-group" style="grid-column:1/-1;">
-        <label>Book Title (English)</label>
-        <input type="text" id="fTitleEn" />
-      </div>
-      <div class="form-group">
-        <label>ஆசிரியர் (தமிழ்)</label>
-        <input type="text" id="fAuthorTa" />
-      </div>
-      <div class="form-group">
-        <label>Author (English)</label>
-        <input type="text" id="fAuthorEn" />
-      </div>
-      <div class="form-group">
-        <label>விலை (Price ₹) *</label>
-        <input type="number" id="fPrice" min="0" />
-      </div>
-      <div class="form-group">
-        <label>MRP (₹)</label>
-        <input type="number" id="fMrp" min="0" />
-      </div>
-      <div class="form-group">
-        <label>ஸ்டாக் (Stock) *</label>
-        <input type="number" id="fStock" min="0" value="1" />
-      </div>
-      <div class="form-group">
-        <label>Image Path</label>
-        <input type="text" id="fImage" placeholder="./images/book_084.jpg" />
-      </div>
-      <div class="form-group" style="grid-column:1/-1;">
-        <label>நிலை குறிப்பு (Tamil)</label>
-        <input type="text" id="fCondNoteTa" />
-      </div>
-      <div class="form-group" style="grid-column:1/-1;">
-        <label>விளக்கம் (Tamil)</label>
-        <textarea id="fDescTa" rows="2"></textarea>
-      </div>
+      <div class="form-group"><label>பிரிவு (Category)</label><select id="fCategory"></select></div>
+      <div class="form-group"><label>ஆண்டு (Year)</label><input type="text" id="fYear" placeholder="1995" /></div>
+      <div class="form-group" style="grid-column:1/-1;"><label>புத்தகப் பெயர் (தமிழ்) *</label><input type="text" id="fTitleTa" required /></div>
+      <div class="form-group" style="grid-column:1/-1;"><label>Book Title (English)</label><input type="text" id="fTitleEn" /></div>
+      <div class="form-group"><label>ஆசிரியர் (தமிழ்)</label><input type="text" id="fAuthorTa" /></div>
+      <div class="form-group"><label>Author (English)</label><input type="text" id="fAuthorEn" /></div>
+      <div class="form-group"><label>விலை (Price ₹) *</label><input type="number" id="fPrice" min="0" /></div>
+      <div class="form-group"><label>MRP (₹)</label><input type="number" id="fMrp" min="0" /></div>
+      <div class="form-group"><label>ஸ்டாக் (Stock) *</label><input type="number" id="fStock" min="0" value="1" /></div>
+      <div class="form-group"><label>Image Path</label><input type="text" id="fImage" placeholder="./images/book_084.jpg" /></div>
+      <div class="form-group" style="grid-column:1/-1;"><label>நிலை குறிப்பு (Tamil)</label><input type="text" id="fCondNoteTa" /></div>
+      <div class="form-group" style="grid-column:1/-1;"><label>விளக்கம் (Tamil)</label><textarea id="fDescTa" rows="2"></textarea></div>
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
       <button class="btn" onclick="closeModal('bookModal')">ரத்து</button>
@@ -857,18 +492,23 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: RECEIPT ==================== -->
+<!-- ==================== MODAL: JPG RECEIPT & WHATSAPP ==================== -->
 <div class="modal-backdrop" id="receiptModal">
-  <div class="modal" style="max-width:440px;">
+  <div class="modal" style="max-width:480px;">
     <div class="modal-header">
-      <h3>🧾 பில் ரசீது</h3>
+      <h3>🖼️ பில் ரசீது (.JPG Bill)</h3>
       <button class="btn btn-sm" onclick="closeModal('receiptModal')">✖</button>
     </div>
-    <div id="receiptPreview" class="receipt-box"></div>
-    <div style="display:flex; gap:8px; margin-top:12px; justify-content:flex-end;">
-      <button class="btn btn-green" id="btnReceiptWhatsapp">💬 WhatsApp</button>
-      <button class="btn btn-primary" onclick="printElement('receiptPreview')">🖨️ Print</button>
+    <div class="jpg-preview-wrap" id="receiptPreviewWrap">
+      <img id="receiptJpgImg" alt="Bill Receipt JPG" />
     </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+      <button class="btn btn-green" style="padding:10px;" id="btnShareJpgWhatsapp">📤 WhatsApp (.JPG)</button>
+      <button class="btn btn-amber" style="padding:10px;" id="btnDownloadJpg">⬇️ .JPG சேமி</button>
+      <button class="btn btn-primary" onclick="printReceiptJpg()">🖨️ Print</button>
+      <button class="btn" id="btnReceiptTextWa">💬 Text-ஆக அனுப்பு</button>
+    </div>
+    <p id="jpgShareHint" style="font-size:0.74rem; color:var(--muted); margin-top:8px; text-align:center;"></p>
   </div>
 </div>
 
@@ -919,6 +559,7 @@
   let billFilter = 'all';
   let activeTab = 'billing';
   let toastTimer = null;
+  let currentReceiptJpg = { dataUrl: '', file: null, bill: null, filename: '' };
 
   window.addEventListener('DOMContentLoaded', () => {
     loadGhSettings();
@@ -940,7 +581,7 @@
     if (typeof BOOKS !== 'undefined' && Array.isArray(BOOKS)) {
       loadFromGlobalObjects('./books.js ஏற்றப்பட்டது');
     } else {
-      refreshAllUI('⚠️ books.js இல்லை. Load .js அல்லது GitHub Sync செய்யவும்.');
+      refreshAllUI('books.js இல்லை (மற்ற புத்தகம் பில் போடலாம் அல்லது Load .js செய்யவும்)');
     }
   });
 
@@ -949,7 +590,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
   }
 
   function loadFromGlobalObjects(msg) {
@@ -965,12 +606,9 @@
   }
 
   function reloadBundledBooksJs() {
-    if (typeof BOOKS === 'undefined') {
-      alert('./books.js இந்த ஃபோல்டரில் இல்லை!');
-      return;
-    }
+    if (typeof BOOKS === 'undefined') { alert('./books.js இந்த ஃபோல்டரில் இல்லை!'); return; }
     if (!confirm('தற்போதைய மாற்றங்கள் நீங்கி ./books.js-லிருந்து மீண்டும் ஏற்றப்படும். தொடரலாமா?')) return;
-    loadFromGlobalObjects('./books.js-லிருந்து மீண்டும் ஏற்றப்பட்டது');
+    loadFromGlobalObjects('./books.js Reset செய்யப்பட்டது');
     showToast('🔄 ./books.js Reset செய்யப்பட்டது');
   }
 
@@ -1016,20 +654,12 @@
   function autoAssignAllCodes() {
     let assigned = 0;
     store.BOOKS.forEach(b => {
-      if (!b.code || !String(b.code).trim()) {
-        b.code = getNextCodeForPrefix(getConditionPrefix(b.condition));
-        assigned++;
-      } else {
-        b.code = String(b.code).toUpperCase().trim();
-      }
+      if (!b.code || !String(b.code).trim()) { b.code = getNextCodeForPrefix(getConditionPrefix(b.condition)); assigned++; }
+      else { b.code = String(b.code).toUpperCase().trim(); }
     });
     store.COMBOS.forEach(c => {
-      if (!c.code || !String(c.code).trim()) {
-        c.code = getNextCodeForPrefix('C');
-        assigned++;
-      } else {
-        c.code = String(c.code).toUpperCase().trim();
-      }
+      if (!c.code || !String(c.code).trim()) { c.code = getNextCodeForPrefix('C'); assigned++; }
+      else { c.code = String(c.code).toUpperCase().trim(); }
     });
     saveStoreToLS();
     refreshAllUI();
@@ -1080,9 +710,10 @@
   }
 
   function getAllSellableItems() {
-    const bItems = store.BOOKS.map(b => ({ ...b, _isCombo: false }));
-    const cItems = store.COMBOS.map(c => ({ ...c, condition: 'combo', _isCombo: true }));
-    return [...bItems, ...cItems];
+    return [
+      ...store.BOOKS.map(b => ({ ...b, _isCombo: false })),
+      ...store.COMBOS.map(c => ({ ...c, condition: 'combo', _isCombo: true }))
+    ];
   }
 
   function getFilteredCatalog() {
@@ -1093,12 +724,10 @@
       if (billFilter === 'vintage' && item.condition !== 'vintage') return false;
       if (billFilter === 'combo' && !item._isCombo) return false;
       if (billFilter === 'instock' && (item.stock || 0) <= 0) return false;
-
       if (!q) return true;
       const code = (item.code || '').toLowerCase();
       if (code === q) return true;
-      const hay = [code, item.titleTa, item.titleEn, item.authorTa, item.authorEn, item.id].filter(Boolean).join(' ').toLowerCase();
-      return hay.includes(q);
+      return [code, item.titleTa, item.titleEn, item.authorTa, item.authorEn, item.id].filter(Boolean).join(' ').toLowerCase().includes(q);
     });
   }
 
@@ -1106,13 +735,13 @@
     const container = document.getElementById('billBookList');
     const q = (document.getElementById('billSearch').value || '').trim().toLowerCase();
     let list = getFilteredCatalog();
-
-    if (q) {
-      list.sort((a, b) => ((a.code || '').toLowerCase() === q ? 0 : 1) - ((b.code || '').toLowerCase() === q ? 0 : 1));
-    }
+    if (q) list.sort((a, b) => ((a.code || '').toLowerCase() === q ? 0 : 1) - ((b.code || '').toLowerCase() === q ? 0 : 1));
 
     if (list.length === 0) {
-      container.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--muted); padding:20px;">புத்தகங்கள் எதுவும் கிடைக்கவில்லை.</p>`;
+      container.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:20px;">
+        <p style="margin-bottom:8px;">பட்டியலில் புத்தகம் கிடைக்கவில்லை.</p>
+        <button class="btn btn-sm btn-amber" onclick="openCustomItemModal()">➕ இந்தப் புத்தகத்தை வெளியிலிருந்து சேர்</button>
+      </div>`;
       return;
     }
 
@@ -1120,7 +749,7 @@
       const code = getDisplayCode(item, item._isCombo);
       const prefix = code.charAt(0);
       const out = (item.stock || 0) <= 0;
-      const inCartItem = cart.find(c => c.id === item.id && c.isCombo === item._isCombo);
+      const inCartItem = cart.find(c => c.id === item.id && c.isCombo === item._isCombo && !c.isCustom);
       return `
         <div class="book-card ${out ? 'out' : ''} ${inCartItem ? 'in-cart' : ''}" onclick="addToCart('${escapeHtml(item.id)}', ${item._isCombo})">
           <div>
@@ -1132,10 +761,7 @@
             <div class="book-sub">${escapeHtml(item.authorTa || item.authorEn || '')}</div>
           </div>
           <div class="book-meta">
-            <div>
-              <span class="price">₹${item.price}</span>
-              ${item.mrp > item.price ? `<span class="mrp">₹${item.mrp}</span>` : ''}
-            </div>
+            <div><span class="price">₹${item.price}</span>${item.mrp > item.price ? `<span class="mrp">₹${item.mrp}</span>` : ''}</div>
             <span style="font-size:0.74rem; color:var(--primary); font-weight:800;">+ சேர்</span>
           </div>
         </div>
@@ -1148,8 +774,7 @@
     e.preventDefault();
     const q = (document.getElementById('billSearch').value || '').trim().toLowerCase();
     if (!q) return;
-    const all = getAllSellableItems();
-    const exact = all.find(x => (x.code || '').toLowerCase() === q);
+    const exact = getAllSellableItems().find(x => (x.code || '').toLowerCase() === q);
     if (exact) {
       addToCart(exact.id, exact._isCombo);
       document.getElementById('billSearch').value = '';
@@ -1167,32 +792,46 @@
   function addToCart(id, isCombo) {
     const src = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
     if (!src) return;
-
-    if ((src.stock || 0) <= 0) {
-      if (!confirm(`"${src.titleTa}" ஸ்டாக் 0 ஆக உள்ளது! இருந்தாலும் பில்லில் சேர்க்கவா?`)) return;
-    }
+    if ((src.stock || 0) <= 0 && !confirm(`"${src.titleTa}" ஸ்டாக் 0 ஆக உள்ளது! இருந்தாலும் பில்லில் சேர்க்கவா?`)) return;
 
     const code = getDisplayCode(src, isCombo);
-    const existing = cart.find(c => c.id === id && c.isCombo === isCombo);
+    const existing = cart.find(c => c.id === id && c.isCombo === isCombo && !c.isCustom);
     if (existing) {
-      if (src.stock > 0 && existing.qty >= src.stock) {
-        if (!confirm(`ஸ்டாக்கில் ${src.stock} மட்டுமே உள்ளது. மேலும் 1 சேர்க்கவா?`)) return;
-      }
+      if (src.stock > 0 && existing.qty >= src.stock && !confirm(`ஸ்டாக்கில் ${src.stock} மட்டுமே உள்ளது. மேலும் 1 சேர்க்கவா?`)) return;
       existing.qty += 1;
     } else {
-      cart.push({
-        id: src.id,
-        isCombo,
-        code,
-        titleTa: src.titleTa || src.titleEn,
-        price: Number(src.price || 0),
-        mrp: Number(src.mrp || 0),
-        qty: 1
-      });
+      cart.push({ id: src.id, isCombo, isCustom: false, code, titleTa: src.titleTa || src.titleEn, price: Number(src.price || 0), mrp: Number(src.mrp || 0), qty: 1 });
     }
     renderCart();
     renderBillCatalog();
     showToast(`✅ [${code}] பில்லில் சேர்க்கப்பட்டது`);
+  }
+
+  function openCustomItemModal() {
+    const searchVal = (document.getElementById('billSearch').value || '').trim();
+    document.getElementById('cTitle').value = searchVal;
+    document.getElementById('cCode').value = 'MISC';
+    document.getElementById('cQty').value = 1;
+    document.getElementById('cPrice').value = '';
+    document.getElementById('customItemModal').classList.add('open');
+    setTimeout(() => document.getElementById(searchVal ? 'cPrice' : 'cTitle').focus(), 80);
+  }
+
+  function addCustomItemToCart() {
+    const titleTa = document.getElementById('cTitle').value.trim();
+    const price = Number(document.getElementById('cPrice').value);
+    const qty = Math.max(1, Number(document.getElementById('cQty').value || 1));
+    const code = (document.getElementById('cCode').value.trim() || 'MISC').toUpperCase();
+
+    if (!titleTa) { alert('புத்தகப் பெயர் உள்ளிடவும்!'); return; }
+    if (isNaN(price) || price <= 0) { alert('சரியான விலை (₹) உள்ளிடவும்!'); return; }
+
+    cart.push({ id: 'custom_' + Date.now(), isCombo: false, isCustom: true, code, titleTa, price, mrp: price, qty });
+    closeModal('customItemModal');
+    document.getElementById('billSearch').value = '';
+    renderCart();
+    renderBillCatalog();
+    showToast(`✅ [${code}] ${titleTa} பில்லில் சேர்க்கப்பட்டது`);
   }
 
   function changeCartQty(idx, delta) {
@@ -1221,15 +860,19 @@
   function renderCart() {
     const el = document.getElementById('cartItems');
     if (cart.length === 0) {
-      el.innerHTML = `<p style="padding:16px; text-align:center; color:var(--muted); font-size:0.84rem;">பில்லில் சேர்க்க புத்தகத்தைத் தட்டவும் (அல்லது <b>u2</b>, <b>v1</b> என டைப் செய்து Enter அழுத்தவும்).</p>`;
+      el.innerHTML = `<p style="padding:16px; text-align:center; color:var(--muted); font-size:0.84rem;">பில்லில் சேர்க்க புத்தகத்தைத் தட்டவும் அல்லது <b>➕ மற்ற புத்தகம்</b> மூலம் books.js-ல் இல்லாத புத்தகத்தையும் சேர்க்கலாம்.</p>`;
       updateCartSummary();
       return;
     }
 
-    el.innerHTML = cart.map((item, i) => `
+    el.innerHTML = cart.map((item, i) => {
+      const ch = item.code.charAt(0);
+      const badgeCls = ['N','U','V','C'].includes(ch) ? `code-${ch}` : 'code-M';
+      return `
       <div class="cart-row">
         <div style="min-width:0;">
-          <span class="code-badge code-${item.code.charAt(0)}" style="font-size:0.7rem;">${escapeHtml(item.code)}</span>
+          <span class="code-badge ${badgeCls}" style="font-size:0.7rem;">${escapeHtml(item.code)}</span>
+          ${item.isCustom ? '<span style="font-size:0.68rem; color:var(--amber); font-weight:700; margin-left:3px;">(வெளி நூல்)</span>' : ''}
           <strong style="margin-left:4px; font-size:0.82rem; word-break:break-word;">${escapeHtml(item.titleTa)}</strong>
           <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">
             ₹<input type="number" value="${item.price}" onchange="changeCartPrice(${i}, this.value)" style="width:58px; border:1px solid #ddd; border-radius:4px; padding:2px 4px; font-size:0.76rem;" />
@@ -1240,12 +883,9 @@
           <span style="min-width:18px; text-align:center; font-weight:700;">${item.qty}</span>
           <button onclick="changeCartQty(${i}, 1)">+</button>
         </div>
-        <div style="text-align:right; font-weight:800; min-width:52px;">
-          ₹${item.price * item.qty}
-        </div>
-      </div>
-    `).join('');
-
+        <div style="text-align:right; font-weight:800; min-width:52px;">₹${item.price * item.qty}</div>
+      </div>`;
+    }).join('');
     updateCartSummary();
   }
 
@@ -1253,27 +893,20 @@
     const totalQty = cart.reduce((s, x) => s + x.qty, 0);
     const subtotal = cart.reduce((s, x) => s + (x.price * x.qty), 0);
     const discount = Math.max(0, Number(document.getElementById('billDiscount').value || 0));
-
     const mode = document.getElementById('deliveryMode').value;
     let shipping = Number(document.getElementById('billShipping').value || 0);
-    if (mode === 'walkin') {
-      shipping = 0;
-      document.getElementById('billShipping').value = 0;
-    } else if (mode === 'courier') {
+    if (mode === 'walkin') { shipping = 0; document.getElementById('billShipping').value = 0; }
+    else if (mode === 'courier') {
       const afterDisc = Math.max(0, subtotal - discount);
-      shipping = (subtotal > 0 && afterDisc < Number(store.STORE_CONFIG.freeShippingAbove || 1000))
-        ? Number(store.STORE_CONFIG.shippingFee || 60)
-        : 0;
+      shipping = (subtotal > 0 && afterDisc < Number(store.STORE_CONFIG.freeShippingAbove || 1000)) ? Number(store.STORE_CONFIG.shippingFee || 60) : 0;
       document.getElementById('billShipping').value = shipping;
     }
-
     const total = Math.max(0, subtotal - discount + shipping);
     document.getElementById('sumItems').textContent = `${cart.length} / ${totalQty}`;
     document.getElementById('sumSubtotal').textContent = `₹${subtotal}`;
     document.getElementById('sumDiscount').textContent = `-₹${discount}`;
     document.getElementById('sumShipping').textContent = `+₹${shipping}`;
     document.getElementById('sumTotal').textContent = `₹${total}`;
-
     updateMobileCartBar(totalQty, total);
   }
 
@@ -1294,16 +927,10 @@
     }
   }
 
-  function scrollToCart() {
-    document.getElementById('cartPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  function scrollToCart() { document.getElementById('cartPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
-  function completeBill(openWhatsappImmediately) {
-    if (cart.length === 0) {
-      alert('பில்லில் குறைந்தது ஒரு புத்தகமாவது சேர்க்கவும்!');
-      return;
-    }
-
+  function completeBill(autoShare) {
+    if (cart.length === 0) { alert('பில்லில் குறைந்தது ஒரு புத்தகமாவது சேர்க்கவும்!'); return; }
     const subtotal = cart.reduce((s, x) => s + (x.price * x.qty), 0);
     const discount = Math.max(0, Number(document.getElementById('billDiscount').value || 0));
     const shipping = Math.max(0, Number(document.getElementById('billShipping').value || 0));
@@ -1311,28 +938,25 @@
 
     const now = new Date();
     const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
-    const todayBills = bills.filter(b => b.billNo.startsWith('AB-' + dateStr)).length;
-    const billNo = `AB-${dateStr}-${String(todayBills + 1).padStart(3, '0')}`;
+    const seq = bills.filter(b => b.billNo.startsWith('AB-' + dateStr)).length + 1;
+    let billNo = `AB-${dateStr}-${String(seq).padStart(3, '0')}`;
+    while (bills.some(b => b.billNo === billNo)) {
+      billNo = `AB-${dateStr}-${String(Number(billNo.split('-').pop()) + 1).padStart(3, '0')}`;
+    }
 
     const billObj = {
-      billNo,
-      date: now.toISOString(),
+      billNo, date: now.toISOString(),
       custName: (document.getElementById('custName').value || 'Walk-in Customer').trim(),
       custPhone: (document.getElementById('custPhone').value || '').trim(),
       payMode: document.getElementById('payMode').value,
       deliveryMode: document.getElementById('deliveryMode').value,
       items: structuredClone(cart),
-      subtotal,
-      discount,
-      shipping,
-      total,
-      cancelled: false
+      subtotal, discount, shipping, total, cancelled: false
     };
 
     cart.forEach(item => {
-      const target = item.isCombo
-        ? store.COMBOS.find(c => c.id === item.id)
-        : store.BOOKS.find(b => b.id === item.id);
+      if (item.isCustom) return;
+      const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
       if (target) target.stock = Math.max(0, Number(target.stock || 0) - item.qty);
     });
 
@@ -1348,62 +972,199 @@
 
     refreshAllUI();
     showToast(`✅ பில் ${billNo} சேமிக்கப்பட்டது!`);
+    showReceiptModal(billObj);
+    if (autoShare) shareBillJpgToWhatsapp();
+  }
 
-    if (openWhatsappImmediately) {
-      sendBillWhatsapp(billObj);
-    } else {
-      showReceiptModal(billObj);
+  function wrapCanvasText(ctx, text, maxWidth) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const test = current ? current + ' ' + w : w;
+      if (ctx.measureText(test).width <= maxWidth) current = test;
+      else {
+        if (current) lines.push(current);
+        if (ctx.measureText(w).width > maxWidth) {
+          let chunk = '';
+          for (const ch of w) {
+            if (ctx.measureText(chunk + ch).width > maxWidth) { lines.push(chunk); chunk = ch; }
+            else chunk += ch;
+          }
+          current = chunk;
+        } else current = w;
+      }
     }
+    if (current) lines.push(current);
+    return lines.length ? lines : [''];
+  }
+
+  function dataUrlToFile(dataUrl, filename) {
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) u8arr[n] = bstr.charCodeAt(n);
+    return new File([u8arr], filename, { type: mime });
+  }
+
+  function generateBillJpg(bill) {
+    const W = 760, pad = 32;
+    const fontFamily = 'system-ui, -apple-system, "Noto Sans Tamil", "Segoe UI", sans-serif';
+    const mCtx = document.createElement('canvas').getContext('2d');
+    mCtx.font = `600 22px ${fontFamily}`;
+
+    const itemLayouts = bill.items.map(it => {
+      const lines = wrapCanvasText(mCtx, `[${it.code}] ${it.titleTa}`, 430);
+      return { it, lines, height: Math.max(46, lines.length * 28 + 20) };
+    });
+
+    const itemsTotalH = itemLayouts.reduce((s, x) => s + x.height, 0);
+    let summaryH = 95 + (bill.discount > 0 ? 32 : 0) + (bill.shipping > 0 ? 32 : 0) + (bill.cancelled ? 36 : 0);
+    const headerH = 148, metaH = 145, tableHeadH = 44, footerH = 105;
+    const H = headerH + metaH + tableHeadH + itemsTotalH + summaryH + footerH;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, W - 4, H - 4);
+
+    ctx.fillStyle = '#8c2d19'; ctx.fillRect(0, 0, W, headerH);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = `800 34px ${fontFamily}`;
+    ctx.fillText(`📚 ${store.STORE_CONFIG.upiName || 'Aara Books'}`, W / 2, 54);
+    ctx.font = `500 20px ${fontFamily}`; ctx.fillStyle = '#fde68a';
+    ctx.fillText(`WhatsApp: ${store.STORE_CONFIG.whatsappNumber || ''}   |   UPI: ${store.STORE_CONFIG.upiId || ''}`, W / 2, 92);
+    ctx.font = `600 18px ${fontFamily}`; ctx.fillStyle = '#ffffff';
+    ctx.fillText('விற்பனை ரசீது (CASH / UPI BILL)', W / 2, 126);
+
+    let y = headerH + 28;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#1f2937'; ctx.font = `700 21px ${fontFamily}`;
+    ctx.fillText(`பில் எண்: ${bill.billNo}`, pad, y);
+    ctx.textAlign = 'right'; ctx.font = `500 19px ${fontFamily}`; ctx.fillStyle = '#4b5563';
+    ctx.fillText(new Date(bill.date).toLocaleString('en-IN'), W - pad, y);
+
+    y += 34; ctx.textAlign = 'left'; ctx.fillStyle = '#1f2937'; ctx.font = `600 20px ${fontFamily}`;
+    ctx.fillText(`வாடிக்கையாளர்: ${bill.custName}${bill.custPhone ? ' (' + bill.custPhone + ')' : ''}`, pad, y);
+    y += 32; ctx.fillStyle = '#4b5563'; ctx.font = `500 19px ${fontFamily}`;
+    ctx.fillText(`கட்டணம்: ${bill.payMode}   |   வகை: ${bill.deliveryMode === 'courier' ? 'Courier' : 'Shop'}`, pad, y);
+
+    if (bill.cancelled) {
+      y += 34; ctx.fillStyle = '#b91c1c'; ctx.font = `800 22px ${fontFamily}`;
+      ctx.fillText('*** ரத்து செய்யப்பட்ட பில் (CANCELLED) ***', pad, y);
+    }
+
+    y = headerH + metaH;
+    ctx.fillStyle = '#f3f4f6'; ctx.fillRect(pad, y, W - pad * 2, tableHeadH);
+    ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 1.5; ctx.strokeRect(pad, y, W - pad * 2, tableHeadH);
+    ctx.fillStyle = '#374151'; ctx.font = `700 19px ${fontFamily}`;
+    ctx.textAlign = 'left'; ctx.fillText('புத்தகம் (Code & Title)', pad + 12, y + 29);
+    ctx.textAlign = 'center'; ctx.fillText('எண்', 525, y + 29);
+    ctx.textAlign = 'right'; ctx.fillText('தொகை', W - pad - 12, y + 29);
+    y += tableHeadH;
+
+    itemLayouts.forEach((row, idx) => {
+      if (idx % 2 === 1) { ctx.fillStyle = '#fafafa'; ctx.fillRect(pad, y, W - pad * 2, row.height); }
+      ctx.fillStyle = '#111827'; ctx.font = `600 21px ${fontFamily}`; ctx.textAlign = 'left';
+      row.lines.forEach((ln, li) => ctx.fillText(ln, pad + 12, y + 30 + li * 28));
+      ctx.textAlign = 'center'; ctx.fillText(String(row.it.qty), 525, y + 32);
+      ctx.textAlign = 'right'; ctx.font = `700 21px ${fontFamily}`;
+      ctx.fillText(`₹${row.it.price * row.it.qty}`, W - pad - 12, y + 32);
+      y += row.height;
+      ctx.strokeStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+    });
+
+    y += 28; ctx.font = `600 21px ${fontFamily}`; ctx.fillStyle = '#374151';
+    ctx.textAlign = 'left'; ctx.fillText('கூட்டுத்தொகை (Subtotal):', pad + 12, y);
+    ctx.textAlign = 'right'; ctx.fillText(`₹${bill.subtotal}`, W - pad - 12, y);
+    if (bill.discount > 0) {
+      y += 32; ctx.textAlign = 'left'; ctx.fillStyle = '#15803d'; ctx.fillText('தள்ளுபடி (Discount):', pad + 12, y);
+      ctx.textAlign = 'right'; ctx.fillText(`-₹${bill.discount}`, W - pad - 12, y);
+    }
+    if (bill.shipping > 0) {
+      y += 32; ctx.textAlign = 'left'; ctx.fillStyle = '#374151'; ctx.fillText('தபால் கட்டணம் (Shipping):', pad + 12, y);
+      ctx.textAlign = 'right'; ctx.fillText(`+₹${bill.shipping}`, W - pad - 12, y);
+    }
+
+    y += 18;
+    ctx.fillStyle = '#fff5f2'; ctx.fillRect(pad, y, W - pad * 2, 54);
+    ctx.strokeStyle = '#8c2d19'; ctx.lineWidth = 2; ctx.strokeRect(pad, y, W - pad * 2, 54);
+    ctx.fillStyle = '#8c2d19'; ctx.font = `800 26px ${fontFamily}`;
+    ctx.textAlign = 'left'; ctx.fillText('மொத்தத் தொகை (TOTAL):', pad + 14, y + 36);
+    ctx.textAlign = 'right'; ctx.fillText(`₹${bill.total}`, W - pad - 14, y + 36);
+
+    y += 88; ctx.textAlign = 'center'; ctx.fillStyle = '#1f2937'; ctx.font = `700 21px ${fontFamily}`;
+    ctx.fillText('வாங்கியமைக்கு நன்றி! மீண்டும் வருக 🙏', W / 2, y);
+    if (store.STORE_CONFIG.siteUrl) {
+      ctx.fillStyle = '#6b7280'; ctx.font = `500 16px ${fontFamily}`;
+      ctx.fillText(store.STORE_CONFIG.siteUrl.replace(/^https?:\/\//, ''), W / 2, y + 28);
+    }
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+    const filename = `AaraBooks_${bill.billNo}.jpg`;
+    return { dataUrl, file: dataUrlToFile(dataUrl, filename), filename };
   }
 
   function showReceiptModal(bill) {
-    const dt = new Date(bill.date).toLocaleString('en-IN');
-    const itemsHtml = bill.items.map(it =>
-      `<tr>
-        <td>[${escapeHtml(it.code)}] ${escapeHtml(it.titleTa)}</td>
-        <td style="text-align:center;">${it.qty}</td>
-        <td style="text-align:right;">₹${it.price * it.qty}</td>
-      </tr>`
-    ).join('');
+    const jpg = generateBillJpg(bill);
+    currentReceiptJpg = { ...jpg, bill };
+    document.getElementById('receiptJpgImg').src = jpg.dataUrl;
+    document.getElementById('jpgShareHint').textContent =
+      (navigator.canShare && navigator.canShare({ files: [jpg.file] }))
+        ? 'மொபைலில் "WhatsApp (.JPG)" அழுத்தி நேரடியாகப் படத்தை அனுப்பலாம்.'
+        : 'கணினியில் .JPG தானாக Download ஆகும்; பின்னர் WhatsApp-ல் Attach செய்யலாம்.';
 
-    document.getElementById('receiptPreview').innerHTML = `
-      <div style="text-align:center; border-bottom:1px dashed #999; padding-bottom:6px; margin-bottom:8px;">
-        <strong style="font-size:1.1rem;">${escapeHtml(store.STORE_CONFIG.upiName || 'Aara Books')}</strong><br/>
-        <span>WhatsApp: ${escapeHtml(store.STORE_CONFIG.whatsappNumber || '')}</span><br/>
-        <span>UPI: ${escapeHtml(store.STORE_CONFIG.upiId || '')}</span>
-      </div>
-      <div style="font-size:0.8rem; margin-bottom:8px;">
-        <div><strong>Bill No:</strong> ${escapeHtml(bill.billNo)}</div>
-        <div><strong>Date:</strong> ${dt}</div>
-        <div><strong>Customer:</strong> ${escapeHtml(bill.custName)} ${bill.custPhone ? '(' + escapeHtml(bill.custPhone) + ')' : ''}</div>
-        <div><strong>Payment:</strong> ${escapeHtml(bill.payMode)}</div>
-      </div>
-      <table style="width:100%; min-width:0; font-size:0.8rem; border-collapse:collapse; margin-bottom:8px;">
-        <thead>
-          <tr style="border-top:1px dashed #999; border-bottom:1px dashed #999;">
-            <th style="background:none; padding:4px 0;">Book</th>
-            <th style="background:none; text-align:center; padding:4px 0;">Qty</th>
-            <th style="background:none; text-align:right; padding:4px 0;">Amt</th>
-          </tr>
-        </thead>
-        <tbody>${itemsHtml}</tbody>
-      </table>
-      <div style="border-top:1px dashed #999; padding-top:6px; font-size:0.84rem;">
-        <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹${bill.subtotal}</span></div>
-        ${bill.discount > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Discount:</span><span>-₹${bill.discount}</span></div>` : ''}
-        ${bill.shipping > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Shipping:</span><span>+₹${bill.shipping}</span></div>` : ''}
-        <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1rem; margin-top:4px;">
-          <span>TOTAL:</span><span>₹${bill.total}</span>
-        </div>
-      </div>
-      <div style="text-align:center; margin-top:10px; font-size:0.78rem;">நன்றி! மீண்டும் வருக 🙏</div>
-    `;
-
-    document.getElementById('btnReceiptWhatsapp').onclick = () => sendBillWhatsapp(bill);
+    document.getElementById('btnShareJpgWhatsapp').onclick = () => shareBillJpgToWhatsapp();
+    document.getElementById('btnDownloadJpg').onclick = () => downloadCurrentJpg();
+    document.getElementById('btnReceiptTextWa').onclick = () => sendBillWhatsappText(bill);
     document.getElementById('receiptModal').classList.add('open');
   }
 
-  function sendBillWhatsapp(bill) {
+  function downloadCurrentJpg() {
+    if (!currentReceiptJpg.dataUrl) return;
+    const a = document.createElement('a');
+    a.href = currentReceiptJpg.dataUrl;
+    a.download = currentReceiptJpg.filename;
+    a.click();
+    showToast(`⬇️ ${currentReceiptJpg.filename} சேமிக்கப்பட்டது!`);
+  }
+
+  async function shareBillJpgToWhatsapp() {
+    const { file, bill } = currentReceiptJpg;
+    if (!file || !bill) return;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: `Aara Books Bill ${bill.billNo}`,
+          text: `📚 ${store.STORE_CONFIG.upiName || 'Aara Books'} பில் எண்: ${bill.billNo} | மொத்தம்: ₹${bill.total}`
+        });
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    downloadCurrentJpg();
+    let phone = (bill.custPhone || '').replace(/\D/g, '');
+    if (phone.length === 10) phone = '91' + phone;
+    const note = `📚 *${store.STORE_CONFIG.upiName || 'Aara Books'}*\nஉங்கள் பில் (${bill.billNo}) - ₹${bill.total} கீழே படமாக (.jpg) அனுப்பப்பட்டுள்ளது.`;
+    const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(note)}` : `https://wa.me/?text=${encodeURIComponent(note)}`;
+    setTimeout(() => window.open(url, '_blank'), 350);
+  }
+
+  function printReceiptJpg() {
+    if (!currentReceiptJpg.dataUrl) return;
+    const pa = document.getElementById('printArea');
+    pa.innerHTML = `<div style="text-align:center;"><img src="${currentReceiptJpg.dataUrl}" style="max-width:380px; width:100%;" /></div>`;
+    pa.style.display = 'block';
+    const img = pa.querySelector('img');
+    const go = () => { window.print(); pa.style.display = 'none'; pa.innerHTML = ''; };
+    if (img.complete) go(); else img.onload = go;
+  }
+
+  function sendBillWhatsappText(bill) {
     const lines = [
       `📚 *${store.STORE_CONFIG.upiName || 'Aara Books'} - ரசீது (Bill)*`,
       `பில் எண்: *${bill.billNo}*`,
@@ -1416,17 +1177,12 @@
     ];
     if (bill.discount > 0) lines.push(`தள்ளுபடி: -₹${bill.discount}`);
     if (bill.shipping > 0) lines.push(`தபால் கட்டணம்: +₹${bill.shipping}`);
-    lines.push(`*மொத்தத் தொகை: ₹${bill.total}*`);
-    lines.push(`Payment: ${bill.payMode}`);
+    lines.push(`*மொத்தத் தொகை: ₹${bill.total}*`, `Payment: ${bill.payMode}`);
     if (store.STORE_CONFIG.upiId) lines.push(`UPI ID: ${store.STORE_CONFIG.upiId}`);
     lines.push(`நன்றி! 🙏`);
-
     let phone = (bill.custPhone || '').replace(/\D/g, '');
     if (phone.length === 10) phone = '91' + phone;
-    const url = phone
-      ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`
-      : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
-    window.open(url, '_blank');
+    window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}` : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
   }
 
   function renderStockTable() {
@@ -1454,10 +1210,8 @@
       if (filter === 'combo' && !item._isCombo) return false;
       if (filter === 'zero' && (item.stock || 0) > 0) return false;
       if (filter === 'nocode' && item.code) return false;
-
       if (!q) return true;
-      const hay = [item.code, item.titleTa, item.titleEn, item.authorTa, item.authorEn].filter(Boolean).join(' ').toLowerCase();
-      return hay.includes(q);
+      return [item.code, item.titleTa, item.titleEn, item.authorTa, item.authorEn].filter(Boolean).join(' ').toLowerCase().includes(q);
     });
 
     tbody.innerHTML = all.map(item => {
@@ -1465,14 +1219,9 @@
       const prefix = code.charAt(0);
       return `
         <tr>
-          <td>
-            <input class="inline-input" style="width:58px; font-weight:800;" value="${escapeHtml(item.code || '')}" placeholder="${prefix}?" onchange="updateField('${item.id}', ${item._isCombo}, 'code', this.value.toUpperCase().trim())" />
-          </td>
+          <td><input class="inline-input" style="width:58px; font-weight:800;" value="${escapeHtml(item.code || '')}" placeholder="${prefix}?" onchange="updateField('${item.id}', ${item._isCombo}, 'code', this.value.toUpperCase().trim())" /></td>
           <td><span class="code-badge code-${prefix}">${escapeHtml(item.condition)}</span></td>
-          <td>
-            <strong>${escapeHtml(item.titleTa || item.titleEn)}</strong>
-            <div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(item.authorTa || item.authorEn || '')}</div>
-          </td>
+          <td><strong>${escapeHtml(item.titleTa || item.titleEn)}</strong><div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(item.authorTa || item.authorEn || '')}</div></td>
           <td><input type="number" class="inline-input" value="${item.price}" onchange="updateField('${item.id}', ${item._isCombo}, 'price', Number(this.value))" /></td>
           <td><input type="number" class="inline-input" value="${item.mrp}" onchange="updateField('${item.id}', ${item._isCombo}, 'mrp', Number(this.value))" /></td>
           <td>
@@ -1497,17 +1246,14 @@
     const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
     if (!obj) return;
     obj[field] = val;
-    saveStoreToLS();
-    refreshAllUI();
-    showToast('💾 மாற்றம் சேமிக்கப்பட்டது');
+    saveStoreToLS(); refreshAllUI(); showToast('💾 மாற்றம் சேமிக்கப்பட்டது');
   }
 
   function adjustStock(id, isCombo, delta) {
     const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
     if (!obj) return;
     obj.stock = Math.max(0, Number(obj.stock || 0) + delta);
-    saveStoreToLS();
-    refreshAllUI();
+    saveStoreToLS(); refreshAllUI();
   }
 
   function openBookModal(bookId) {
@@ -1558,79 +1304,49 @@
 
   function suggestCodeForModal() {
     if (document.getElementById('editBookId').value) return;
-    const cond = document.getElementById('fCondition').value;
-    document.getElementById('fCode').value = getNextCodeForPrefix(getConditionPrefix(cond));
+    document.getElementById('fCode').value = getNextCodeForPrefix(getConditionPrefix(document.getElementById('fCondition').value));
   }
 
   function saveBookModal() {
     const titleTa = document.getElementById('fTitleTa').value.trim();
     if (!titleTa) { alert('புத்தகப் பெயர் (தமிழ்) அவசியம்!'); return; }
-
     const id = document.getElementById('editBookId').value;
     const cond = document.getElementById('fCondition').value;
     let code = document.getElementById('fCode').value.trim().toUpperCase();
     if (!code) code = getNextCodeForPrefix(getConditionPrefix(cond));
-
     const cat = document.getElementById('fCategory').value;
     const img = document.getElementById('fImage').value.trim();
 
     if (id) {
       const b = store.BOOKS.find(x => x.id === id);
       if (b) {
-        b.code = code;
-        b.condition = cond;
-        b.category = cat;
-        b.categories = [cat];
+        b.code = code; b.condition = cond; b.category = cat; b.categories = [cat];
         b.year = document.getElementById('fYear').value.trim();
-        b.titleTa = titleTa;
-        b.titleEn = document.getElementById('fTitleEn').value.trim();
-        b.authorTa = document.getElementById('fAuthorTa').value.trim();
-        b.authorEn = document.getElementById('fAuthorEn').value.trim();
-        b.price = Number(document.getElementById('fPrice').value || 0);
-        b.mrp = Number(document.getElementById('fMrp').value || 0);
+        b.titleTa = titleTa; b.titleEn = document.getElementById('fTitleEn').value.trim();
+        b.authorTa = document.getElementById('fAuthorTa').value.trim(); b.authorEn = document.getElementById('fAuthorEn').value.trim();
+        b.price = Number(document.getElementById('fPrice').value || 0); b.mrp = Number(document.getElementById('fMrp').value || 0);
         b.stock = Math.max(0, Number(document.getElementById('fStock').value || 0));
-        b.image = img;
-        b.images = img ? [img] : [];
-        b.condNoteTa = document.getElementById('fCondNoteTa').value.trim();
-        b.descTa = document.getElementById('fDescTa').value.trim();
+        b.image = img; b.images = img ? [img] : [];
+        b.condNoteTa = document.getElementById('fCondNoteTa').value.trim(); b.descTa = document.getElementById('fDescTa').value.trim();
       }
     } else {
       store.BOOKS.unshift({
-        id: 'b_' + Date.now(),
-        code,
-        condition: cond,
-        category: cat,
-        categories: [cat],
-        year: document.getElementById('fYear').value.trim(),
-        titleTa,
-        titleEn: document.getElementById('fTitleEn').value.trim(),
-        authorTa: document.getElementById('fAuthorTa').value.trim(),
-        authorEn: document.getElementById('fAuthorEn').value.trim(),
-        translatorTa: '',
-        translatorEn: '',
-        price: Number(document.getElementById('fPrice').value || 0),
-        mrp: Number(document.getElementById('fMrp').value || 0),
+        id: 'b_' + Date.now(), code, condition: cond, category: cat, categories: [cat],
+        year: document.getElementById('fYear').value.trim(), titleTa, titleEn: document.getElementById('fTitleEn').value.trim(),
+        authorTa: document.getElementById('fAuthorTa').value.trim(), authorEn: document.getElementById('fAuthorEn').value.trim(),
+        translatorTa: '', translatorEn: '',
+        price: Number(document.getElementById('fPrice').value || 0), mrp: Number(document.getElementById('fMrp').value || 0),
         stock: Math.max(0, Number(document.getElementById('fStock').value || 0)),
-        condNoteTa: document.getElementById('fCondNoteTa').value.trim(),
-        condNoteEn: '',
-        descTa: document.getElementById('fDescTa').value.trim(),
-        descEn: '',
-        color: '#8c2d19',
-        image: img,
-        images: img ? [img] : []
+        condNoteTa: document.getElementById('fCondNoteTa').value.trim(), condNoteEn: '',
+        descTa: document.getElementById('fDescTa').value.trim(), descEn: '',
+        color: '#8c2d19', image: img, images: img ? [img] : []
       });
     }
-
-    saveStoreToLS();
-    closeModal('bookModal');
-    refreshAllUI();
+    saveStoreToLS(); closeModal('bookModal'); refreshAllUI();
     showToast(`💾 புத்தகம் [${code}] சேமிக்கப்பட்டது!`);
   }
 
-  function openStickerModal() {
-    renderStickerPreview();
-    document.getElementById('stickerModal').classList.add('open');
-  }
+  function openStickerModal() { renderStickerPreview(); document.getElementById('stickerModal').classList.add('open'); }
 
   function renderStickerPreview() {
     const f = document.getElementById('stickerFilter').value;
@@ -1641,7 +1357,6 @@
       if (f === 'vintage') return b.condition === 'vintage';
       return true;
     });
-
     document.getElementById('stickerPreview').innerHTML = list.map(b => `
       <div class="label-card">
         <div class="label-code">${escapeHtml(b.code || getConditionPrefix(b.condition) + '?')}</div>
@@ -1656,7 +1371,6 @@
     const list = bills.filter(b => !df || b.date.slice(0, 10) === df);
     const activeBills = list.filter(b => !b.cancelled);
     const totalSales = activeBills.reduce((s, b) => s + b.total, 0);
-
     document.getElementById('salesSummaryText').textContent = `பில்கள்: ${activeBills.length} | மொத்த விற்பனை: ₹${totalSales}`;
 
     const tbody = document.getElementById('historyTableBody');
@@ -1666,18 +1380,24 @@
     }
 
     tbody.innerHTML = list.map(b => `
-      <tr style="${b.cancelled ? 'opacity:0.5; text-decoration:line-through;' : ''}">
-        <td><strong>${escapeHtml(b.billNo)}</strong></td>
+      <tr style="${b.cancelled ? 'opacity:0.55;' : ''}">
+        <td><strong style="${b.cancelled ? 'text-decoration:line-through;' : ''}">${escapeHtml(b.billNo)}</strong></td>
         <td>${new Date(b.date).toLocaleString('en-IN')}</td>
         <td>${escapeHtml(b.custName)}<br/><small>${escapeHtml(b.custPhone)}</small></td>
-        <td>${b.items.map(i => `<span class="code-badge code-${i.code.charAt(0)}">${escapeHtml(i.code)}</span> ×${i.qty}`).join(' ')}</td>
+        <td>${b.items.map(i => {
+          const ch = i.code.charAt(0);
+          return `<span class="code-badge ${['N','U','V','C'].includes(ch) ? 'code-' + ch : 'code-M'}">${escapeHtml(i.code)}</span> ×${i.qty}`;
+        }).join(' ')}</td>
         <td>${escapeHtml(b.payMode)}</td>
         <td><strong>₹${b.total}</strong></td>
         <td>
-          <div style="display:flex; gap:4px;">
-            <button class="btn btn-sm" onclick="viewHistoryBill('${b.billNo}')">🧾</button>
-            <button class="btn btn-sm btn-green" onclick="waHistoryBill('${b.billNo}')">💬</button>
-            ${!b.cancelled ? `<button class="btn btn-sm btn-red" onclick="cancelBill('${b.billNo}')">✖</button>` : '<small>Cancelled</small>'}
+          <div style="display:flex; gap:4px; align-items:center;">
+            <button class="btn btn-sm" onclick="viewHistoryBill('${b.billNo}')" title=".JPG பில் பார்">🖼️</button>
+            <button class="btn btn-sm btn-green" onclick="waHistoryBill('${b.billNo}')" title="WhatsApp (.JPG)">📤</button>
+            ${!b.cancelled
+              ? `<button class="btn btn-sm btn-amber" onclick="cancelBill('${b.billNo}')" title="ரத்து செய்">✖</button>`
+              : `<small style="color:var(--red); font-weight:700;">Cancelled</small>`}
+            <button class="btn btn-sm btn-red" onclick="deleteBill('${b.billNo}')" title="நிரந்தரமாக நீக்கு">🗑️</button>
           </div>
         </td>
       </tr>
@@ -1685,22 +1405,44 @@
   }
 
   function viewHistoryBill(billNo) { const b = bills.find(x => x.billNo === billNo); if (b) showReceiptModal(b); }
-  function waHistoryBill(billNo) { const b = bills.find(x => x.billNo === billNo); if (b) sendBillWhatsapp(b); }
+  function waHistoryBill(billNo) {
+    const b = bills.find(x => x.billNo === billNo);
+    if (b) { showReceiptModal(b); shareBillJpgToWhatsapp(); }
+  }
+
+  function restoreStockFromBill(bill) {
+    let changed = false;
+    bill.items.forEach(item => {
+      if (item.isCustom) return;
+      const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
+      if (target) { target.stock = Number(target.stock || 0) + item.qty; changed = true; }
+    });
+    if (changed) saveStoreToLS();
+  }
 
   function cancelBill(billNo) {
     const b = bills.find(x => x.billNo === billNo);
     if (!b || b.cancelled) return;
     if (!confirm(`பில் ${billNo}-ஐ ரத்து செய்து ஸ்டாக்கைத் திரும்ப ஏற்றவா?`)) return;
-
-    b.items.forEach(item => {
-      const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(x => x.id === item.id);
-      if (target) target.stock = Number(target.stock || 0) + item.qty;
-    });
+    restoreStockFromBill(b);
     b.cancelled = true;
-    saveStoreToLS();
-    saveBillsToLS();
-    refreshAllUI();
+    saveBillsToLS(); refreshAllUI();
     showToast(`பில் ${billNo} ரத்து செய்யப்பட்டது`);
+  }
+
+  function deleteBill(billNo) {
+    const idx = bills.findIndex(x => x.billNo === billNo);
+    if (idx === -1) return;
+    const b = bills[idx];
+    if (!b.cancelled) {
+      if (!confirm(`பில் ${billNo} இன்னும் ரத்து செய்யப்படவில்லை.\nநீக்கும்போது இதன் ஸ்டாக்கைத் திரும்ப ஏற்றவா?`)) return;
+      restoreStockFromBill(b);
+    } else {
+      if (!confirm(`பில் ${billNo}-ஐ பட்டியலிலிருந்து நிரந்தரமாக நீக்கவா?`)) return;
+    }
+    bills.splice(idx, 1);
+    saveBillsToLS(); refreshAllUI();
+    showToast(`🗑️ பில் ${billNo} நீக்கப்பட்டது`);
   }
 
   function parseBooksJsText(jsText) {
@@ -1738,26 +1480,19 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
     reader.onload = e => {
       try {
         store = parseBooksJsText(e.target.result);
-        normalizeStore();
-        saveStoreToLS();
+        normalizeStore(); saveStoreToLS();
         refreshAllUI(`${file.name} ஏற்றப்பட்டது`);
         showToast(`📂 ${file.name} ஏற்றப்பட்டது!`);
-      } catch (err) {
-        alert('books.js ஃபைலைப் படிக்க முடியவில்லை: ' + err.message);
-      }
+      } catch (err) { alert('books.js ஃபைலைப் படிக்க முடியவில்லை: ' + err.message); }
     };
     reader.readAsText(file, 'UTF-8');
     event.target.value = '';
   }
 
   function downloadBooksJs() {
-    const text = generateBooksJsText();
-    const blob = new Blob([text], { type: 'text/javascript;charset=utf-8' });
+    const blob = new Blob([generateBooksJsText()], { type: 'text/javascript;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'books.js';
-    a.click();
+    const a = document.createElement('a'); a.href = url; a.download = 'books.js'; a.click();
     URL.revokeObjectURL(url);
   }
 
@@ -1787,8 +1522,7 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
 
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    bytes.forEach(b => bin += String.fromCharCode(b));
+    let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
     return btoa(bin);
   }
   function base64ToUtf8(b64) {
@@ -1808,14 +1542,10 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       store = parseBooksJsText(base64ToUtf8(json.content));
-      normalizeStore();
-      saveStoreToLS();
-      refreshAllUI('GitHub Pull வெற்றி');
+      normalizeStore(); saveStoreToLS(); refreshAllUI('GitHub Pull வெற்றி');
       status.textContent = '✅ GitHub-லிருந்து books.js வெற்றிகரமாக ஏற்றப்பட்டது!';
       showToast('✅ GitHub-லிருந்து Pull செய்யப்பட்டது');
-    } catch (err) {
-      status.textContent = '❌ பிழை: ' + err.message;
-    }
+    } catch (err) { status.textContent = '❌ பிழை: ' + err.message; }
   }
 
   async function pushToGitHub() {
@@ -1823,35 +1553,21 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
     const status = document.getElementById('ghStatusMsg');
     if (!s.token) { alert('GitHub-க்கு Push செய்ய Personal Access Token (PAT) அவசியம்!'); return; }
     if (!confirm('தற்போதைய ஸ்டாக் விவரங்களை GitHub books.js-ல் Update செய்யவா?')) return;
-
     status.textContent = '⏳ GitHub-க்கு Push செய்யப்படுகிறது...';
     try {
       const apiUrl = `https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}`;
-      const headers = {
-        Authorization: `Bearer ${s.token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
+      const headers = { Authorization: `Bearer ${s.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
       let sha;
       const getRes = await fetch(`${apiUrl}?ref=${s.branch}`, { headers });
       if (getRes.ok) sha = (await getRes.json()).sha;
-
       const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({
-          message: `POS Stock Update (${new Date().toLocaleString('en-IN')})`,
-          content: utf8ToBase64(generateBooksJsText()),
-          branch: s.branch,
-          ...(sha ? { sha } : {})
-        })
+        method: 'PUT', headers,
+        body: JSON.stringify({ message: `POS Stock Update (${new Date().toLocaleString('en-IN')})`, content: utf8ToBase64(generateBooksJsText()), branch: s.branch, ...(sha ? { sha } : {}) })
       });
       if (!putRes.ok) throw new Error((await putRes.json()).message || `HTTP ${putRes.status}`);
       status.textContent = '✅ GitHub books.js வெற்றிகரமாக Update செய்யப்பட்டது!';
       showToast('✅ GitHub-க்கு Push செய்யப்பட்டது!');
-    } catch (err) {
-      status.textContent = '❌ Push பிழை: ' + err.message;
-    }
+    } catch (err) { status.textContent = '❌ Push பிழை: ' + err.message; }
   }
 
   function populateStoreConfigUI() {
@@ -1884,12 +1600,7 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
   }
 
   function escapeHtml(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 </script>
 </body>
