@@ -118,7 +118,8 @@ const BOOKS = [
     "descEn": "A rare 1989 fourth printing (first published 1972) by New Century Book House (NCBH) explaining electrical wiring in Tamil with diagrams across 16 chapters covering symbols, tube lights, earthing, substations, H.T. breakers, motors, relays, and fault troubleshooting.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "V1"
   },
   {
     "id": "b_1766820660002",
@@ -143,7 +144,8 @@ const BOOKS = [
     "descEn": "A classic devotional parayanam compilation published by The Little Flower Company (LIFCO) with blessings from Sengalipuram Sri Anantharama Dikshitar, featuring Sri Rama's horoscope, 21 Ramayana parayanam chapters, Dravida Veda selections, Sri Suktam, and Stotramala.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "U1"
   },
   {
     "id": "b_1766820660003",
@@ -169,7 +171,8 @@ const BOOKS = [
     "descEn": "A vintage 1970 Second Edition published by Sri Sathya Sai Education Foundation, Bombay (Dharmakshetra). Translated from the original Telugu into English, combining both Githa Vahini and Prasnottara Vahini in a single volume.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "V2"
   },
   {
     "id": "b_1766820660004",
@@ -195,7 +198,8 @@ const BOOKS = [
     "descEn": "A rare vintage custom-bound collection of 1980 quarterly issues (including July-September and October-December 1980) of Yogoda Self-Realization Magazine, featuring writings by Sri Sri Paramahansa Yogananda and Sri Sri Daya Mata.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "V3"
   },
   {
     "id": "b_1766820660005",
@@ -221,7 +225,8 @@ const BOOKS = [
     "descEn": "A rare vintage custom-bound collection of 1981 quarterly issues of Yogoda Self-Realization Magazine published by Yogoda Satsanga Society of India, featuring cover portraits of Sri Sri Paramahansa Yogananda and Sri Sri Daya Mata.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "V4"
   },
   {
     "id": "b_1766820660006",
@@ -247,7 +252,8 @@ const BOOKS = [
     "descEn": "A vintage January 1964 Second Revised Edition (first published 1960) in Bharatiya Vidya Bhavan's Book University series (No. 76), exploring yogic siddhis and spiritual realization by freedom fighter and physician Dr. V. M. Bhat.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "V5"
   },
   {
     "id": "b_1766820660007",
@@ -273,7 +279,8 @@ const BOOKS = [
     "descEn": "A vintage 1970 Fourth Edition published by Sri Sathya Sai Education Foundation, Bombay (Dharmakshetra), compiling 32 discourses of Bhagavan Sri Sathya Sai Baba recorded by Sanathana Sarathi editor N. Kasturi.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "V6"
   },
   {
     "id": "b_1766820660008",
@@ -298,7 +305,8 @@ const BOOKS = [
     "descEn": "A 2001 revised second edition in Tamil of Zac Poonen's 'The Final Triumph', providing an in-depth verse-by-verse exposition of the Book of Revelation across 22 chapters and a summary.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "U2"
   },
   {
     "id": "b_1766820660009",
@@ -324,7 +332,8 @@ const BOOKS = [
     "descEn": "A rare 1972 Tamil college physics textbook (Series No. 353) published by the Tamil Nadu Text Book Society, featuring a foreword by Education Minister V. R. Nedunchezhiyan, 10 chapters on particle accelerators, and bilingual technical glossaries.",
     "color": "#8c2d19",
     "image": "",
-    "images": []
+    "images": [],
+    "code": "V7"
   },
   {
     "id": "b_1766759520000",
@@ -352,7 +361,8 @@ const BOOKS = [
     "image": "./images/b_1766759520000_1.jpg",
     "images": [
       "./images/b_1766759520000_1.jpg"
-    ]
+    ],
+    "code": "V8"
   },
   {
     "id": "b_1766729760001",
@@ -379,7 +389,8 @@ const BOOKS = [
     "image": "./images/b_1766729760001_1.jpg",
     "images": [
       "./images/b_1766729760001_1.jpg"
-    ]
+    ],
+    "code": "U3"
   },
   {
     "id": "b_1766729760002",
@@ -406,7 +417,8 @@ const BOOKS = [
     "image": "./images/b_1766729760002_1.jpg",
     "images": [
       "./images/b_1766729760002_1.jpg"
-    ]
+    ],
+    "code": "U4"
   },
   {
     "id": "b_1766729760003",
@@ -433,7 +445,8 @@ const BOOKS = [
     "image": "./images/b_1766729760003_1.jpg",
     "images": [
       "./images/b_1766729760003_1.jpg"
-    ]
+    ],
+    "code": "U5"
   },
   {
     "id": "b_1766729760004",
@@ -460,7 +473,8 @@ const BOOKS = [
     "image": "./images/b_1766729760004_1.jpg",
     "images": [
       "./images/b_1766729760004_1.jpg"
-    ]
+    ],
+    "code": "U6"
   },
   {
     "id": "b_1766729760005",
@@ -487,7 +501,8 @@ const BOOKS = [
     "image": "./images/b_1766729760005_1.jpg",
     "images": [
       "./images/b_1766729760005_1.jpg"
-    ]
+    ],
+    "code": "U7"
   },
   {
     "id": "b_1798183877866",
@@ -514,7 +529,8 @@ const BOOKS = [
     "image": "./images/book_001.jpg",
     "images": [
       "./images/book_001.jpg"
-    ]
+    ],
+    "code": "V9"
   },
   {
     "id": "b_1797958072949",
@@ -541,7 +557,8 @@ const BOOKS = [
     "image": "./images/book_002.jpg",
     "images": [
       "./images/book_002.jpg"
-    ]
+    ],
+    "code": "U8"
   },
   {
     "id": "b_1797957821816",
@@ -568,7 +585,8 @@ const BOOKS = [
     "image": "./images/book_003.jpg",
     "images": [
       "./images/book_003.jpg"
-    ]
+    ],
+    "code": "U9"
   },
   {
     "id": "b_1797740103463",
@@ -596,7 +614,8 @@ const BOOKS = [
     "images": [
       "./images/book_004.jpg",
       "./images/book_005.jpg"
-    ]
+    ],
+    "code": "U10"
   },
   {
     "id": "b_1797522298794",
@@ -623,7 +642,8 @@ const BOOKS = [
     "image": "./images/book_006.jpg",
     "images": [
       "./images/book_006.jpg"
-    ]
+    ],
+    "code": "U11"
   },
   {
     "id": "b_1797522215380",
@@ -650,7 +670,8 @@ const BOOKS = [
     "image": "./images/book_007.jpg",
     "images": [
       "./images/book_007.jpg"
-    ]
+    ],
+    "code": "U12"
   },
   {
     "id": "b_1797514859451",
@@ -678,7 +699,8 @@ const BOOKS = [
     "images": [
       "./images/book_008.jpg",
       "./images/book_009.jpg"
-    ]
+    ],
+    "code": "U13"
   },
   {
     "id": "b_1797513393022",
@@ -706,7 +728,8 @@ const BOOKS = [
     "images": [
       "./images/book_010.jpg",
       "./images/book_011.jpg"
-    ]
+    ],
+    "code": "N1"
   },
   {
     "id": "b_1797493516748",
@@ -733,7 +756,8 @@ const BOOKS = [
     "image": "./images/book_012.jpg",
     "images": [
       "./images/book_012.jpg"
-    ]
+    ],
+    "code": "N2"
   },
   {
     "id": "b_1797492960837",
@@ -764,7 +788,8 @@ const BOOKS = [
     "image": "./images/book_013.jpg",
     "images": [
       "./images/book_013.jpg"
-    ]
+    ],
+    "code": "U14"
   },
   {
     "id": "b_1797492708919",
@@ -791,7 +816,8 @@ const BOOKS = [
     "image": "./images/book_014.jpg",
     "images": [
       "./images/book_014.jpg"
-    ]
+    ],
+    "code": "U15"
   },
   {
     "id": "b_1797492563186",
@@ -818,7 +844,8 @@ const BOOKS = [
     "image": "./images/book_015.jpg",
     "images": [
       "./images/book_015.jpg"
-    ]
+    ],
+    "code": "U16"
   },
   {
     "id": "b_1797486603374",
@@ -845,7 +872,8 @@ const BOOKS = [
     "image": "./images/book_016.jpg",
     "images": [
       "./images/book_016.jpg"
-    ]
+    ],
+    "code": "N3"
   },
   {
     "id": "b_1797486380899",
@@ -873,7 +901,8 @@ const BOOKS = [
     "images": [
       "./images/book_017.jpg",
       "./images/book_018.jpg"
-    ]
+    ],
+    "code": "N4"
   },
   {
     "id": "b_1797486265128",
@@ -902,7 +931,8 @@ const BOOKS = [
     "images": [
       "./images/book_019.jpg",
       "./images/book_020.jpg"
-    ]
+    ],
+    "code": "N5"
   },
   {
     "id": "b_1797486011282",
@@ -930,7 +960,8 @@ const BOOKS = [
     "images": [
       "./images/book_021.jpg",
       "./images/book_022.jpg"
-    ]
+    ],
+    "code": "N6"
   },
   {
     "id": "b_1797485910310",
@@ -958,7 +989,8 @@ const BOOKS = [
     "images": [
       "./images/book_023.jpg",
       "./images/book_024.jpg"
-    ]
+    ],
+    "code": "N7"
   },
   {
     "id": "b_1797485764333",
@@ -986,7 +1018,8 @@ const BOOKS = [
     "images": [
       "./images/book_025.jpg",
       "./images/book_026.jpg"
-    ]
+    ],
+    "code": "N8"
   },
   {
     "id": "b_1797485351487",
@@ -1014,7 +1047,8 @@ const BOOKS = [
     "images": [
       "./images/book_027.jpg",
       "./images/book_028.jpg"
-    ]
+    ],
+    "code": "N9"
   },
   {
     "id": "b_1797485206558",
@@ -1042,7 +1076,8 @@ const BOOKS = [
     "images": [
       "./images/book_029.jpg",
       "./images/book_030.jpg"
-    ]
+    ],
+    "code": "N10"
   },
   {
     "id": "b_1797485049457",
@@ -1070,7 +1105,8 @@ const BOOKS = [
     "images": [
       "./images/book_031.jpg",
       "./images/book_032.jpg"
-    ]
+    ],
+    "code": "N11"
   },
   {
     "id": "b_1797484872375",
@@ -1098,7 +1134,8 @@ const BOOKS = [
     "images": [
       "./images/book_033.jpg",
       "./images/book_034.jpg"
-    ]
+    ],
+    "code": "N12"
   },
   {
     "id": "b_1797484611258",
@@ -1126,7 +1163,8 @@ const BOOKS = [
     "images": [
       "./images/book_035.jpg",
       "./images/book_036.jpg"
-    ]
+    ],
+    "code": "N13"
   },
   {
     "id": "b_1797484467819",
@@ -1153,7 +1191,8 @@ const BOOKS = [
     "image": "./images/book_037.jpg",
     "images": [
       "./images/book_037.jpg"
-    ]
+    ],
+    "code": "N14"
   },
   {
     "id": "b_1797481768704",
@@ -1180,7 +1219,8 @@ const BOOKS = [
     "image": "./images/book_038.jpg",
     "images": [
       "./images/book_038.jpg"
-    ]
+    ],
+    "code": "U17"
   },
   {
     "id": "b_1797433781691",
@@ -1207,7 +1247,8 @@ const BOOKS = [
     "image": "./images/book_039.jpg",
     "images": [
       "./images/book_039.jpg"
-    ]
+    ],
+    "code": "N15"
   },
   {
     "id": "b_1797433493620",
@@ -1234,7 +1275,8 @@ const BOOKS = [
     "image": "./images/book_040.jpg",
     "images": [
       "./images/book_040.jpg"
-    ]
+    ],
+    "code": "N16"
   },
   {
     "id": "b_1797425858644",
@@ -1262,7 +1304,8 @@ const BOOKS = [
     "images": [
       "./images/book_041.jpg",
       "./images/book_042.jpg"
-    ]
+    ],
+    "code": "N17"
   },
   {
     "id": "b_1797425587672",
@@ -1290,7 +1333,8 @@ const BOOKS = [
     "images": [
       "./images/book_043.jpg",
       "./images/book_044.jpg"
-    ]
+    ],
+    "code": "N18"
   },
   {
     "id": "b_1797384973953",
@@ -1317,7 +1361,8 @@ const BOOKS = [
     "image": "./images/book_045.jpg",
     "images": [
       "./images/book_045.jpg"
-    ]
+    ],
+    "code": "N19"
   },
   {
     "id": "b_1797384677737",
@@ -1344,7 +1389,8 @@ const BOOKS = [
     "image": "./images/book_046.jpg",
     "images": [
       "./images/book_046.jpg"
-    ]
+    ],
+    "code": "N20"
   },
   {
     "id": "b_1797384283835",
@@ -1372,7 +1418,8 @@ const BOOKS = [
     "image": "./images/book_047.jpg",
     "images": [
       "./images/book_047.jpg"
-    ]
+    ],
+    "code": "N21"
   },
   {
     "id": "b_1797348295767",
@@ -1400,7 +1447,8 @@ const BOOKS = [
     "images": [
       "./images/book_048.jpg",
       "./images/book_049.jpg"
-    ]
+    ],
+    "code": "N22"
   },
   {
     "id": "b_1797345138351",
@@ -1428,7 +1476,8 @@ const BOOKS = [
     "images": [
       "./images/book_050.jpg",
       "./images/book_051.jpg"
-    ]
+    ],
+    "code": "N23"
   },
   {
     "id": "b_1797344219391",
@@ -1457,7 +1506,8 @@ const BOOKS = [
     "images": [
       "./images/book_052.jpg",
       "./images/book_053.jpg"
-    ]
+    ],
+    "code": "N24"
   },
   {
     "id": "b_1797343162698",
@@ -1486,7 +1536,8 @@ const BOOKS = [
     "images": [
       "./images/book_054.jpg",
       "./images/book_055.jpg"
-    ]
+    ],
+    "code": "N25"
   },
   {
     "id": "b_1797342500634",
@@ -1514,7 +1565,8 @@ const BOOKS = [
     "images": [
       "./images/book_056.jpg",
       "./images/book_057.jpg"
-    ]
+    ],
+    "code": "N26"
   },
   {
     "id": "b_1797272458409",
@@ -1543,7 +1595,8 @@ const BOOKS = [
     "images": [
       "./images/book_058.jpg",
       "./images/book_059.jpg"
-    ]
+    ],
+    "code": "N27"
   },
   {
     "id": "b_1797272034441",
@@ -1572,7 +1625,8 @@ const BOOKS = [
     "images": [
       "./images/book_060.jpg",
       "./images/book_061.jpg"
-    ]
+    ],
+    "code": "N28"
   },
   {
     "id": "b_1797271215204",
@@ -1599,7 +1653,8 @@ const BOOKS = [
     "image": "./images/book_062.jpg",
     "images": [
       "./images/book_062.jpg"
-    ]
+    ],
+    "code": "N29"
   },
   {
     "id": "b_1797268364600",
@@ -1630,7 +1685,8 @@ const BOOKS = [
       "./images/book_065.jpg",
       "./images/book_066.jpg",
       "./images/book_067.jpg"
-    ]
+    ],
+    "code": "V10"
   },
   {
     "id": "b_1797264845494",
@@ -1657,7 +1713,8 @@ const BOOKS = [
     "image": "./images/book_068.jpg",
     "images": [
       "./images/book_068.jpg"
-    ]
+    ],
+    "code": "U18"
   },
   {
     "id": "b_1797263862587",
@@ -1685,7 +1742,8 @@ const BOOKS = [
       "./images/book_071.jpg",
       "./images/book_072.jpg",
       "./images/book_073.jpg"
-    ]
+    ],
+    "code": "V11"
   },
   {
     "id": "b_1796743126002",
@@ -1703,7 +1761,8 @@ const BOOKS = [
     "descTa": "",
     "descEn": "",
     "color": "#8c2d19",
-    "image": "./images/book_074.jpg"
+    "image": "./images/book_074.jpg",
+    "code": "U19"
   },
   {
     "id": "b_1796742992360",
@@ -1721,7 +1780,8 @@ const BOOKS = [
     "descTa": "",
     "descEn": "",
     "color": "#8c2d19",
-    "image": "./images/book_075.jpg"
+    "image": "./images/book_075.jpg",
+    "code": "U20"
   },
   {
     "id": "b_1796742438511",
@@ -1739,7 +1799,8 @@ const BOOKS = [
     "descTa": "",
     "descEn": "",
     "color": "#8c2d19",
-    "image": "./images/book_076.jpg"
+    "image": "./images/book_076.jpg",
+    "code": "U21"
   },
   {
     "id": "b_1796741759711",
@@ -1757,7 +1818,8 @@ const BOOKS = [
     "descTa": "",
     "descEn": "",
     "color": "#8c2d19",
-    "image": "./images/book_077.jpg"
+    "image": "./images/book_077.jpg",
+    "code": "U22"
   },
   {
     "id": "b_1796741636883",
@@ -1775,7 +1837,8 @@ const BOOKS = [
     "descTa": "",
     "descEn": "",
     "color": "#8c2d19",
-    "image": "./images/book_078.jpg"
+    "image": "./images/book_078.jpg",
+    "code": "U23"
   },
   {
     "id": "b_1796740890557",
@@ -1793,7 +1856,8 @@ const BOOKS = [
     "descTa": "",
     "descEn": "",
     "color": "#8c2d19",
-    "image": "./images/book_079.jpg"
+    "image": "./images/book_079.jpg",
+    "code": "U24"
   },
   {
     "id": "b_1796740608199",
@@ -1820,7 +1884,8 @@ const BOOKS = [
     "image": "./images/book_080.jpg",
     "images": [
       "./images/book_080.jpg"
-    ]
+    ],
+    "code": "U25"
   },
   {
     "id": "b_1796657859309",
@@ -1838,7 +1903,8 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_081.jpg",
-    "stock": 1
+    "stock": 1,
+    "code": "N30"
   },
   {
     "id": "b_1796656374395",
@@ -1856,7 +1922,8 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_082.jpg",
-    "stock": 1
+    "stock": 1,
+    "code": "U26"
   },
   {
     "id": "b_1796651385894",
@@ -1874,7 +1941,8 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_083.jpg",
-    "stock": 1
+    "stock": 1,
+    "code": "U27"
   }
 ];
 
@@ -1905,7 +1973,8 @@ const COMBOS = [
       "./images/book_062.jpg",
       "./images/book_060.jpg",
       "./images/book_058.jpg"
-    ]
+    ],
+    "code": "C1"
   }
 ];
 // END_OF_BOOKS_JS
