@@ -66,6 +66,16 @@
 
     .translator-box { background: #eff6ff; border: 1px dashed #93c5fd; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
 
+    /* ISBN Barcode Scanner Box */
+    .isbn-box { background: #f0f9ff; border: 1px dashed #38bdf8; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+    .isbn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .isbn-reader-wrap { margin-top: 10px; width: 100%; max-width: 360px; border-radius: 8px; overflow: hidden; display: none; border: 2px solid #0284c7; background: #000; }
+    .isbn-status { margin-top: 8px; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; display: none; }
+    .isbn-status.info { display: block; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .isbn-status.ok { display: block; background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .isbn-status.warn { display: block; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .isbn-status.err { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+
     .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .photo-card { width: 96px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; background: #fff; text-align: center; }
     .photo-card img { width: 100%; height: 95px; object-fit: contain; border-radius: 4px; background: #f8fafc; }
@@ -162,6 +172,21 @@
       <div class="card">
         <h2 id="formTitle">➕ புதிய புத்தகம் சேர்க்க (Auto Code, பல வகைகள் & பல ஃபோட்டோக்கள்)</h2>
         <form id="bookForm" onsubmit="saveBook(event)">
+
+          <!-- ISBN BARCODE SCANNER & AUTO-FILL -->
+          <div class="isbn-box">
+            <label style="color:#0369a1;">📷 ISBN பார் கோடு ஸ்கேன் / Auto-Fill (விருப்பம்)</label>
+            <div class="isbn-row">
+              <input id="bIsbn" placeholder="ISBN-10 / ISBN-13 (உதா: 9788184930009)" style="flex:1;min-width:185px;font-family:monospace;font-weight:700;" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchBookByIsbn();}" />
+              <button type="button" id="isbnScanBtn" class="btn btn-blue" onclick="toggleIsbnScanner()">📷 ஸ்கேன்</button>
+              <button type="button" id="isbnFetchBtn" class="btn btn-green" onclick="fetchBookByIsbn()">🔍 விவரம் எடு</button>
+              <button type="button" class="btn btn-gray" onclick="clearIsbnBox()" title="ISBN அழி">✕</button>
+            </div>
+            <div id="isbnReader" class="isbn-reader-wrap"></div>
+            <div id="isbnStatus" class="isbn-status"></div>
+            <small style="display:block;color:#475569;margin-top:6px;">புத்தகத்தின் பின் அட்டை பார் கோடை ஸ்கேன் செய்தால், Google Books / Open Library-ல் உள்ள பெயர், ஆசிரியர், ஆண்டு & அட்டைப்படம் தானாக நிரம்பும்.</small>
+          </div>
+
           <div class="grid4">
             <div class="fg">
               <label>புத்தக நிலை (Condition)</label>
@@ -266,7 +291,7 @@
           </div>
         </div>
 
-        <div class="fg"><input id="adminBookSearch" placeholder="🔍 Code (u2, v1, n1) அல்லது புத்தகப் பெயர் தேட..." oninput="renderList()" /></div>
+        <div class="fg"><input id="adminBookSearch" placeholder="🔍 Code (u2, v1, n1), ISBN அல்லது புத்தகப் பெயர் தேட..." oninput="renderList()" /></div>
         <div id="bookList"></div>
       </div>
     </div>
@@ -412,6 +437,7 @@
   <div id="adminToast" class="toast"></div>
 
   <script src="books.js?v=20261227"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   
   <script>
     const DRAFT_KEY = 'aara_books_admin_draft_v2';
@@ -474,6 +500,210 @@
     let selectedComboBookIds = [];
     let selectedBookCats = [];
 
+    // ---------- ISBN BARCODE SCANNER & AUTO-FILL ----------
+    let isbnScanner = null;
+    let isIsbnScanning = false;
+
+    function cleanIsbn(raw) {
+      return String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
+    }
+
+    function setIsbnStatus(msg, type) {
+      const el = document.getElementById('isbnStatus');
+      if (!el) return;
+      if (!msg) {
+        el.style.display = 'none';
+        el.className = 'isbn-status';
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.className = 'isbn-status ' + (type || 'info');
+    }
+
+    function clearIsbnBox() {
+      stopIsbnScanner();
+      document.getElementById('bIsbn').value = '';
+      setIsbnStatus('', '');
+    }
+
+    async function stopIsbnScanner() {
+      const reader = document.getElementById('isbnReader');
+      const btn = document.getElementById('isbnScanBtn');
+      if (isbnScanner && isIsbnScanning) {
+        try {
+          await isbnScanner.stop();
+        } catch (e) {}
+        try {
+          await isbnScanner.clear();
+        } catch (e) {}
+      }
+      isIsbnScanning = false;
+      if (reader) reader.style.display = 'none';
+      if (btn) {
+        btn.textContent = '📷 ஸ்கேன்';
+        btn.className = 'btn btn-blue';
+      }
+    }
+
+    async function toggleIsbnScanner() {
+      if (isIsbnScanning) {
+        await stopIsbnScanner();
+        return;
+      }
+      if (typeof Html5Qrcode === 'undefined') {
+        setIsbnStatus('ஸ்கேனர் லைப்ரரி இன்னும் லோட் ஆகவில்லை (இணைய இணைப்பைச் சரிபார்க்கவும்).', 'err');
+        return;
+      }
+      const reader = document.getElementById('isbnReader');
+      const btn = document.getElementById('isbnScanBtn');
+      reader.style.display = 'block';
+      btn.textContent = '⏹ நிறுத்து';
+      btn.className = 'btn btn-red';
+      setIsbnStatus('கேமராவை புத்தகத்தின் பின் அட்டை பார் கோடுக்கு நேராகக் காட்டவும்...', 'info');
+
+      try {
+        isbnScanner = new Html5Qrcode('isbnReader');
+        await isbnScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 110 } },
+          function (decodedText) {
+            const isbn = cleanIsbn(decodedText);
+            if (isbn.length === 10 || isbn.length === 13) {
+              document.getElementById('bIsbn').value = isbn;
+              stopIsbnScanner();
+              showToast('ISBN ஸ்கேன் ஆனது: ' + isbn);
+              fetchBookByIsbn();
+            }
+          },
+          function () {}
+        );
+        isIsbnScanning = true;
+      } catch (err) {
+        await stopIsbnScanner();
+        setIsbnStatus('கேமராவைத் திறக்க முடியவில்லை: ' + (err && err.message ? err.message : 'Camera permission இல்லை'), 'err');
+      }
+    }
+
+    function extractYear(str) {
+      const m = String(str || '').match(/\b(1[5-9]\d{2}|20\d{2})\b/);
+      return m ? m[1] : '';
+    }
+
+    function applyFetchedBookDetails(data) {
+      if (data.title) {
+        if (!document.getElementById('bTitleEn').value.trim()) {
+          document.getElementById('bTitleEn').value = data.title;
+        }
+        if (!document.getElementById('bTitleTa').value.trim()) {
+          document.getElementById('bTitleTa').value = data.title;
+        }
+      }
+      if (data.authors) {
+        if (!document.getElementById('bAuthorEn').value.trim()) {
+          document.getElementById('bAuthorEn').value = data.authors;
+        }
+        if (!document.getElementById('bAuthorTa').value.trim()) {
+          document.getElementById('bAuthorTa').value = data.authors;
+        }
+      }
+      if (data.year && !document.getElementById('bYear').value.trim()) {
+        document.getElementById('bYear').value = data.year;
+      }
+      if (data.description && !document.getElementById('bDescEn').value.trim()) {
+        document.getElementById('bDescEn').value = data.description;
+      }
+      if (data.coverUrl) {
+        const httpsUrl = data.coverUrl.replace(/^http:\/\//i, 'https://');
+        if (currentBookImages.indexOf(httpsUrl) === -1) {
+          currentBookImages.unshift(httpsUrl);
+          renderPhotoStrip('book');
+        }
+      }
+    }
+
+    async function fetchBookByIsbn() {
+      const input = document.getElementById('bIsbn');
+      const isbn = cleanIsbn(input.value);
+      input.value = isbn;
+      if (isbn.length !== 10 && isbn.length !== 13) {
+        setIsbnStatus('சரியான 10 அல்லது 13 இலக்க ISBN எண்ணை உள்ளிடவும்.', 'warn');
+        return;
+      }
+
+      // 1) Local booksList duplicate check
+      const existing = booksList.find(function (b) {
+        return b.id !== editId && cleanIsbn(b.isbn) === isbn;
+      });
+      if (existing) {
+        setIsbnStatus(
+          '⚠️ இந்த ISBN ஏற்கனவே உங்கள் பட்டியலில் உள்ளது: [' + (existing.code || '—') + '] ' +
+          existing.titleTa + ' (ஸ்டாக்: ' + getStock(existing) + ').',
+          'warn'
+        );
+      } else {
+        setIsbnStatus('⏳ Google Books-ல் விவரம் தேடுகிறது...', 'info');
+      }
+
+      const fetchBtn = document.getElementById('isbnFetchBtn');
+      if (fetchBtn) fetchBtn.disabled = true;
+
+      try {
+        // 2) Try Google Books API
+        let found = null;
+        try {
+          const gRes = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(isbn));
+          if (gRes.ok) {
+            const gJson = await gRes.json();
+            if (gJson.items && gJson.items.length > 0 && gJson.items[0].volumeInfo) {
+              const v = gJson.items[0].volumeInfo;
+              found = {
+                source: 'Google Books',
+                title: v.title || '',
+                authors: Array.isArray(v.authors) ? v.authors.join(', ') : '',
+                year: extractYear(v.publishedDate),
+                description: v.description || '',
+                coverUrl: (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || ''
+              };
+            }
+          }
+        } catch (e) {}
+
+        // 3) Fallback: Open Library API
+        if (!found || !found.title) {
+          setIsbnStatus('⏳ Open Library-ல் விவரம் தேடுகிறது...', 'info');
+          try {
+            const oRes = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:' + encodeURIComponent(isbn) + '&format=json&jscmd=data');
+            if (oRes.ok) {
+              const oJson = await oRes.json();
+              const info = oJson['ISBN:' + isbn];
+              if (info) {
+                found = {
+                  source: 'Open Library',
+                  title: info.title || '',
+                  authors: Array.isArray(info.authors) ? info.authors.map(function (a) { return a.name; }).join(', ') : '',
+                  year: extractYear(info.publish_date),
+                  description: typeof info.notes === 'string' ? info.notes : '',
+                  coverUrl: (info.cover && (info.cover.medium || info.cover.large || info.cover.small)) || ''
+                };
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (found && (found.title || found.authors)) {
+          applyFetchedBookDetails(found);
+          const extra = existing ? (' (கவனம்: ஏற்கனவே [' + (existing.code || '—') + '] ஆக உள்ளது)') : '';
+          setIsbnStatus('✅ ' + found.source + '-லிருந்து விவரங்கள் நிரப்பப்பட்டன!' + extra + ' தமிழ் பெயர், விலை, ஸ்டாக் & வகைகளை மட்டும் சரிபார்க்கவும்.', 'ok');
+          showToast('புத்தக விவரங்கள் தானாக நிரப்பப்பட்டன!');
+        } else {
+          setIsbnStatus('ℹ️ இந்த ISBN (' + isbn + ') விவரம் ஆன்லைனில் கிடைக்கவில்லை. நீங்களே கீழே டைப் செய்து சேமிக்கலாம் (ISBN எண் சேமிக்கப்படும்).', 'warn');
+        }
+      } finally {
+        if (fetchBtn) fetchBtn.disabled = false;
+      }
+    }
+
     let preloadedSvgImg = null;
     (function preloadSvgIcon() {
       const img = new Image();
@@ -487,7 +717,7 @@
       if (c === 'new') return 'N';
       if (c === 'vintage') return 'V';
       if (c === 'combo') return 'C';
-      return 'U'; // old, used, etc.
+      return 'U';
     }
 
     function getNextCodeForPrefix(prefix, ignoreId) {
@@ -515,7 +745,6 @@
     }
 
     function onBookCondChange() {
-      // புதுப் புத்தகம் சேர்க்கும்போது நிலை (New/Used/Vintage) மாற்றினால் Code-ம் தானாக மாறும்
       if (!editId) {
         suggestBookCode(true);
       }
@@ -565,7 +794,6 @@
       return '<span class="code-badge code-missing">' + p + '?</span>';
     }
 
-    // Draft IndexedDB-ல் சேமிக்கப்படுகிறது
     function idb(mode, action) {
       return new Promise(function (resolve, reject) {
         const open = indexedDB.open('aara_admin', 1);
@@ -886,7 +1114,6 @@
       renderCatPicker();
     }
 
-    /* Quick Category Add inside Book Form */
     function toggleQuickCatBox(forceState) {
       const box = document.getElementById('quickCatBox');
       const show = (typeof forceState === 'boolean') ? forceState : (box.style.display !== 'block');
@@ -917,7 +1144,6 @@
       showToast('புதிய வகை "' + ta + '" சேர்க்கப்பட்டது!');
     }
 
-    /* Full Category Management Tab */
     function autoFillCatKey() {
       if (editCatKey) return;
       const en = document.getElementById('catEn').value.trim().toLowerCase()
@@ -1097,6 +1323,7 @@
     }
 
     function switchTab(name) {
+      if (name !== 'books') stopIsbnScanner();
       const order = ['books', 'combos', 'categories', 'settings', 'export'];
       order.forEach(function (t) {
         document.getElementById('tab-' + t).style.display = (t === name) ? 'grid' : 'none';
@@ -1245,9 +1472,7 @@
           return x.id !== id && String(x.code || '').toUpperCase() === code;
         });
         if (dup) {
-          if (!confirm('"' + code + '" என்ற Code ஏற்கனவே "' + (dup.titleTa || dup.id) + '" புத்தகத்திற்கு உள்ளது! புதிய Auto Code கொடுக்கவா? (OK = Auto Code, Cancel = அதே Code வைத்திரு)')) {
-            // Keep manual code if user prefers
-          } else {
+          if (confirm('"' + code + '" என்ற Code ஏற்கனவே "' + (dup.titleTa || dup.id) + '" புத்தகத்திற்கு உள்ளது! புதிய Auto Code கொடுக்கவா? (OK = Auto Code, Cancel = அதே Code வைத்திரு)')) {
             code = getNextCodeForPrefix(getConditionPrefix(cond), id);
           }
         }
@@ -1256,6 +1481,7 @@
       const item = {
         id: id,
         code: code,
+        isbn: cleanIsbn(document.getElementById('bIsbn').value),
         condition: cond,
         category: selectedBookCats[0],
         categories: selectedBookCats.slice(),
@@ -1312,7 +1538,10 @@
     function editBook(id) {
       const b = booksList.find(function (x) { return x.id === id; });
       if (!b) return;
+      stopIsbnScanner();
+      setIsbnStatus('', '');
       editId = id;
+      document.getElementById('bIsbn').value = b.isbn || '';
       document.getElementById('bCond').value = b.condition || 'old';
       document.getElementById('bCode').value = b.code || getNextCodeForPrefix(getConditionPrefix(b.condition), b.id);
       document.getElementById('bYear').value = b.year || '';
@@ -1351,8 +1580,11 @@
     }
 
     function resetBookForm() {
+      stopIsbnScanner();
+      setIsbnStatus('', '');
       editId = null;
       document.getElementById('bookForm').reset();
+      document.getElementById('bIsbn').value = '';
       document.getElementById('bStock').value = '1';
       document.getElementById('bColor').value = '#8c2d19';
       document.getElementById('bYear').value = '';
@@ -1402,6 +1634,7 @@
         return !q ||
           (b.code || '').toLowerCase() === q ||
           (b.code || '').toLowerCase().includes(q) ||
+          (b.isbn || '').toLowerCase().includes(q) ||
           (b.titleTa || '').toLowerCase().includes(q) ||
           (b.titleEn || '').toLowerCase().includes(q) ||
           (b.authorTa || '').toLowerCase().includes(q) ||
@@ -1424,6 +1657,7 @@
         const cover = getBookCover(b);
         const catTags = getBookCats(b).map(getCatLabel).join(', ');
         const yearTxt = b.year ? (' • 📅 ' + b.year) : '';
+        const isbnTxt = b.isbn ? (' • ISBN: ' + b.isbn) : '';
         const transTxt = b.translatorTa ? (' • 🌐 மொ.பெ: ' + b.translatorTa) : '';
         const thumbHtml = cover
           ? '<img class="row-thumb" src="' + esc(cover) + '" alt="" />'
@@ -1436,7 +1670,7 @@
             thumbHtml +
             '<div style="min-width:0;">' +
               '<div>' + codeBadgeHtml(b) + '<strong>' + esc(b.titleTa) + '</strong></div>' +
-              '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்' + esc(yearTxt) + esc(transTxt) + '</div>' +
+              '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்' + esc(yearTxt) + esc(isbnTxt) + esc(transTxt) + '</div>' +
               '<div style="font-size:0.74rem;color:#0f766e;font-weight:600;">🏷️ ' + esc(catTags) + '</div>' +
               '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
             '</div>' +
