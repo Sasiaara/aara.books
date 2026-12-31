@@ -100,6 +100,37 @@ const CATEGORIES = [
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
+    "id": "b_1798713355399",
+    "code": "U29",
+    "isbn": "9788193635421",
+    "condition": "old",
+    "category": "spirituality",
+    "categories": [
+      "spirituality"
+    ],
+    "year": "2019",
+    "titleTa": "உள்ளங்கள் உவக்கும் உரைகள்",
+    "titleEn": "Ullangal Uvakkum Uraigal",
+    "authorTa": "த.இ.செ. பத்ஹுர் ரப்பானி",
+    "authorEn": "T.I.S. Fathur Rabbani",
+    "translatorTa": "",
+    "translatorEn": "",
+    "publisherTa": "செய்யது ஹோம் பப்ளிஷர்ஸ்",
+    "publisherEn": "Seyad Home Publishers",
+    "price": 180,
+    "mrp": 190,
+    "stock": 1,
+    "condNoteTa": "புதிய நிலையில் உள்ளது",
+    "condNoteEn": "Very good condition",
+    "descTa": "சமூக நிகழ்ச்சிகள், சமய விழாக்கள், பள்ளி, கல்லூரி மற்றும் பாராட்டு விழாக்கள் உள்ளிட்ட பல்வேறு மேடைகளில் த.இ.செ. பத்ஹுர் ரப்பானி அவர்கள் ஆற்றிய நெஞ்சினிக்கும் உரைகளின் தொகுப்பு. ஜனவரி 2019 முதல் பதிப்பு, 298 பக்கங்கள் கொண்ட கடின அட்டைப் பதிப்பு. பதிப்பகம்: செய்யது ஹோம் பப்ளிஷர்ஸ், திருநெல்வேலி. புத்தக நிலை: வெளி அட்டையில் லேசான உராய்வுகள் மற்றும் கீழ் மூலைகளில் சிறு தேய்மானம் உள்ளது; உள் பக்கங்கள் அனைத்தும் கறை, கிழிதல் இன்றி மிகவும் சுத்தமாகவும், நல்ல கட்டமைப்புடனும் உள்ளன.",
+    "descEn": "A collection of speeches delivered by T.I.S. Fathur Rabbani across social events, religious gatherings, school and college functions, and felicitation ceremonies. January 2019 first edition, 298-page hardcover. Publisher: Seyad Home Publishers, Tirunelveli. Condition: Light surface scuffs and minor wear along the bottom corners of the outer cover; interior pages are clean, bright, intact, and well-bound with no tears or stains.",
+    "color": "#8c2d19",
+    "image": "./images/b_1798713355399_1.jpg",
+    "images": [
+      "./images/b_1798713355399_1.jpg"
+    ]
+  },
+  {
     "id": "b_1798701817446",
     "code": "U28",
     "isbn": "",
