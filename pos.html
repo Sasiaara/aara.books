@@ -47,10 +47,12 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-align: center;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
     .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
     .btn-amber { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
     .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 6px; }
     .container { width: 100%; max-width: 1400px; margin: 0 auto; padding: 10px; }
     .tab-pane { display: none; }
@@ -103,11 +105,17 @@
     .stock-zero { background: var(--red-bg); color: var(--red); }
     .cart-qty-pill { background: var(--primary); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
     .cart-panel { position: sticky; top: 64px; }
+    .edit-banner {
+      display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+      padding: 8px 10px; border-radius: 8px; margin-top: 8px; font-size: 0.82rem;
+      justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .edit-banner.active { display: flex; }
     .cart-items { max-height: 36vh; overflow-y: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 8px 0; }
-    .cart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.84rem; }
+    .cart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.84rem; }
     .cart-row:last-child { border-bottom: none; }
-    .qty-ctrl { display: inline-flex; align-items: center; gap: 5px; }
-    .qty-ctrl button { width: 28px; height: 28px; border: 1px solid var(--border); background: #f3f4f6; border-radius: 6px; cursor: pointer; font-weight: 800; font-size: 1rem; }
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 4px; }
+    .qty-ctrl button { width: 26px; height: 26px; border: 1px solid var(--border); background: #f3f4f6; border-radius: 6px; cursor: pointer; font-weight: 800; font-size: 0.95rem; }
     .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
     .form-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .form-group label { font-size: 0.73rem; font-weight: 700; color: var(--muted); }
@@ -122,6 +130,13 @@
     th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { background: #f9fafb; font-weight: 700; color: #374151; position: sticky; top: 0; z-index: 5; }
     .inline-input { width: 62px; padding: 5px 4px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.82rem; text-align: center; }
+    .gh-status-box {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      display: none; word-break: break-word; line-height: 1.45;
+    }
+    .gh-status-box.info { display: block; background: var(--blue-bg); color: var(--blue); border: 1px solid #bfdbfe; }
+    .gh-status-box.ok { display: block; background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0; }
+    .gh-status-box.err { display: block; background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 120;
       align-items: center; justify-content: center; padding: 10px;
@@ -237,11 +252,16 @@
       <!-- Right: Current Bill -->
       <div class="card cart-panel" id="cartPanel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <h2 style="font-size:1.02rem;">🧾 புதிய பில் (Current Bill)</h2>
+          <h2 style="font-size:1.02rem;" id="cartPanelHeading">🧾 புதிய பில் (Current Bill)</h2>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-sm btn-amber" onclick="openCustomItemModal()">➕ மற்ற புத்தகம்</button>
             <button class="btn btn-sm" onclick="clearCart()">🗑️ Clear</button>
           </div>
+        </div>
+
+        <div id="editBillBanner" class="edit-banner">
+          <div>✏️ <strong>பில் திருத்தம்:</strong> <span id="editBillNoLabel"></span></div>
+          <button class="btn btn-sm" style="background:#fff; border-color:#f59e0b; color:#92400e;" onclick="cancelEditBill()">✖ திருத்தம் ரத்து</button>
         </div>
 
         <div class="cart-items" id="cartItems">
@@ -290,8 +310,8 @@
         <div class="summary-total"><span>மொத்தத் தொகை:</span><span id="sumTotal">₹0</span></div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
-          <button class="btn btn-primary" style="padding:11px;" onclick="completeBill(false)">✅ பில் சேமி (.JPG + QR)</button>
-          <button class="btn btn-green" style="padding:11px;" onclick="completeBill(true)">📤 சேமி & WhatsApp (.JPG)</button>
+          <button class="btn btn-primary" id="btnSaveBill" style="padding:11px;" onclick="completeBill(false)">✅ பில் சேமி (.JPG + QR)</button>
+          <button class="btn btn-green" id="btnSaveShareBill" style="padding:11px;" onclick="completeBill(true)">📤 சேமி & WhatsApp (.JPG)</button>
         </div>
       </div>
     </div>
@@ -366,7 +386,8 @@
       <div class="card">
         <h2 style="font-size:1rem; margin-bottom:8px;">☁️ GitHub நேரடி இணைப்பு (Direct Sync)</h2>
         <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
-          GitHub Repository-ல் உள்ள <code>books.js</code> ஃபைலைப் படிக்கவும், ஸ்டாக் மாற்றங்களை 1 கிளிக்கில் Push செய்யவும்:
+          GitHub Repository-ல் உள்ள <code>books.js</code> ஃபைலைப் படிக்கவும், ஸ்டாக் மாற்றங்களை Push செய்யவும்:
+          <br/><small>குறிப்பு: Personal Access Token-க்கு <b>repo</b> (Classic) அல்லது <b>Contents: Read and Write</b> (Fine-grained) அனுமதி இருக்க வேண்டும்.</small>
         </p>
         <div class="form-grid">
           <div class="form-group"><label>GitHub Username</label><input type="text" id="ghOwner" value="sasiaara" /></div>
@@ -375,15 +396,15 @@
           <div class="form-group"><label>File Path</label><input type="text" id="ghPath" value="books.js" /></div>
         </div>
         <div class="form-group" style="margin-bottom:10px;">
-          <label>GitHub Personal Access Token (Push செய்ய மட்டும்)</label>
-          <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
+          <label>GitHub Personal Access Token (Push செய்ய அவசியம்)</label>
+          <input type="password" id="ghToken" placeholder="ghp_... அல்லது github_pat_..." />
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" onclick="saveGhSettings()">💾 Save</button>
-          <button class="btn btn-primary" onclick="pullFromGitHub()">⬇️ GitHub Pull</button>
-          <button class="btn btn-green" onclick="pushToGitHub()">⬆️ GitHub Push</button>
+          <button class="btn btn-primary" id="btnGhPull" onclick="pullFromGitHub()">⬇️ GitHub Pull</button>
+          <button class="btn btn-green" id="btnGhPush" onclick="pushToGitHub()">⬆️ GitHub Push</button>
         </div>
-        <p id="ghStatusMsg" style="margin-top:10px; font-size:0.82rem; font-weight:600;"></p>
+        <div id="ghStatusMsg" class="gh-status-box"></div>
       </div>
 
       <div class="card">
@@ -503,6 +524,7 @@
       <button class="btn btn-amber" style="padding:10px;" id="btnDownloadJpg">⬇️ .JPG சேமி</button>
       <button class="btn btn-primary" onclick="printReceiptJpg()">🖨️ Print</button>
       <button class="btn" id="btnReceiptTextWa">💬 Text-ஆக அனுப்பு</button>
+      <button class="btn btn-blue" style="grid-column:1/-1;" id="btnEditFromReceipt">✏️ இந்தப் பில்லை Edit செய்</button>
     </div>
     <p id="jpgShareHint" style="font-size:0.74rem; color:var(--muted); margin-top:8px; text-align:center;"></p>
   </div>
@@ -552,6 +574,7 @@
 
   let bills = [];
   let cart = [];
+  let editingBillNo = null;
   let billFilter = 'all';
   let activeTab = 'billing';
   let toastTimer = null;
@@ -586,7 +609,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
   function loadFromGlobalObjects(msg) {
@@ -691,6 +714,7 @@
     if (statusMsg) html += ` • ${escapeHtml(statusMsg)}`;
     document.getElementById('statusSummary').innerHTML = html;
 
+    updateEditModeUI();
     renderBillCatalog();
     renderCart();
     renderStockTable();
@@ -785,14 +809,24 @@
     }
   }
 
+  function getOriginalQtyInEditingBill(id, isCombo) {
+    if (!editingBillNo) return 0;
+    const b = bills.find(x => x.billNo === editingBillNo);
+    if (!b) return 0;
+    return b.items
+      .filter(it => !it.isCustom && it.id === id && it.isCombo === isCombo)
+      .reduce((s, it) => s + Number(it.qty || 0), 0);
+  }
+
   function addToCart(id, isCombo) {
     const src = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
     if (!src) return;
-    if ((src.stock || 0) <= 0 && !confirm(`"${src.titleTa}" ஸ்டாக் 0 ஆக உள்ளது! இருந்தாலும் பில்லில் சேர்க்கவா?`)) return;
+    const availStock = Number(src.stock || 0) + getOriginalQtyInEditingBill(id, isCombo);
+    if (availStock <= 0 && !confirm(`"${src.titleTa}" ஸ்டாக் 0 ஆக உள்ளது! இருந்தாலும் பில்லில் சேர்க்கவா?`)) return;
 
     const existing = cart.find(c => c.id === id && c.isCombo === isCombo && !c.isCustom);
     if (existing) {
-      if (src.stock > 0 && existing.qty >= src.stock && !confirm(`ஸ்டாக்கில் ${src.stock} மட்டுமே உள்ளது. மேலும் 1 சேர்க்கவா?`)) return;
+      if (availStock > 0 && existing.qty >= availStock && !confirm(`ஸ்டாக்கில் ${availStock} மட்டுமே உள்ளது. மேலும் 1 சேர்க்கவா?`)) return;
       existing.qty += 1;
     } else {
       cart.push({ id: src.id, isCombo, isCustom: false, titleTa: src.titleTa || src.titleEn, price: Number(src.price || 0), mrp: Number(src.mrp || 0), qty: 1 });
@@ -834,20 +868,124 @@
     renderBillCatalog();
   }
 
-  function changeCartPrice(idx, val) {
-    cart[idx].price = Math.max(0, Number(val || 0));
-    updateCartSummary();
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    renderCart();
+    renderBillCatalog();
   }
 
-  function clearCart() {
-    if (cart.length && !confirm('பில்லில் உள்ள அனைத்தையும் நீக்கவா?')) return;
-    cart = [];
+  function changeCartPrice(idx, val) {
+    cart[idx].price = Math.max(0, Number(val || 0));
+    renderCartTotalsOnly();
+  }
+
+  function changeCartTitle(idx, val) {
+    const t = val.trim();
+    if (t) cart[idx].titleTa = t;
+  }
+
+  function resetBillFormFields() {
     document.getElementById('custName').value = '';
     document.getElementById('custPhone').value = '';
     document.getElementById('billDiscount').value = 0;
     document.getElementById('deliveryMode').value = 'walkin';
+    document.getElementById('billShipping').value = 0;
+    document.getElementById('payMode').value = 'UPI';
+  }
+
+  function clearCart() {
+    if (editingBillNo) {
+      cancelEditBill();
+      return;
+    }
+    if (cart.length && !confirm('பில்லில் உள்ள அனைத்தையும் நீக்கவா?')) return;
+    cart = [];
+    resetBillFormFields();
     renderCart();
     renderBillCatalog();
+  }
+
+  function updateEditModeUI() {
+    const banner = document.getElementById('editBillBanner');
+    const heading = document.getElementById('cartPanelHeading');
+    const btnSave = document.getElementById('btnSaveBill');
+    const btnShare = document.getElementById('btnSaveShareBill');
+
+    if (editingBillNo) {
+      banner.classList.add('active');
+      document.getElementById('editBillNoLabel').textContent = editingBillNo;
+      heading.textContent = '✏️ பில் திருத்தம் (Edit Bill)';
+      btnSave.textContent = '💾 திருத்தத்தை சேமி (.JPG)';
+      btnShare.textContent = '📤 சேமி & WhatsApp';
+    } else {
+      banner.classList.remove('active');
+      document.getElementById('editBillNoLabel').textContent = '';
+      heading.textContent = '🧾 புதிய பில் (Current Bill)';
+      btnSave.textContent = '✅ பில் சேமி (.JPG + QR)';
+      btnShare.textContent = '📤 சேமி & WhatsApp (.JPG)';
+    }
+  }
+
+  function editBill(billNo) {
+    const bill = bills.find(x => x.billNo === billNo);
+    if (!bill) return;
+    if (bill.cancelled) {
+      alert('ரத்து செய்யப்பட்ட பில்லை திருத்த முடியாது!');
+      return;
+    }
+    if (cart.length > 0 && editingBillNo !== billNo) {
+      if (!confirm(`தற்போது பில்லில் உள்ள புத்தகங்கள் நீக்கப்பட்டு "${billNo}" திருத்தத்திற்காக திறக்கப்படும். தொடரலாமா?`)) return;
+    }
+
+    editingBillNo = bill.billNo;
+    cart = structuredClone(bill.items || []);
+
+    document.getElementById('custName').value = bill.custName === 'Walk-in Customer' ? '' : (bill.custName || '');
+    document.getElementById('custPhone').value = bill.custPhone || '';
+    document.getElementById('payMode').value = bill.payMode || 'UPI';
+    document.getElementById('billDiscount').value = Number(bill.discount || 0);
+
+    const savedShip = Number(bill.shipping || 0);
+    let mode = bill.deliveryMode || 'walkin';
+    // Check if auto-courier calculation would alter saved shipping; if so, use custom mode to preserve exact amount
+    if (mode === 'courier') {
+      const sub = cart.reduce((s, x) => s + (x.price * x.qty), 0);
+      const afterDisc = Math.max(0, sub - Number(bill.discount || 0));
+      const autoShip = (sub > 0 && afterDisc < Number(store.STORE_CONFIG.freeShippingAbove || 1000)) ? Number(store.STORE_CONFIG.shippingFee || 60) : 0;
+      if (autoShip !== savedShip) mode = 'custom';
+    } else if (mode === 'walkin' && savedShip !== 0) {
+      mode = 'custom';
+    }
+    document.getElementById('deliveryMode').value = mode;
+    document.getElementById('billShipping').value = savedShip;
+
+    closeModal('receiptModal');
+    updateEditModeUI();
+    renderCart();
+    renderBillCatalog();
+    switchTab('billing');
+    setTimeout(() => scrollToCart(), 120);
+    showToast(`✏️ பில் ${billNo} திருத்தத்திற்கு தயார்`);
+  }
+
+  function cancelEditBill() {
+    if (!editingBillNo) return;
+    if (cart.length > 0 && !confirm('பில் திருத்தத்தை ரத்து செய்யவா? (பழைய பில் மாறாது)')) return;
+    editingBillNo = null;
+    cart = [];
+    resetBillFormFields();
+    updateEditModeUI();
+    renderCart();
+    renderBillCatalog();
+    showToast('பில் திருத்தம் ரத்து செய்யப்பட்டது');
+  }
+
+  function renderCartTotalsOnly() {
+    cart.forEach((item, i) => {
+      const rowTotalEl = document.getElementById(`cartRowTotal_${i}`);
+      if (rowTotalEl) rowTotalEl.textContent = `₹${item.price * item.qty}`;
+    });
+    updateCartSummary();
   }
 
   function renderCart() {
@@ -861,9 +999,12 @@
     el.innerHTML = cart.map((item, i) => `
       <div class="cart-row">
         <div style="min-width:0;">
-          <strong style="font-size:0.84rem; word-break:break-word;">${i + 1}. ${escapeHtml(item.titleTa)}</strong>
-          <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">
-            ₹<input type="number" value="${item.price}" onchange="changeCartPrice(${i}, this.value)" style="width:58px; border:1px solid #ddd; border-radius:4px; padding:2px 4px; font-size:0.76rem;" />
+          ${item.isCustom
+            ? `<input type="text" value="${escapeHtml(item.titleTa)}" onchange="changeCartTitle(${i}, this.value)" style="width:100%; font-weight:700; font-size:0.83rem; border:1px solid #e5e7eb; border-radius:4px; padding:2px 5px;" />`
+            : `<strong style="font-size:0.84rem; word-break:break-word;">${i + 1}. ${escapeHtml(item.titleTa)}</strong>`}
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:3px; display:flex; align-items:center; gap:6px;">
+            <span>₹<input type="number" value="${item.price}" oninput="changeCartPrice(${i}, this.value)" style="width:58px; border:1px solid #ddd; border-radius:4px; padding:2px 4px; font-size:0.76rem;" /></span>
+            ${item.isCustom ? '<span style="background:#fef3c7; color:#92400e; padding:1px 4px; border-radius:3px; font-size:0.68rem;">Custom</span>' : ''}
           </div>
         </div>
         <div class="qty-ctrl">
@@ -871,7 +1012,10 @@
           <span style="min-width:18px; text-align:center; font-weight:700;">${item.qty}</span>
           <button onclick="changeCartQty(${i}, 1)">+</button>
         </div>
-        <div style="text-align:right; font-weight:800; min-width:52px;">₹${item.price * item.qty}</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <strong id="cartRowTotal_${i}" style="text-align:right; min-width:46px;">₹${item.price * item.qty}</strong>
+          <button class="btn btn-sm" style="padding:2px 6px; color:var(--red); border-color:#fecaca;" onclick="removeCartItem(${i})" title="நீக்கு">✖</button>
+        </div>
       </div>`
     ).join('');
     updateCartSummary();
@@ -907,8 +1051,10 @@
       const ship = Math.max(0, Number(document.getElementById('billShipping').value || 0));
       total = Math.max(0, sub - disc + ship);
     }
-    if (activeTab === 'billing' && totalQty > 0) {
-      document.getElementById('mobCartSummary').textContent = `🧾 ${totalQty} புத்தகங்கள் • ₹${total}`;
+    if (activeTab === 'billing' && (totalQty > 0 || editingBillNo)) {
+      document.getElementById('mobCartSummary').textContent = editingBillNo
+        ? `✏️ ${editingBillNo} • ${totalQty} புத்தகம் • ₹${total}`
+        : `🧾 ${totalQty} புத்தகங்கள் • ₹${total}`;
       bar.classList.add('visible');
     } else {
       bar.classList.remove('visible');
@@ -923,44 +1069,75 @@
     const discount = Math.max(0, Number(document.getElementById('billDiscount').value || 0));
     const shipping = Math.max(0, Number(document.getElementById('billShipping').value || 0));
     const total = Math.max(0, subtotal - discount + shipping);
-
     const now = new Date();
-    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
-    const seq = bills.filter(b => b.billNo.startsWith('AB-' + dateStr)).length + 1;
-    let billNo = `AB-${dateStr}-${String(seq).padStart(3, '0')}`;
-    while (bills.some(b => b.billNo === billNo)) {
-      billNo = `AB-${dateStr}-${String(Number(billNo.split('-').pop()) + 1).padStart(3, '0')}`;
+
+    const custName = (document.getElementById('custName').value || 'Walk-in Customer').trim();
+    const custPhone = (document.getElementById('custPhone').value || '').trim();
+    const payMode = document.getElementById('payMode').value;
+    const deliveryMode = document.getElementById('deliveryMode').value;
+
+    let savedBill;
+
+    if (editingBillNo) {
+      const idx = bills.findIndex(b => b.billNo === editingBillNo);
+      if (idx === -1) {
+        alert('திருத்த வேண்டிய பில் கிடைக்கவில்லை!');
+        editingBillNo = null;
+        updateEditModeUI();
+        return;
+      }
+      const oldBill = bills[idx];
+      // 1) Restore stock from the old bill
+      restoreStockFromBill(oldBill);
+      // 2) Deduct stock for the edited cart
+      cart.forEach(item => {
+        if (item.isCustom) return;
+        const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
+        if (target) target.stock = Math.max(0, Number(target.stock || 0) - item.qty);
+      });
+      // 3) Update existing bill record
+      savedBill = {
+        ...oldBill,
+        custName, custPhone, payMode, deliveryMode,
+        items: structuredClone(cart),
+        subtotal, discount, shipping, total,
+        editedAt: now.toISOString()
+      };
+      bills[idx] = savedBill;
+      editingBillNo = null;
+      showToast(`✅ பில் ${savedBill.billNo} திருத்தி சேமிக்கப்பட்டது!`);
+    } else {
+      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+      const seq = bills.filter(b => b.billNo.startsWith('AB-' + dateStr)).length + 1;
+      let billNo = `AB-${dateStr}-${String(seq).padStart(3, '0')}`;
+      while (bills.some(b => b.billNo === billNo)) {
+        billNo = `AB-${dateStr}-${String(Number(billNo.split('-').pop()) + 1).padStart(3, '0')}`;
+      }
+
+      savedBill = {
+        billNo, date: now.toISOString(),
+        custName, custPhone, payMode, deliveryMode,
+        items: structuredClone(cart),
+        subtotal, discount, shipping, total, cancelled: false
+      };
+
+      cart.forEach(item => {
+        if (item.isCustom) return;
+        const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
+        if (target) target.stock = Math.max(0, Number(target.stock || 0) - item.qty);
+      });
+
+      bills.unshift(savedBill);
+      showToast(`✅ பில் ${billNo} சேமிக்கப்பட்டது!`);
     }
 
-    const billObj = {
-      billNo, date: now.toISOString(),
-      custName: (document.getElementById('custName').value || 'Walk-in Customer').trim(),
-      custPhone: (document.getElementById('custPhone').value || '').trim(),
-      payMode: document.getElementById('payMode').value,
-      deliveryMode: document.getElementById('deliveryMode').value,
-      items: structuredClone(cart),
-      subtotal, discount, shipping, total, cancelled: false
-    };
-
-    cart.forEach(item => {
-      if (item.isCustom) return;
-      const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
-      if (target) target.stock = Math.max(0, Number(target.stock || 0) - item.qty);
-    });
-
-    bills.unshift(billObj);
     saveStoreToLS();
     saveBillsToLS();
 
     cart = [];
-    document.getElementById('custName').value = '';
-    document.getElementById('custPhone').value = '';
-    document.getElementById('billDiscount').value = 0;
-    document.getElementById('deliveryMode').value = 'walkin';
-
+    resetBillFormFields();
     refreshAllUI();
-    showToast(`✅ பில் ${billNo} சேமிக்கப்பட்டது!`);
-    showReceiptModal(billObj);
+    showReceiptModal(savedBill);
     if (autoShare) shareBillJpgToWhatsapp();
   }
 
@@ -1057,7 +1234,7 @@
 
     let y = headerH + 28;
     ctx.textAlign = 'left'; ctx.fillStyle = '#1f2937'; ctx.font = `700 21px ${fontFamily}`;
-    ctx.fillText(`பில் எண்: ${bill.billNo}`, pad, y);
+    ctx.fillText(`பில் எண்: ${bill.billNo}${bill.editedAt ? ' (Revised)' : ''}`, pad, y);
     ctx.textAlign = 'right'; ctx.font = `500 19px ${fontFamily}`; ctx.fillStyle = '#4b5563';
     ctx.fillText(new Date(bill.date).toLocaleString('en-IN'), W - pad, y);
 
@@ -1110,7 +1287,6 @@
     ctx.textAlign = 'left'; ctx.fillText('மொத்தத் தொகை (TOTAL):', pad + 14, y + 36);
     ctx.textAlign = 'right'; ctx.fillText(`₹${bill.total}`, W - pad - 14, y + 36);
 
-    // Footer + UPI QR Code Block
     const footerTop = y + 72;
     const upiId = (store.STORE_CONFIG.upiId || '').trim();
     const upiName = (store.STORE_CONFIG.upiName || 'Aara Books').trim();
@@ -1122,7 +1298,6 @@
     const qrX = W - pad - qrSize - 6;
     const qrY = footerTop;
 
-    // QR border box
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#d1d5db';
     ctx.lineWidth = 1.5;
@@ -1136,7 +1311,6 @@
       ctx.fillText(upiId && !bill.cancelled ? `Scan & Pay ₹${bill.total}` : bill.billNo, qrX + qrSize / 2, qrY + qrSize + 22);
     }
 
-    // Left side footer text
     ctx.textAlign = 'left';
     ctx.fillStyle = '#111827';
     ctx.font = `800 22px ${fontFamily}`;
@@ -1175,6 +1349,9 @@
     document.getElementById('btnShareJpgWhatsapp').onclick = () => shareBillJpgToWhatsapp();
     document.getElementById('btnDownloadJpg').onclick = () => downloadCurrentJpg();
     document.getElementById('btnReceiptTextWa').onclick = () => sendBillWhatsappText(bill);
+    const editBtn = document.getElementById('btnEditFromReceipt');
+    editBtn.style.display = bill.cancelled ? 'none' : 'inline-flex';
+    editBtn.onclick = () => editBill(bill.billNo);
     document.getElementById('receiptModal').classList.add('open');
   }
 
@@ -1437,16 +1614,20 @@
 
     tbody.innerHTML = list.map(b => `
       <tr style="${b.cancelled ? 'opacity:0.55;' : ''}">
-        <td><strong style="${b.cancelled ? 'text-decoration:line-through;' : ''}">${escapeHtml(b.billNo)}</strong></td>
+        <td>
+          <strong style="${b.cancelled ? 'text-decoration:line-through;' : ''}">${escapeHtml(b.billNo)}</strong>
+          ${b.editedAt ? '<br/><small style="color:var(--amber); font-weight:700;">Edited</small>' : ''}
+        </td>
         <td>${new Date(b.date).toLocaleString('en-IN')}</td>
         <td>${escapeHtml(b.custName)}<br/><small>${escapeHtml(b.custPhone)}</small></td>
         <td>${b.items.map(i => `${escapeHtml(i.titleTa)} (×${i.qty})`).join('<br/>')}</td>
         <td>${escapeHtml(b.payMode)}</td>
         <td><strong>₹${b.total}</strong></td>
         <td>
-          <div style="display:flex; gap:4px; align-items:center;">
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
             <button class="btn btn-sm" onclick="viewHistoryBill('${b.billNo}')" title=".JPG பில் பார்">🖼️</button>
             <button class="btn btn-sm btn-green" onclick="waHistoryBill('${b.billNo}')" title="WhatsApp (.JPG)">📤</button>
+            ${!b.cancelled ? `<button class="btn btn-sm btn-blue" onclick="editBill('${b.billNo}')" title="பில் திருத்து (Edit)">✏️</button>` : ''}
             ${!b.cancelled
               ? `<button class="btn btn-sm btn-amber" onclick="cancelBill('${b.billNo}')" title="ரத்து செய்">✖</button>`
               : `<small style="color:var(--red); font-weight:700;">Cancelled</small>`}
@@ -1477,6 +1658,7 @@
     const b = bills.find(x => x.billNo === billNo);
     if (!b || b.cancelled) return;
     if (!confirm(`பில் ${billNo}-ஐ ரத்து செய்து ஸ்டாக்கைத் திரும்ப ஏற்றவா?`)) return;
+    if (editingBillNo === billNo) { editingBillNo = null; cart = []; resetBillFormFields(); }
     restoreStockFromBill(b);
     b.cancelled = true;
     saveBillsToLS(); refreshAllUI();
@@ -1493,6 +1675,7 @@
     } else {
       if (!confirm(`பில் ${billNo}-ஐ பட்டியலிலிருந்து நிரந்தரமாக நீக்கவா?`)) return;
     }
+    if (editingBillNo === billNo) { editingBillNo = null; cart = []; resetBillFormFields(); }
     bills.splice(idx, 1);
     saveBillsToLS(); refreshAllUI();
     showToast(`🗑️ பில் ${billNo} நீக்கப்பட்டது`);
@@ -1560,24 +1743,36 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
     } catch(e) {}
   }
 
+  function setGhStatus(type, htmlMsg) {
+    const box = document.getElementById('ghStatusMsg');
+    box.className = 'gh-status-box ' + type;
+    box.innerHTML = htmlMsg;
+  }
+
   function saveGhSettings() {
     const s = {
       owner: document.getElementById('ghOwner').value.trim(),
       repo: document.getElementById('ghRepo').value.trim(),
       branch: document.getElementById('ghBranch').value.trim() || 'main',
-      path: document.getElementById('ghPath').value.trim() || 'books.js',
+      path: (document.getElementById('ghPath').value.trim() || 'books.js').replace(/^\/+/, ''),
       token: document.getElementById('ghToken').value.trim()
     };
+    document.getElementById('ghPath').value = s.path;
     localStorage.setItem(LS_GH_KEY, JSON.stringify(s));
-    document.getElementById('ghStatusMsg').textContent = '✅ GitHub அமைப்புகள் சேமிக்கப்பட்டன.';
+    setGhStatus('ok', '✅ GitHub அமைப்புகள் சேமிக்கப்பட்டன.');
     return s;
   }
 
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
-    let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
     return btoa(bin);
   }
+
   function base64ToUtf8(b64) {
     const bin = atob(b64.replace(/\s/g, ''));
     const bytes = new Uint8Array(bin.length);
@@ -1585,42 +1780,133 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
     return new TextDecoder().decode(bytes);
   }
 
+  function buildGhContentsUrl(s) {
+    const encodedPath = s.path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    return `https://api.github.com/repos/${encodeURIComponent(s.owner)}/${encodeURIComponent(s.repo)}/contents/${encodedPath}`;
+  }
+
+  function formatGhError(statusCode, msg) {
+    if (statusCode === 401) return 'Token தவறானது அல்லது காலாவதியாகிவிட்டது (401 Bad Credentials). புதிய Token உள்ளிடவும்.';
+    if (statusCode === 403) return 'இந்த Token-க்கு File-ஐ மாற்ற அனுமதி இல்லை (403). Token-ல் "repo" அல்லது "Contents: Read and Write" அனுமதி கொடுங்கள்.';
+    if (statusCode === 404) return `Repository (${document.getElementById('ghOwner').value}/${document.getElementById('ghRepo').value}), Branch அல்லது File Path கிடைக்கவில்லை (404).`;
+    if (statusCode === 409) return 'SHA பொருந்தவில்லை (409 Conflict). மீண்டும் முயற்சிக்கவும்.';
+    return msg || `HTTP ${statusCode}`;
+  }
+
   async function pullFromGitHub() {
     const s = saveGhSettings();
-    const status = document.getElementById('ghStatusMsg');
-    status.textContent = '⏳ GitHub-லிருந்து தரவு இறக்கப்படுகிறது...';
+    if (!s.owner || !s.repo) { alert('GitHub Username மற்றும் Repository Name உள்ளிடவும்!'); return; }
+    setGhStatus('info', '⏳ GitHub-லிருந்து தரவு இறக்கப்படுகிறது...');
+    const btn = document.getElementById('btnGhPull');
+    btn.disabled = true;
     try {
-      const headers = s.token ? { Authorization: `Bearer ${s.token}` } : {};
-      const res = await fetch(`https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}?ref=${s.branch}&t=${Date.now()}`, { headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      store = parseBooksJsText(base64ToUtf8(json.content));
+      const headers = { Accept: 'application/vnd.github+json' };
+      if (s.token) headers.Authorization = `Bearer ${s.token}`;
+      const apiUrl = buildGhContentsUrl(s);
+      const res = await fetch(`${apiUrl}?ref=${encodeURIComponent(s.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(formatGhError(res.status, json.message));
+
+      let jsText = '';
+      if (json.content) {
+        jsText = base64ToUtf8(json.content);
+      } else if (json.sha) {
+        // Fallback for files > 1MB
+        const blobRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(s.owner)}/${encodeURIComponent(s.repo)}/git/blobs/${json.sha}?t=${Date.now()}`, { headers, cache: 'no-store' });
+        const blobJson = await blobRes.json().catch(() => ({}));
+        if (!blobRes.ok) throw new Error(formatGhError(blobRes.status, blobJson.message));
+        jsText = base64ToUtf8(blobJson.content || '');
+      }
+
+      store = parseBooksJsText(jsText);
       normalizeStore(); saveStoreToLS(); refreshAllUI('GitHub Pull வெற்றி');
-      status.textContent = '✅ GitHub-லிருந்து books.js வெற்றிகரமாக ஏற்றப்பட்டது!';
+      setGhStatus('ok', `✅ GitHub-லிருந்து <b>${escapeHtml(s.path)}</b> வெற்றிகரமாக ஏற்றப்பட்டது! (${store.BOOKS.length} நூல்கள்)`);
       showToast('✅ GitHub-லிருந்து Pull செய்யப்பட்டது');
-    } catch (err) { status.textContent = '❌ பிழை: ' + err.message; }
+    } catch (err) {
+      setGhStatus('err', '❌ Pull பிழை: ' + escapeHtml(err.message));
+      showToast('❌ Pull தோல்வி');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function fetchLatestSha(apiUrl, branch, headers) {
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
+      headers,
+      cache: 'no-store'
+    });
+    if (getRes.status === 404) return null; // File might not exist yet
+    const getJson = await getRes.json().catch(() => ({}));
+    if (!getRes.ok) throw new Error(formatGhError(getRes.status, getJson.message));
+    return getJson.sha || null;
   }
 
   async function pushToGitHub() {
     const s = saveGhSettings();
-    const status = document.getElementById('ghStatusMsg');
+    if (!s.owner || !s.repo) { alert('GitHub Username மற்றும் Repository Name உள்ளிடவும்!'); return; }
     if (!s.token) { alert('GitHub-க்கு Push செய்ய Personal Access Token (PAT) அவசியம்!'); return; }
     if (!confirm('தற்போதைய ஸ்டாக் விவரங்களை GitHub books.js-ல் Update செய்யவா?')) return;
-    status.textContent = '⏳ GitHub-க்கு Push செய்யப்படுகிறது...';
+
+    setGhStatus('info', '⏳ GitHub-க்கு Push செய்யப்படுகிறது (சமீபத்திய SHA சரிபார்க்கப்படுகிறது)...');
+    const btn = document.getElementById('btnGhPush');
+    btn.disabled = true;
+
     try {
-      const apiUrl = `https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}`;
-      const headers = { Authorization: `Bearer ${s.token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
-      let sha;
-      const getRes = await fetch(`${apiUrl}?ref=${s.branch}`, { headers });
-      if (getRes.ok) sha = (await getRes.json()).sha;
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT', headers,
-        body: JSON.stringify({ message: `POS Stock Update (${new Date().toLocaleString('en-IN')})`, content: utf8ToBase64(generateBooksJsText()), branch: s.branch, ...(sha ? { sha } : {}) })
-      });
-      if (!putRes.ok) throw new Error((await putRes.json()).message || `HTTP ${putRes.status}`);
-      status.textContent = '✅ GitHub books.js வெற்றிகரமாக Update செய்யப்பட்டது!';
+      const apiUrl = buildGhContentsUrl(s);
+      const getHeaders = {
+        Authorization: `Bearer ${s.token}`,
+        Accept: 'application/vnd.github+json'
+      };
+      const putHeaders = {
+        ...getHeaders,
+        'Content-Type': 'application/json'
+      };
+
+      const encodedContent = utf8ToBase64(generateBooksJsText());
+      let sha = await fetchLatestSha(apiUrl, s.branch, getHeaders);
+
+      const doPut = async (currentSha) => {
+        return fetch(apiUrl, {
+          method: 'PUT',
+          headers: putHeaders,
+          cache: 'no-store',
+          body: JSON.stringify({
+            message: `POS Stock Update (${new Date().toLocaleString('en-IN')})`,
+            content: encodedContent,
+            branch: s.branch,
+            ...(currentSha ? { sha: currentSha } : {})
+          })
+        });
+      };
+
+      let putRes = await doPut(sha);
+
+      // Auto-retry once on 409 SHA conflict
+      if (putRes.status === 409) {
+        setGhStatus('info', '⏳ SHA Conflict — புதிய SHA எடுத்து மீண்டும் முயற்சிக்கிறது...');
+        sha = await fetchLatestSha(apiUrl, s.branch, getHeaders);
+        putRes = await doPut(sha);
+      }
+
+      const putJson = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) throw new Error(formatGhError(putRes.status, putJson.message));
+
+      const commitShort = putJson.commit && putJson.commit.sha ? putJson.commit.sha.slice(0, 7) : '';
+      const commitUrl = putJson.commit && putJson.commit.html_url ? putJson.commit.html_url : '';
+      const linkHtml = commitUrl ? ` <a href="${escapeHtml(commitUrl)}" target="_blank" style="color:inherit; text-decoration:underline;">Commit ${escapeHtml(commitShort)} பார் ↗</a>` : '';
+
+      setGhStatus('ok',
+        `✅ GitHub <b>${escapeHtml(s.path)}</b> வெற்றிகரமாக Update செய்யப்பட்டது!${linkHtml}<br/>` +
+        `<small>நேரம்: ${new Date().toLocaleTimeString('en-IN')} • குறிப்பு: உங்கள் இணையதளத்தில் (GitHub Pages) மாற்றம் தெரிய 1–2 நிமிடங்கள் ஆகலாம்.</small>`
+      );
       showToast('✅ GitHub-க்கு Push செய்யப்பட்டது!');
-    } catch (err) { status.textContent = '❌ Push பிழை: ' + err.message; }
+    } catch (err) {
+      setGhStatus('err', '❌ Push பிழை: ' + escapeHtml(err.message));
+      showToast('❌ Push தோல்வி');
+      alert('GitHub Push தோல்வி:\n' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function populateStoreConfigUI() {
