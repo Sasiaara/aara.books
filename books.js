@@ -95,64 +95,6 @@ const CATEGORIES = [
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
-    "id": "b_1798699401495",
-    "code": "V12",
-    "isbn": "",
-    "condition": "vintage",
-    "category": "translation",
-    "categories": [
-      "translation"
-    ],
-    "year": "1964",
-    "titleTa": "இங்கிலாந்தின் பொருளாதார வரலாறு - முதல் பகுதி",
-    "titleEn": "English Economic History - Part I",
-    "authorTa": "ஜார்ஜ் டபிள்யூ. சௌத்கேட்",
-    "authorEn": "George W. Southgate",
-    "translatorTa": "கே. எஸ். இராமசாமி",
-    "translatorEn": "K. S. Ramaswamy",
-    "price": 400,
-    "mrp": 400,
-    "stock": 1,
-    "condNoteTa": "பழைய நூல் (Vintage). அட்டையின் ஓரங்கள் மற்றும் முதுகுப் பகுதியில் தேய்மானம், சிறிய கிழிவுகள், ஸ்டிக்கர்கள் மற்றும் மங்கிய நூலக முத்திரைகள் உள்ளன. உட்பக்கங்கள் வயதால் சற்று மஞ்சள் நிறமாக இருந்தாலும், எழுத்துகள் தெளிவாகவும் முழுமையாகவும் உள்ளன.",
-    "condNoteEn": "Vintage copy. Cover edges and spine show wear, small tears, stickers, and faded library stamps. Interior pages have age-related yellowing but are complete and clearly readable.",
-    "descTa": "தமிழ்நாடு அரசின் தமிழ் வெளியீட்டுக் கழகத்தின் 35-ஆவது வெளியீடான (பிப்ரவரி 1964) அசல் முதல் பதிப்பு. அன்றைய தமிழக முதலமைச்சர் திரு. எம். பக்தவத்ஸலம் அவர்களின் அணிந்துரையுடன் வெளிவந்த அரிய வரலாற்று நூல்.",
-    "descEn": "Original February 1964 first edition (B.T.P. No. 35) published by the Bureau of Tamil Publications, Government of Tamil Nadu, featuring a foreword by then Chief Minister M. Bhaktavatsalam",
-    "color": "#8c2d19",
-    "image": "./images/b_1798699401495_1.jpg",
-    "images": [
-      "./images/b_1798699401495_1.jpg"
-    ]
-  },
-  {
-    "id": "b_1798693419687",
-    "code": "N31",
-    "isbn": "9789361107528",
-    "condition": "new",
-    "category": "translation",
-    "categories": [
-      "translation"
-    ],
-    "year": "",
-    "titleTa": "உன் கதை என் கதை",
-    "titleEn": "Un Kathai En Kathai",
-    "authorTa": "கோனி பால்மன்",
-    "authorEn": "Connie Palmen",
-    "translatorTa": "அரவிந்தன்",
-    "translatorEn": "D. I. Aravindan",
-    "price": 315,
-    "mrp": 350,
-    "stock": 1,
-    "condNoteTa": "",
-    "condNoteEn": "",
-    "descTa": "பதிப்பகம்: காலச்சுவடு பதிப்பகம்",
-    "descEn": "Publisher: Kalachuvadu Publications",
-    "color": "#8c2d19",
-    "image": "./images/b_1798693419687_1.jpg",
-    "images": [
-      "./images/b_1798693419687_1.jpg"
-    ]
-  },
-  {
     "id": "b_1766820660001",
     "condition": "vintage",
     "category": "vintage",
@@ -921,7 +863,7 @@ const BOOKS = [
     "translatorEn": "K. Mariyappan",
     "price": 234,
     "mrp": 260,
-    "stock": 1,
+    "stock": 0,
     "condNoteTa": "",
     "condNoteEn": "",
     "descTa": "டாக்டர் வி. சந்திரசேகர ராவின் ‘கருமிளகுக் கொடி’ தலித் வாழ்வை மாறுபட்ட பார்வைக் கோணத்தில், வித்தியாசமான முறையில் கூறும் நாவல்.\n\nதலித்துகள் தமக்கான விடுதலையைப்பெற எதிரிகளுடன் போராடுவதற்கு முன், குடும்ப அமைப்பிலுள்ள அதிகாரத்தையும் இறுக்கத்தையும் உடைத்தாக வேண்டிய நிர்ப்பந்தத்தைக் கவனப்படுத்தும் நாவல் இது.\n\nதமிழுக்குப் புதிய குரல்களை அறிமுகப்படுத்த வேண்டும் என்னும் முனைப்புடன் செயலாற்றிவரும் க. மாரியப்பன் இதைச் சிறந்த முறையில் தமிழில் தந்துள்ளார்.",
@@ -1961,6 +1903,7 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_081.jpg",
+    "stock": 0,
     "code": "N30"
   },
   {
@@ -1979,6 +1922,7 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_082.jpg",
+    "stock": 1,
     "code": "U26"
   },
   {
@@ -1997,6 +1941,7 @@ const BOOKS = [
     "descEn": "",
     "color": "#7c2d12",
     "image": "./images/book_083.jpg",
+    "stock": 1,
     "code": "U27"
   }
 ];
