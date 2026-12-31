@@ -819,10 +819,8 @@
       try {
         const prompt =
           'Search Google for the book with ISBN ' + isbn + ' (especially Indian / Tamil publishers like Kalachuvadu, Uyirmmai, Kizhakku, Nattrinai, NCBH, etc., and online bookstores). ' +
-          'Return ONLY a single valid JSON object (no markdown commentary) with these exact keys (use "" for unknown strings, 0 for unknown numbers):
-' +
-          '{"found":true,"titleTa":"","titleEn":"","authorTa":"","authorEn":"","translatorTa":"","translatorEn":"","publisherTa":"","publisherEn":"","year":"","mrp":0,"descTa":"","descEn":""}
-' +
+          'Return ONLY a single valid JSON object (no markdown commentary) with these exact keys (use "" for unknown strings, 0 for unknown numbers):\n' +
+          '{"found":true,"titleTa":"","titleEn":"","authorTa":"","authorEn":"","translatorTa":"","translatorEn":"","publisherTa":"","publisherEn":"","year":"","mrp":0,"descTa":"","descEn":""}\n' +
           'If no reliable match is found on Google Search, return {"found":false}. Keep descTa and descEn to 1 short sentence each.';
 
         const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
