@@ -95,6 +95,35 @@ const CATEGORIES = [
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
+    "id": "b_1798693419687",
+    "code": "N31",
+    "isbn": "9789361107528",
+    "condition": "new",
+    "category": "translation",
+    "categories": [
+      "translation"
+    ],
+    "year": "",
+    "titleTa": "உன் கதை என் கதை",
+    "titleEn": "Un Kathai En Kathai",
+    "authorTa": "கோனி பால்மன்",
+    "authorEn": "Connie Palmen",
+    "translatorTa": "அரவிந்தன்",
+    "translatorEn": "D. I. Aravindan",
+    "price": 315,
+    "mrp": 350,
+    "stock": 1,
+    "condNoteTa": "",
+    "condNoteEn": "",
+    "descTa": "பதிப்பகம்: காலச்சுவடு பதிப்பகம்",
+    "descEn": "Publisher: Kalachuvadu Publications",
+    "color": "#8c2d19",
+    "image": "./images/b_1798693419687_1.jpg",
+    "images": [
+      "./images/b_1798693419687_1.jpg"
+    ]
+  },
+  {
     "id": "b_1766820660001",
     "condition": "vintage",
     "category": "vintage",
