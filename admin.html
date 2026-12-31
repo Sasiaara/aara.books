@@ -75,6 +75,10 @@
     .isbn-status.ok { display: block; background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .isbn-status.warn { display: block; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
     .isbn-status.err { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .isbn-status a.isbn-g-link { display: inline-block; margin-left: 6px; padding: 3px 9px; background: #1d4ed8; color: #fff; border-radius: 6px; text-decoration: none; font-size: 0.78rem; font-weight: 700; vertical-align: middle; }
+    .ai-paste-box { margin-top: 10px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 8px 10px; }
+    .ai-paste-box summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: #0f766e; }
+    .ai-paste-box textarea { margin-top: 8px; font-size: 0.82rem; min-height: 78px; }
 
     .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .photo-card { width: 96px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px; background: #fff; text-align: center; }
@@ -180,10 +184,20 @@
               <input id="bIsbn" placeholder="ISBN-10 / ISBN-13 (உதா: 9788184930009)" style="flex:1;min-width:185px;font-family:monospace;font-weight:700;" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchBookByIsbn();}" />
               <button type="button" id="isbnScanBtn" class="btn btn-blue" onclick="toggleIsbnScanner()">📷 ஸ்கேன்</button>
               <button type="button" id="isbnFetchBtn" class="btn btn-green" onclick="fetchBookByIsbn()">🔍 விவரம் எடு</button>
+              <button type="button" class="btn btn-amber" onclick="searchIsbnOnGoogle()" title="Google-ல் இந்த ISBN எண்ணைத் தேடு">🌐 Google</button>
               <button type="button" class="btn btn-gray" onclick="clearIsbnBox()" title="ISBN அழி">✕</button>
             </div>
             <div id="isbnReader" class="isbn-reader-wrap"></div>
             <div id="isbnStatus" class="isbn-status"></div>
+            <details id="aiPasteDetails" class="ai-paste-box">
+              <summary>📋 Google Lens / AI விவரங்களைப் பேஸ்ட் செய்து நிரப்பு (Auto-Fill)</summary>
+              <textarea id="aiPasteInput" placeholder="Google Lens / AI Overview-லிருந்து காப்பி செய்த புத்தக விவரங்களை இங்கே பேஸ்ட் செய்யவும்..."></textarea>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                <button type="button" class="btn btn-green" style="padding:6px 11px;font-size:0.8rem;" onclick="parseAndFillFromAiText()">✨ விவரங்களை நிரப்பு</button>
+                <button type="button" class="btn btn-gray" style="padding:6px 11px;font-size:0.8rem;" onclick="document.getElementById('aiPasteInput').value=''">அழி</button>
+              </div>
+              <small style="display:block;color:#64748b;margin-top:4px;">உதா: Title, Author, Translator, Publisher, ISBN, Price (₹) ஆகியவற்றை தானாகப் பிரித்து ஃபார்மில் நிரப்பும்.</small>
+            </details>
             <small style="display:block;color:#475569;margin-top:6px;">புத்தகத்தின் பின் அட்டை பார் கோடை ஸ்கேன் செய்தால், Google Books / Open Library-ல் உள்ள பெயர், ஆசிரியர், ஆண்டு & அட்டைப்படம் தானாக நிரம்பும்.</small>
           </div>
 
@@ -508,7 +522,7 @@
       return String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
     }
 
-    function setIsbnStatus(msg, type) {
+    function setIsbnStatus(msg, type, isHtml) {
       const el = document.getElementById('isbnStatus');
       if (!el) return;
       if (!msg) {
@@ -517,8 +531,126 @@
         el.textContent = '';
         return;
       }
-      el.textContent = msg;
+      if (isHtml) el.innerHTML = msg;
+      else el.textContent = msg;
       el.className = 'isbn-status ' + (type || 'info');
+    }
+
+    function searchIsbnOnGoogle() {
+      const isbn = cleanIsbn(document.getElementById('bIsbn').value);
+      if (!isbn) {
+        showToast('முதலில் ISBN எண்ணை உள்ளிடவும் அல்லது ஸ்கேன் செய்யவும்!');
+        document.getElementById('bIsbn').focus();
+        return;
+      }
+      document.getElementById('bIsbn').value = isbn;
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(isbn + ' book'), '_blank', 'noopener');
+    }
+
+    function splitTaEn(val) {
+      const raw = String(val || '').replace(/^[•\-*\s]+/, '').trim();
+      const parenMatch = raw.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+      const hasTamil = function (s) { return /[\u0B80-\u0BFF]/.test(s); };
+      if (parenMatch) {
+        const a = parenMatch[1].trim();
+        const b = parenMatch[2].trim();
+        if (hasTamil(a) && !hasTamil(b)) return { ta: a, en: b };
+        if (hasTamil(b) && !hasTamil(a)) return { ta: b, en: a };
+        return { ta: a, en: b };
+      }
+      if (hasTamil(raw)) return { ta: raw, en: '' };
+      return { ta: '', en: raw };
+    }
+
+    function parseAndFillFromAiText() {
+      const raw = (document.getElementById('aiPasteInput').value || '').trim();
+      if (!raw) {
+        showToast('முதலில் Google Lens / AI விவரங்களைப் பேஸ்ட் செய்யவும்!');
+        return;
+      }
+
+      const filled = [];
+      const setIfEmpty = function (id, val, label) {
+        const el = document.getElementById(id);
+        if (!el || !val) return;
+        if (!String(el.value || '').trim()) {
+          el.value = String(val).trim();
+          if (label && filled.indexOf(label) === -1) filled.push(label);
+        }
+      };
+
+      // 1) Title detection (Google AI Overview "belongs to X (Y)" or "Title: X")
+      const belongsMatch = raw.match(/belongs\s+to\s+([^,\n]+?)(?:,\s*a\s+|,\s*an\s+|\.|\n|$)/i);
+      const titleLineMatch = raw.match(/(?:^|\n)\s*[•\-*]*\s*(?:title|book(?:\s+name)?|புத்தகப்?\s*பெயர்|தலைப்பு)\s*[:\-]\s*(.+)/i);
+      const titleRaw = titleLineMatch ? titleLineMatch[1] : (belongsMatch ? belongsMatch[1] : '');
+      if (titleRaw) {
+        const t = splitTaEn(titleRaw);
+        if (t.ta) setIfEmpty('bTitleTa', t.ta, 'தமிழ் பெயர்');
+        if (t.en) setIfEmpty('bTitleEn', t.en, 'English Title');
+        if (t.ta && !t.en) setIfEmpty('bTitleEn', t.ta, 'English Title');
+        if (t.en && !t.ta) setIfEmpty('bTitleTa', t.en, 'தமிழ் பெயர்');
+      }
+
+      // 2) Author
+      const authorMatch = raw.match(/(?:^|\n)\s*[•\-*]*\s*(?:author|ஆசிரியர்)\s*[:\-]\s*(.+)/i);
+      if (authorMatch) {
+        const a = splitTaEn(authorMatch[1]);
+        if (a.ta) setIfEmpty('bAuthorTa', a.ta, 'ஆசிரியர்');
+        if (a.en) setIfEmpty('bAuthorEn', a.en, 'Author');
+        if (a.ta && !a.en) setIfEmpty('bAuthorEn', a.ta, 'Author');
+        if (a.en && !a.ta) setIfEmpty('bAuthorTa', a.en, 'ஆசிரியர்');
+      }
+
+      // 3) Translator
+      const transMatch = raw.match(/(?:^|\n)\s*[•\-*]*\s*(?:translator|translated\s+by|மொழிபெயர்ப்பாளர்|மொழிபெயர்ப்பு)\s*[:\-]\s*(.+)/i);
+      if (transMatch) {
+        const tr = splitTaEn(transMatch[1]);
+        if (selectedBookCats.indexOf('translation') === -1 && categoriesList.some(function (c) { return c.key === 'translation'; })) {
+          selectedBookCats.push('translation');
+          renderCatPicker();
+        }
+        if (tr.ta) setIfEmpty('bTranslatorTa', tr.ta, 'மொழிபெயர்ப்பாளர்');
+        if (tr.en) setIfEmpty('bTranslatorEn', tr.en, 'Translator');
+        if (tr.ta && !tr.en) setIfEmpty('bTranslatorEn', tr.ta, 'Translator');
+        if (tr.en && !tr.ta) setIfEmpty('bTranslatorTa', tr.en, 'மொழிபெயர்ப்பாளர்');
+        updateTranslatorVisibility();
+      }
+
+      // 4) ISBN
+      const isbnMatch = raw.match(/ISBN(?:\s*-?\s*1[03])?\s*[:\-]?\s*([0-9Xx\-\s]{10,20})/i);
+      if (isbnMatch) {
+        const cleaned = cleanIsbn(isbnMatch[1]);
+        if (cleaned.length === 10 || cleaned.length === 13) {
+          setIfEmpty('bIsbn', cleaned, 'ISBN');
+        }
+      }
+
+      // 5) Price / MRP
+      const priceMatch = raw.match(/(?:listed\s*price|mrp|price|விலை)\s*[:\-]?\s*(?:₹|rs\.?|inr)?\s*(\d{2,5})/i);
+      if (priceMatch) {
+        setIfEmpty('bMrp', priceMatch[1], 'MRP');
+      }
+
+      // 6) Year
+      const yearLineMatch = raw.match(/(?:year|published|edition|பதிப்பு|ஆண்டு)\s*[:\-]?\s*[^\n]{0,20}\b(1[5-9]\d{2}|20\d{2})\b/i);
+      if (yearLineMatch) {
+        setIfEmpty('bYear', yearLineMatch[1], 'ஆண்டு');
+      }
+
+      // 7) Publisher / extra info into description if empty
+      const pubMatch = raw.match(/(?:^|\n)\s*[•\-*]*\s*(?:publisher|பதிப்பகம்)\s*[:\-]\s*(.+)/i);
+      if (pubMatch) {
+        const p = splitTaEn(pubMatch[1]);
+        if (p.ta) setIfEmpty('bDescTa', 'பதிப்பகம்: ' + p.ta, 'விளக்கம்');
+        if (p.en) setIfEmpty('bDescEn', 'Publisher: ' + p.en, 'Description');
+      }
+
+      if (filled.length > 0) {
+        setIsbnStatus('✅ பேஸ்ட் செய்த விவரங்களிலிருந்து நிரப்பப்பட்டவை: ' + filled.join(', ') + '. விலை, ஸ்டாக் & வகைகளைச் சரிபார்க்கவும்.', 'ok');
+        showToast('✨ ' + filled.length + ' விவரங்கள் நிரப்பப்பட்டன!');
+      } else {
+        setIsbnStatus('ℹ️ பேஸ்ட் செய்த உரையில் Title/Author போன்ற வடிவத்தைக் கண்டறிய முடியவில்லை. நீங்களே சரிபார்த்து நிரப்பவும்.', 'warn');
+      }
     }
 
     function clearIsbnBox() {
@@ -697,7 +829,16 @@
           setIsbnStatus('✅ ' + found.source + '-லிருந்து விவரங்கள் நிரப்பப்பட்டன!' + extra + ' தமிழ் பெயர், விலை, ஸ்டாக் & வகைகளை மட்டும் சரிபார்க்கவும்.', 'ok');
           showToast('புத்தக விவரங்கள் தானாக நிரப்பப்பட்டன!');
         } else {
-          setIsbnStatus('ℹ️ இந்த ISBN (' + isbn + ') விவரம் ஆன்லைனில் கிடைக்கவில்லை. நீங்களே கீழே டைப் செய்து சேமிக்கலாம் (ISBN எண் சேமிக்கப்படும்).', 'warn');
+          const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(isbn + ' book');
+          setIsbnStatus(
+            'ℹ️ இந்த ISBN (' + esc(isbn) + ') API-ல் கிடைக்கவில்லை. ' +
+            '<a class="isbn-g-link" href="' + gUrl + '" target="_blank" rel="noopener">🌐 Google-ல் தேடு</a> ' +
+            '<br/><small>Google-ல் வரும் விவரங்களைக் காப்பி செய்து கீழே உள்ள <b>"Google Lens / AI விவரங்களைப் பேஸ்ட் செய்து நிரப்பு"</b> பெட்டியில் பேஸ்ட் செய்யவும்.</small>',
+            'warn',
+            true
+          );
+          const aiBox = document.getElementById('aiPasteDetails');
+          if (aiBox) aiBox.open = true;
         }
       } finally {
         if (fetchBtn) fetchBtn.disabled = false;
