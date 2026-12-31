@@ -163,6 +163,40 @@
       <div id="ghStatusTop" class="gh-status"></div>
     </div>
 
+    <!-- GEMINI API + GOOGLE SEARCH SETTINGS -->
+    <div class="card">
+      <details id="geminiSettingsBox">
+        <summary style="cursor:pointer;font-weight:700;color:#0369a1;font-size:0.95rem;">🤖 Gemini AI + Google Search அமைப்புகள் (தமிழ் ISBN விவரங்கள் தானாக எடுக்க)</summary>
+        <div style="margin-top:12px;">
+          <div class="grid2" style="margin-bottom:0;">
+            <div class="fg">
+              <label>Google AI Studio API Key</label>
+              <input type="password" id="geminiApiKey" placeholder="AIza..." />
+              <small style="color:#64748b;">இந்த Key உங்கள் போன்/பிரவுசரில் மட்டுமே சேமிக்கப்படும்; <b>books.js</b> கோப்பில் சேராது.</small>
+            </div>
+            <div class="fg">
+              <label>Gemini Model</label>
+              <select id="geminiModel">
+                <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (வேகமானது &amp; சிக்கனமானது)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (துல்லியமானது)</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+              </select>
+            </div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;">
+            <input type="checkbox" id="geminiAutoFallback" checked style="width:auto;accent-color:#0284c7;" />
+            <span>Google Books / Open Library-ல் கிடைக்காவிட்டால் தானாகவே <b>Gemini + Google Search</b> மூலம் தேடு</span>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue" onclick="saveGeminiSettings()">💾 Gemini Key சேமி</button>
+            <button type="button" class="btn btn-red" onclick="clearGeminiKey()">🗑️ Key நீக்கு</button>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn btn-gray">🔑 API Key பெற</a>
+          </div>
+        </div>
+      </details>
+      <div id="geminiStatusTop" class="gh-status"></div>
+    </div>
+
     <div class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('books')">📚 புத்தகங்கள் & தனி லிங்க்</button>
       <button type="button" class="tab-btn" onclick="switchTab('combos')">🎁 FB காம்போ லிங்க் (3, 4+ புத்தகங்கள்)</button>
@@ -184,6 +218,7 @@
               <input id="bIsbn" placeholder="ISBN-10 / ISBN-13 (உதா: 9788184930009)" style="flex:1;min-width:185px;font-family:monospace;font-weight:700;" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchBookByIsbn();}" />
               <button type="button" id="isbnScanBtn" class="btn btn-blue" onclick="toggleIsbnScanner()">📷 ஸ்கேன்</button>
               <button type="button" id="isbnFetchBtn" class="btn btn-green" onclick="fetchBookByIsbn()">🔍 விவரம் எடு</button>
+              <button type="button" id="isbnAiBtn" class="btn btn-primary" onclick="fetchBookWithGemini(true)" title="Gemini AI + Google Search மூலம் இணையத்தில் தேடி நிரப்பு">🤖 AI தேடு</button>
               <button type="button" class="btn btn-amber" onclick="searchIsbnOnGoogle()" title="Google-ல் இந்த ISBN எண்ணைத் தேடு">🌐 Google</button>
               <button type="button" class="btn btn-gray" onclick="clearIsbnBox()" title="ISBN அழி">✕</button>
             </div>
@@ -456,6 +491,7 @@
   <script>
     const DRAFT_KEY = 'aara_books_admin_draft_v2';
     const GH_KEY = 'aara_gh_direct_settings_v1';
+    const GEMINI_KEY = 'aara_gemini_isbn_settings_v1';
     const DEFAULT_CATS = [
       { key: 'novel', ta: 'நாவல் & இலக்கியம்', en: 'Novel & Literature' },
       { key: 'shortstories', ta: 'சிறுகதைகள்', en: 'Short Stories' },
@@ -653,6 +689,204 @@
       }
     }
 
+    // ---------- GEMINI AI + GOOGLE SEARCH GROUNDING ----------
+    function setGeminiStatus(msg, type) {
+      const el = document.getElementById('geminiStatusTop');
+      if (!el) return;
+      if (!msg) { el.style.display = 'none'; el.className = 'gh-status'; el.textContent = ''; return; }
+      el.textContent = msg;
+      el.className = 'gh-status ' + (type || 'info');
+    }
+
+    function loadGeminiSettings() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(GEMINI_KEY) || '{}'); } catch (e) {}
+      if (saved.apiKey) document.getElementById('geminiApiKey').value = saved.apiKey;
+      if (saved.model) document.getElementById('geminiModel').value = saved.model;
+      if (typeof saved.autoFallback === 'boolean') {
+        document.getElementById('geminiAutoFallback').checked = saved.autoFallback;
+      }
+      if (!saved.apiKey) {
+        document.getElementById('geminiSettingsBox').open = false;
+      }
+    }
+
+    function getGeminiSettingsFromUI() {
+      return {
+        apiKey: (document.getElementById('geminiApiKey').value || '').trim(),
+        model: (document.getElementById('geminiModel').value || 'gemini-3.5-flash-lite').trim(),
+        autoFallback: document.getElementById('geminiAutoFallback').checked
+      };
+    }
+
+    function saveGeminiSettings() {
+      const data = getGeminiSettingsFromUI();
+      if (!data.apiKey) {
+        setGeminiStatus('Google AI Studio API Key-ஐ உள்ளிடவும்.', 'error');
+        return;
+      }
+      localStorage.setItem(GEMINI_KEY, JSON.stringify(data));
+      document.getElementById('geminiSettingsBox').open = false;
+      setGeminiStatus('✅ Gemini API Key உங்கள் பிரவுசரில் சேமிக்கப்பட்டது.', 'success');
+      showToast('Gemini Key சேமிக்கப்பட்டது!');
+    }
+
+    function clearGeminiKey() {
+      if (!confirm('சேமித்த Gemini API Key-ஐ நீக்கவா?')) return;
+      document.getElementById('geminiApiKey').value = '';
+      localStorage.removeItem(GEMINI_KEY);
+      setGeminiStatus('Gemini API Key நீக்கப்பட்டது.', 'info');
+    }
+
+    function extractJsonFromText(text) {
+      const raw = String(text || '').trim();
+      const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const candidate = fenced ? fenced[1].trim() : raw;
+      try { return JSON.parse(candidate); } catch (e) {}
+      const brace = candidate.match(/\{[\s\S]*\}/);
+      if (brace) {
+        try { return JSON.parse(brace[0]); } catch (e) {}
+      }
+      return null;
+    }
+
+    function applyGeminiBookJson(data, sourceLabel) {
+      const filled = [];
+      const setIfEmpty = function (id, val, label) {
+        const el = document.getElementById(id);
+        if (!el || val === null || val === undefined) return;
+        const cleanVal = String(val).trim();
+        if (!cleanVal) return;
+        if (!String(el.value || '').trim()) {
+          el.value = cleanVal;
+          if (label && filled.indexOf(label) === -1) filled.push(label);
+        }
+      };
+
+      setIfEmpty('bTitleTa', data.titleTa || data.titleEn, 'தமிழ் பெயர்');
+      setIfEmpty('bTitleEn', data.titleEn || data.titleTa, 'English Title');
+      setIfEmpty('bAuthorTa', data.authorTa || data.authorEn, 'ஆசிரியர்');
+      setIfEmpty('bAuthorEn', data.authorEn || data.authorTa, 'Author');
+
+      if (data.translatorTa || data.translatorEn) {
+        if (selectedBookCats.indexOf('translation') === -1 && categoriesList.some(function (c) { return c.key === 'translation'; })) {
+          selectedBookCats.push('translation');
+          renderCatPicker();
+        }
+        setIfEmpty('bTranslatorTa', data.translatorTa || data.translatorEn, 'மொழிபெயர்ப்பாளர்');
+        setIfEmpty('bTranslatorEn', data.translatorEn || data.translatorTa, 'Translator');
+        updateTranslatorVisibility();
+      }
+
+      if (data.year) setIfEmpty('bYear', extractYear(data.year) || data.year, 'ஆண்டு');
+      if (data.mrp && Number(data.mrp) > 0) setIfEmpty('bMrp', Math.round(Number(data.mrp)), 'MRP');
+
+      const descTaParts = [];
+      if (data.descTa) descTaParts.push(String(data.descTa).trim());
+      if (data.publisherTa) descTaParts.push('பதிப்பகம்: ' + String(data.publisherTa).trim());
+      if (descTaParts.length > 0) setIfEmpty('bDescTa', descTaParts.join(' | '), 'விளக்கம்');
+
+      const descEnParts = [];
+      if (data.descEn) descEnParts.push(String(data.descEn).trim());
+      if (data.publisherEn) descEnParts.push('Publisher: ' + String(data.publisherEn).trim());
+      if (descEnParts.length > 0) setIfEmpty('bDescEn', descEnParts.join(' | '), 'Description');
+
+      return filled;
+    }
+
+    async function fetchBookWithGemini(manualClick) {
+      const isbn = cleanIsbn(document.getElementById('bIsbn').value);
+      if (isbn.length !== 10 && isbn.length !== 13) {
+        setIsbnStatus('சரியான 10 அல்லது 13 இலக்க ISBN எண்ணை உள்ளிடவும்.', 'warn');
+        return false;
+      }
+
+      const settings = getGeminiSettingsFromUI();
+      if (!settings.apiKey) {
+        if (manualClick) {
+          document.getElementById('geminiSettingsBox').open = true;
+          setGeminiStatus('முதலில் Google AI Studio API Key-ஐ உள்ளிட்டு சேமிக்கவும்.', 'error');
+          setIsbnStatus('🔑 முதலில் மேலே உள்ள "Gemini AI + Google Search அமைப்புகள்" பெட்டியில் API Key-ஐ சேமிக்கவும்.', 'warn');
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+        return false;
+      }
+
+      const aiBtn = document.getElementById('isbnAiBtn');
+      if (aiBtn) aiBtn.disabled = true;
+      setIsbnStatus('🤖 Gemini AI + Google Search மூலம் ISBN (' + isbn + ') விவரங்களைத் தேடுகிறது...', 'info');
+
+      try {
+        const prompt =
+          'Search Google for the book with ISBN ' + isbn + ' (especially Indian / Tamil publishers like Kalachuvadu, Uyirmmai, Kizhakku, Nattrinai, NCBH, etc., and online bookstores). ' +
+          'Return ONLY a single valid JSON object (no markdown commentary) with these exact keys (use "" for unknown strings, 0 for unknown numbers):
+' +
+          '{"found":true,"titleTa":"","titleEn":"","authorTa":"","authorEn":"","translatorTa":"","translatorEn":"","publisherTa":"","publisherEn":"","year":"","mrp":0,"descTa":"","descEn":""}
+' +
+          'If no reliable match is found on Google Search, return {"found":false}. Keep descTa and descEn to 1 short sentence each.';
+
+        const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+          encodeURIComponent(settings.model) + ':generateContent?key=' + encodeURIComponent(settings.apiKey);
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }]
+          })
+        });
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(function () { return {}; });
+          const msg = (errJson.error && errJson.error.message) || ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+
+        const result = await res.json();
+        const candidate = result.candidates && result.candidates[0];
+        const parts = (candidate && candidate.content && candidate.content.parts) || [];
+        const fullText = parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+        const parsed = extractJsonFromText(fullText);
+
+        if (parsed && parsed.found !== false && (parsed.titleTa || parsed.titleEn || parsed.authorTa || parsed.authorEn)) {
+          const filled = applyGeminiBookJson(parsed, 'Gemini + Google Search');
+          const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(isbn + ' book');
+          setIsbnStatus(
+            '✅ Gemini + Google Search மூலம் நிரப்பப்பட்டவை: ' + esc(filled.join(', ') || 'ஏற்கனவே நிரம்பியிருந்தது') +
+            ' <a class="isbn-g-link" href="' + gUrl + '" target="_blank" rel="noopener">🌐 சரிபார்</a>' +
+            '<br/><small>விலை, ஸ்டாக், நிலை குறிப்பு & வகைகளைச் சரிபார்த்து சேமிக்கவும்.</small>',
+            'ok',
+            true
+          );
+          showToast('🤖 Gemini AI விவரங்களை நிரப்பியது!');
+          return true;
+        }
+
+        const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(isbn + ' book');
+        setIsbnStatus(
+          'ℹ️ Gemini + Google Search-லும் இந்த ISBN (' + esc(isbn) + ') விவரம் கிடைக்கவில்லை. ' +
+          '<a class="isbn-g-link" href="' + gUrl + '" target="_blank" rel="noopener">🌐 Google-ல் தேடு</a>',
+          'warn',
+          true
+        );
+        const aiBox = document.getElementById('aiPasteDetails');
+        if (aiBox) aiBox.open = true;
+        return false;
+      } catch (err) {
+        const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(isbn + ' book');
+        setIsbnStatus(
+          '❌ Gemini API பிழை: ' + esc(err.message) + ' ' +
+          '<a class="isbn-g-link" href="' + gUrl + '" target="_blank" rel="noopener">🌐 Google-ல் தேடு</a>',
+          'err',
+          true
+        );
+        return false;
+      } finally {
+        if (aiBtn) aiBtn.disabled = false;
+      }
+    }
+
     function clearIsbnBox() {
       stopIsbnScanner();
       document.getElementById('bIsbn').value = '';
@@ -829,16 +1063,21 @@
           setIsbnStatus('✅ ' + found.source + '-லிருந்து விவரங்கள் நிரப்பப்பட்டன!' + extra + ' தமிழ் பெயர், விலை, ஸ்டாக் & வகைகளை மட்டும் சரிபார்க்கவும்.', 'ok');
           showToast('புத்தக விவரங்கள் தானாக நிரப்பப்பட்டன!');
         } else {
-          const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(isbn + ' book');
-          setIsbnStatus(
-            'ℹ️ இந்த ISBN (' + esc(isbn) + ') API-ல் கிடைக்கவில்லை. ' +
-            '<a class="isbn-g-link" href="' + gUrl + '" target="_blank" rel="noopener">🌐 Google-ல் தேடு</a> ' +
-            '<br/><small>Google-ல் வரும் விவரங்களைக் காப்பி செய்து கீழே உள்ள <b>"Google Lens / AI விவரங்களைப் பேஸ்ட் செய்து நிரப்பு"</b> பெட்டியில் பேஸ்ட் செய்யவும்.</small>',
-            'warn',
-            true
-          );
-          const aiBox = document.getElementById('aiPasteDetails');
-          if (aiBox) aiBox.open = true;
+          const gSettings = getGeminiSettingsFromUI();
+          if (gSettings.apiKey && gSettings.autoFallback) {
+            await fetchBookWithGemini(false);
+          } else {
+            const gUrl = 'https://www.google.com/search?q=' + encodeURIComponent(isbn + ' book');
+            setIsbnStatus(
+              'ℹ️ இந்த ISBN (' + esc(isbn) + ') API-ல் கிடைக்கவில்லை. ' +
+              '<a class="isbn-g-link" href="' + gUrl + '" target="_blank" rel="noopener">🌐 Google-ல் தேடு</a> ' +
+              '<br/><small>🤖 Gemini API Key சேமித்தால் தானாகத் தேடும்; அல்லது Google-ல் வரும் விவரங்களைக் காப்பி செய்து கீழே பேஸ்ட் செய்யவும்.</small>',
+              'warn',
+              true
+            );
+            const aiBox = document.getElementById('aiPasteDetails');
+            if (aiBox) aiBox.open = true;
+          }
         }
       } finally {
         if (fetchBtn) fetchBtn.disabled = false;
@@ -2161,6 +2400,7 @@
     document.body.inert = true;
     loadDraft().then(function () {
       loadGhSettings();
+      loadGeminiSettings();
       loadSettingsUI();
       renderCatPicker();
       renderCategoriesTab();
