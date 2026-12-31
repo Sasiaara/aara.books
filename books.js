@@ -95,6 +95,35 @@ const CATEGORIES = [
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
+    "id": "b_1798699401495",
+    "code": "V12",
+    "isbn": "",
+    "condition": "vintage",
+    "category": "translation",
+    "categories": [
+      "translation"
+    ],
+    "year": "1964",
+    "titleTa": "இங்கிலாந்தின் பொருளாதார வரலாறு - முதல் பகுதி",
+    "titleEn": "English Economic History - Part I",
+    "authorTa": "ஜார்ஜ் டபிள்யூ. சௌத்கேட்",
+    "authorEn": "George W. Southgate",
+    "translatorTa": "கே. எஸ். இராமசாமி",
+    "translatorEn": "K. S. Ramaswamy",
+    "price": 400,
+    "mrp": 400,
+    "stock": 1,
+    "condNoteTa": "பழைய நூல் (Vintage). அட்டையின் ஓரங்கள் மற்றும் முதுகுப் பகுதியில் தேய்மானம், சிறிய கிழிவுகள், ஸ்டிக்கர்கள் மற்றும் மங்கிய நூலக முத்திரைகள் உள்ளன. உட்பக்கங்கள் வயதால் சற்று மஞ்சள் நிறமாக இருந்தாலும், எழுத்துகள் தெளிவாகவும் முழுமையாகவும் உள்ளன.",
+    "condNoteEn": "Vintage copy. Cover edges and spine show wear, small tears, stickers, and faded library stamps. Interior pages have age-related yellowing but are complete and clearly readable.",
+    "descTa": "தமிழ்நாடு அரசின் தமிழ் வெளியீட்டுக் கழகத்தின் 35-ஆவது வெளியீடான (பிப்ரவரி 1964) அசல் முதல் பதிப்பு. அன்றைய தமிழக முதலமைச்சர் திரு. எம். பக்தவத்ஸலம் அவர்களின் அணிந்துரையுடன் வெளிவந்த அரிய வரலாற்று நூல்.",
+    "descEn": "Original February 1964 first edition (B.T.P. No. 35) published by the Bureau of Tamil Publications, Government of Tamil Nadu, featuring a foreword by then Chief Minister M. Bhaktavatsalam",
+    "color": "#8c2d19",
+    "image": "./images/b_1798699401495_1.jpg",
+    "images": [
+      "./images/b_1798699401495_1.jpg"
+    ]
+  },
+  {
     "id": "b_1798693419687",
     "code": "N31",
     "isbn": "9789361107528",
