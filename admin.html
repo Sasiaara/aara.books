@@ -1,3 +1,6 @@
+இதோ முழு **`admin.html`** கோப்பு தனியாகக் கொடுக்கப்பட்டுள்ளது. இதை அப்படியே Copy செய்து உங்கள் `admin.html` கோப்பில் Paste செய்து சேமிக்கவும்:
+
+```html
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -233,7 +236,7 @@
               </div>
               <small style="display:block;color:#64748b;margin-top:4px;">உதா: Title, Author, Translator, Publisher, ISBN, Price (₹) ஆகியவற்றை தானாகப் பிரித்து ஃபார்மில் நிரப்பும்.</small>
             </details>
-            <small style="display:block;color:#475569;margin-top:6px;">புத்தகத்தின் பின் அட்டை பார் கோடை ஸ்கேன் செய்தால், Google Books / Open Library-ல் உள்ள பெயர், ஆசிரியர், ஆண்டு & அட்டைப்படம் தானாக நிரம்பும்.</small>
+            <small style="display:block;color:#475569;margin-top:6px;">புத்தகத்தின் பின் அட்டை பார் கோடை ஸ்கேன் செய்தால், Google Books / Open Library-ல் உள்ள பெயர், ஆசிரியர், பதிப்பகம், ஆண்டு & அட்டைப்படம் தானாக நிரம்பும்.</small>
           </div>
 
           <div class="grid4">
@@ -294,6 +297,11 @@
           </div>
 
           <div class="grid2">
+            <div class="fg"><label>🏢 பதிப்பகம் (தமிழ்)</label><input id="bPublisherTa" placeholder="உதா: காலச்சுவடு பதிப்பகம்" /></div>
+            <div class="fg"><label>🏢 Publisher (English)</label><input id="bPublisherEn" placeholder="e.g. Kalachuvadu Publications" /></div>
+          </div>
+
+          <div class="grid2">
             <div class="fg"><label>விற்பனை விலை (₹) *</label><input type="number" id="bPrice" required min="1" /></div>
             <div class="fg"><label>அசல் விலை / MRP (₹)</label><input type="number" id="bMrp" min="0" /></div>
             <div class="fg"><label>நிலை குறிப்பு (தமிழ்)</label><input id="bNoteTa" placeholder="உதா: நல்ல நிலையில் உள்ளது" /></div>
@@ -340,7 +348,7 @@
           </div>
         </div>
 
-        <div class="fg"><input id="adminBookSearch" placeholder="🔍 Code (u2, v1, n1), ISBN அல்லது புத்தகப் பெயர் தேட..." oninput="renderList()" /></div>
+        <div class="fg"><input id="adminBookSearch" placeholder="🔍 Code (u2, v1, n1), ISBN, பதிப்பகம், ஆசிரியர் அல்லது புத்தகப் பெயர் தேட..." oninput="renderList()" /></div>
         <div id="bookList"></div>
       </div>
     </div>
@@ -615,7 +623,7 @@
         }
       };
 
-      // 1) Title detection (Google AI Overview "belongs to X (Y)" or "Title: X")
+      // 1) Title detection
       const belongsMatch = raw.match(/belongs\s+to\s+([^,\n]+?)(?:,\s*a\s+|,\s*an\s+|\.|\n|$)/i);
       const titleLineMatch = raw.match(/(?:^|\n)\s*[•\-*]*\s*(?:title|book(?:\s+name)?|புத்தகப்?\s*பெயர்|தலைப்பு)\s*[:\-]\s*(.+)/i);
       const titleRaw = titleLineMatch ? titleLineMatch[1] : (belongsMatch ? belongsMatch[1] : '');
@@ -673,12 +681,14 @@
         setIfEmpty('bYear', yearLineMatch[1], 'ஆண்டு');
       }
 
-      // 7) Publisher / extra info into description if empty
+      // 7) Publisher directly into Publisher inputs
       const pubMatch = raw.match(/(?:^|\n)\s*[•\-*]*\s*(?:publisher|பதிப்பகம்)\s*[:\-]\s*(.+)/i);
       if (pubMatch) {
         const p = splitTaEn(pubMatch[1]);
-        if (p.ta) setIfEmpty('bDescTa', 'பதிப்பகம்: ' + p.ta, 'விளக்கம்');
-        if (p.en) setIfEmpty('bDescEn', 'Publisher: ' + p.en, 'Description');
+        if (p.ta) setIfEmpty('bPublisherTa', p.ta, 'பதிப்பகம்');
+        if (p.en) setIfEmpty('bPublisherEn', p.en, 'Publisher');
+        if (p.ta && !p.en) setIfEmpty('bPublisherEn', p.ta, 'Publisher');
+        if (p.en && !p.ta) setIfEmpty('bPublisherTa', p.en, 'பதிப்பகம்');
       }
 
       if (filled.length > 0) {
@@ -778,18 +788,15 @@
         updateTranslatorVisibility();
       }
 
+      if (data.publisherTa || data.publisherEn) {
+        setIfEmpty('bPublisherTa', data.publisherTa || data.publisherEn, 'பதிப்பகம்');
+        setIfEmpty('bPublisherEn', data.publisherEn || data.publisherTa, 'Publisher');
+      }
+
       if (data.year) setIfEmpty('bYear', extractYear(data.year) || data.year, 'ஆண்டு');
       if (data.mrp && Number(data.mrp) > 0) setIfEmpty('bMrp', Math.round(Number(data.mrp)), 'MRP');
-
-      const descTaParts = [];
-      if (data.descTa) descTaParts.push(String(data.descTa).trim());
-      if (data.publisherTa) descTaParts.push('பதிப்பகம்: ' + String(data.publisherTa).trim());
-      if (descTaParts.length > 0) setIfEmpty('bDescTa', descTaParts.join(' | '), 'விளக்கம்');
-
-      const descEnParts = [];
-      if (data.descEn) descEnParts.push(String(data.descEn).trim());
-      if (data.publisherEn) descEnParts.push('Publisher: ' + String(data.publisherEn).trim());
-      if (descEnParts.length > 0) setIfEmpty('bDescEn', descEnParts.join(' | '), 'Description');
+      if (data.descTa) setIfEmpty('bDescTa', data.descTa, 'விளக்கம்');
+      if (data.descEn) setIfEmpty('bDescEn', data.descEn, 'Description');
 
       return filled;
     }
@@ -971,6 +978,14 @@
           document.getElementById('bAuthorTa').value = data.authors;
         }
       }
+      if (data.publisher) {
+        if (!document.getElementById('bPublisherEn').value.trim()) {
+          document.getElementById('bPublisherEn').value = data.publisher;
+        }
+        if (!document.getElementById('bPublisherTa').value.trim()) {
+          document.getElementById('bPublisherTa').value = data.publisher;
+        }
+      }
       if (data.year && !document.getElementById('bYear').value.trim()) {
         document.getElementById('bYear').value = data.year;
       }
@@ -995,7 +1010,6 @@
         return;
       }
 
-      // 1) Local booksList duplicate check
       const existing = booksList.find(function (b) {
         return b.id !== editId && cleanIsbn(b.isbn) === isbn;
       });
@@ -1013,7 +1027,6 @@
       if (fetchBtn) fetchBtn.disabled = true;
 
       try {
-        // 2) Try Google Books API
         let found = null;
         try {
           const gRes = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(isbn));
@@ -1025,6 +1038,7 @@
                 source: 'Google Books',
                 title: v.title || '',
                 authors: Array.isArray(v.authors) ? v.authors.join(', ') : '',
+                publisher: v.publisher || '',
                 year: extractYear(v.publishedDate),
                 description: v.description || '',
                 coverUrl: (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || ''
@@ -1033,7 +1047,6 @@
           }
         } catch (e) {}
 
-        // 3) Fallback: Open Library API
         if (!found || !found.title) {
           setIsbnStatus('⏳ Open Library-ல் விவரம் தேடுகிறது...', 'info');
           try {
@@ -1046,6 +1059,7 @@
                   source: 'Open Library',
                   title: info.title || '',
                   authors: Array.isArray(info.authors) ? info.authors.map(function (a) { return a.name; }).join(', ') : '',
+                  publisher: Array.isArray(info.publishers) ? info.publishers.map(function (p) { return p.name || p; }).join(', ') : '',
                   year: extractYear(info.publish_date),
                   description: typeof info.notes === 'string' ? info.notes : '',
                   coverUrl: (info.cover && (info.cover.medium || info.cover.large || info.cover.small)) || ''
@@ -1870,6 +1884,8 @@
         authorEn: document.getElementById('bAuthorEn').value.trim(),
         translatorTa: document.getElementById('bTranslatorTa').value.trim(),
         translatorEn: document.getElementById('bTranslatorEn').value.trim(),
+        publisherTa: document.getElementById('bPublisherTa').value.trim(),
+        publisherEn: document.getElementById('bPublisherEn').value.trim(),
         price: Number(document.getElementById('bPrice').value),
         mrp: Number(document.getElementById('bMrp').value) || Number(document.getElementById('bPrice').value),
         stock: Math.max(0, Number(document.getElementById('bStock').value) || 0),
@@ -1925,6 +1941,8 @@
       document.getElementById('bYear').value = b.year || '';
       document.getElementById('bTranslatorTa').value = b.translatorTa || '';
       document.getElementById('bTranslatorEn').value = b.translatorEn || '';
+      document.getElementById('bPublisherTa').value = b.publisherTa || '';
+      document.getElementById('bPublisherEn').value = b.publisherEn || '';
 
       selectedBookCats = getBookCats(b);
       renderCatPicker();
@@ -1968,6 +1986,8 @@
       document.getElementById('bYear').value = '';
       document.getElementById('bTranslatorTa').value = '';
       document.getElementById('bTranslatorEn').value = '';
+      document.getElementById('bPublisherTa').value = '';
+      document.getElementById('bPublisherEn').value = '';
       selectedBookCats = [];
       renderCatPicker();
       currentBookImages = [];
@@ -2016,6 +2036,9 @@
           (b.titleTa || '').toLowerCase().includes(q) ||
           (b.titleEn || '').toLowerCase().includes(q) ||
           (b.authorTa || '').toLowerCase().includes(q) ||
+          (b.authorEn || '').toLowerCase().includes(q) ||
+          (b.publisherTa || '').toLowerCase().includes(q) ||
+          (b.publisherEn || '').toLowerCase().includes(q) ||
           (b.translatorTa || '').toLowerCase().includes(q) ||
           String(b.year || '').toLowerCase().includes(q);
       });
@@ -2037,6 +2060,7 @@
         const yearTxt = b.year ? (' • 📅 ' + b.year) : '';
         const isbnTxt = b.isbn ? (' • ISBN: ' + b.isbn) : '';
         const transTxt = b.translatorTa ? (' • 🌐 மொ.பெ: ' + b.translatorTa) : '';
+        const pubTxt = (b.publisherTa || b.publisherEn) ? (' • 🏢 ' + (b.publisherTa || b.publisherEn)) : '';
         const thumbHtml = cover
           ? '<img class="row-thumb" src="' + esc(cover) + '" alt="" />'
           : '<div class="row-thumb" style="display:flex;align-items:center;justify-content:center;">📖</div>';
@@ -2048,7 +2072,7 @@
             thumbHtml +
             '<div style="min-width:0;">' +
               '<div>' + codeBadgeHtml(b) + '<strong>' + esc(b.titleTa) + '</strong></div>' +
-              '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்' + esc(yearTxt) + esc(isbnTxt) + esc(transTxt) + '</div>' +
+              '<div style="font-size:0.8rem;color:#64748b;">' + condLabel(b.condition) + ' • ₹' + b.price + ' • 📷 ' + photoCount + ' படம்' + esc(yearTxt) + esc(isbnTxt) + esc(transTxt) + esc(pubTxt) + '</div>' +
               '<div style="font-size:0.74rem;color:#0f766e;font-weight:600;">🏷️ ' + esc(catTags) + '</div>' +
               '<span class="stock-badge ' + badgeClass + '">' + badgeText + '</span>' +
             '</div>' +
@@ -2411,3 +2435,4 @@
   </script>
 </body>
 </html>
+```
