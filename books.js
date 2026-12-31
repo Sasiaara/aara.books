@@ -89,11 +89,45 @@ const CATEGORIES = [
     "key": "magazines",
     "ta": "இதழ்கள்",
     "en": "Magazines"
+  },
+  {
+    "key": "explanation",
+    "ta": "உரை",
+    "en": "Explanation"
   }
 ];
 
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
+  {
+    "id": "b_1798701817446",
+    "code": "U28",
+    "isbn": "",
+    "condition": "old",
+    "category": "explanation",
+    "categories": [
+      "explanation"
+    ],
+    "year": "2025",
+    "titleTa": "திருக்குறள்",
+    "titleEn": "Thirukkural",
+    "authorTa": "நாமக்கல் கவிஞர் வெ. இராமலிங்கம் பிள்ளை",
+    "authorEn": "Namakkal Kavignar V. Ramalingam Pillai",
+    "translatorTa": "",
+    "translatorEn": "",
+    "price": 80,
+    "mrp": 149,
+    "stock": 1,
+    "condNoteTa": "நல்ல நிலையில் உள்ளது",
+    "condNoteEn": "Good condition",
+    "descTa": "உலகப் பொதுமறையான திருக்குறளின் 1330 குறட்பாக்களுக்கும் நாமக்கல் கவிஞர் வெ. இராமலிங்கம் பிள்ளை எழுதிய எளிய, தெளிவான உரை நூல். 288 பக்கங்கள்.",
+    "descEn": "Publisher: Munnetra Pathippagam\n\nComplete Thirukkural with simple and clear commentary by Namakkal Kavignar V. Ramalingam Pillai. 288 pages.",
+    "color": "#8c2d19",
+    "image": "./images/b_1798701817446_1.jpg",
+    "images": [
+      "./images/b_1798701817446_1.jpg"
+    ]
+  },
   {
     "id": "b_1798699401495",
     "code": "V12",
