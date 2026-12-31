@@ -12,7 +12,7 @@ const STR = {
     brandTag: 'பழைய & புதிய புத்தகங்கள்',
     cartBtnLabel: 'கூடை',
     sellOldBtn: '📦 பழைய புத்தகங்கள் விற்க',
-    searchPh: '🔍 புத்தகம், ஆசிரியர், மொழிபெயர்ப்பாளர் தேடுங்கள்...',
+    searchPh: '🔍 புத்தகம், ஆசிரியர், பதிப்பகம், மொழிபெயர்ப்பாளர் தேடுங்கள்...',
     navHome: 'முகப்பு',
     condAll: 'அனைத்தும்',
     condNew: '✨ New',
@@ -26,6 +26,9 @@ const STR = {
     shelfVintage: '🏛️ விண்டேஜ் பொக்கிஷங்கள்',
     shelfOld: '📜 பழைய புத்தகங்கள்',
     shelfAll: '📚 அனைத்துப் புத்தகங்களும்',
+    allAuthors: '✍️ எழுத்தாளர் (அனைத்தும்)',
+    allPublishers: '🏢 பதிப்பகம் (அனைத்தும்)',
+    searchPrefix: 'தேடல்:',
     cats: {
       all: 'அனைத்துப் பிரிவுகள்',
       novel: 'நாவல் & இலக்கியம்',
@@ -64,6 +67,7 @@ const STR = {
     qtyLabel: 'எண்ணிக்கை:',
     authorLabel: 'ஆசிரியர்:',
     translatorLabel: 'மொழிபெயர்ப்பாளர்:',
+    publisherLabel: 'பதிப்பகம்:',
     yearLabel: 'பதிப்பு ஆண்டு:',
     includedBooksTitle: '📚 இந்த காம்போவில் உள்ள புத்தகங்கள்:',
     copyLink: '🔗 லிங்க் காப்பி',
@@ -100,7 +104,7 @@ const STR = {
     brandTag: 'Old & New Books Store',
     cartBtnLabel: 'Cart',
     sellOldBtn: '📦 Sell Old Books',
-    searchPh: '🔍 Search by book, author, translator...',
+    searchPh: '🔍 Search by book, author, publisher, translator...',
     navHome: 'Home',
     condAll: 'All Books',
     condNew: '✨ New',
@@ -114,6 +118,9 @@ const STR = {
     shelfVintage: '🏛️ Vintage Treasures',
     shelfOld: '📜 Pre-loved / Used Books',
     shelfAll: '📚 All Books',
+    allAuthors: '✍️ Author (All)',
+    allPublishers: '🏢 Publisher (All)',
+    searchPrefix: 'Search:',
     cats: {
       all: 'All Categories',
       novel: 'Novels & Literature',
@@ -152,6 +159,7 @@ const STR = {
     qtyLabel: 'Quantity:',
     authorLabel: 'Author:',
     translatorLabel: 'Translator:',
+    publisherLabel: 'Publisher:',
     yearLabel: 'Published Year:',
     includedBooksTitle: '📚 Books Included in this Combo:',
     copyLink: '🔗 Copy Link',
@@ -293,12 +301,78 @@ function esc(s) {
   return d.innerHTML;
 }
 
+function escAttr(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function t(k) { return STR[lang][k]; }
 function bookTitle(b) { return (lang === 'ta' ? b.titleTa : b.titleEn) || b.titleTa || b.titleEn || ''; }
 function bookAuthor(b) { return (lang === 'ta' ? b.authorTa : b.authorEn) || b.authorTa || b.authorEn || ''; }
 function bookTranslator(b) { return (lang === 'ta' ? b.translatorTa : b.translatorEn) || b.translatorTa || b.translatorEn || ''; }
 function bookCondNote(b) { return (lang === 'ta' ? b.condNoteTa : b.condNoteEn) || b.condNoteTa || b.condNoteEn || ''; }
 function bookDesc(b) { return (lang === 'ta' ? b.descTa : b.descEn) || b.descTa || b.descEn || ''; }
+
+function cleanEntityName(raw) {
+  return String(raw || '')
+    .replace(/^(நூலாசிரியர்|பதிப்பாசிரியர்|தொகுப்பாசிரியர்|ஆசிரியர்|மொழிபெயர்ப்பாளர்|பதிப்பகம்|பதிப்பாளர்|Author|Editor|Translator|Publisher)\s*[:\-]\s*/i, '')
+    .trim();
+}
+
+function extractPublisherFromDesc(desc, isTamil) {
+  const text = String(desc || '');
+  if (!text) return '';
+  if (isTamil) {
+    const m1 = text.match(/பதிப்பகம்\s*[:\-]\s*([^\n|]+)/i);
+    if (m1) return m1[1].trim();
+    const m2 = text.match(/(?:^|[.\n|,])\s*([^\n.,|]{2,45}?(?:பதிப்பகம்|பப்ளிகேஷன்ஸ்))\s*(?:வெளியீடு|வெளியிட்ட)/);
+    if (m2) return m2[1].trim();
+  } else {
+    const m1 = text.match(/Publisher\s*[:\-]\s*([^\n|]+)/i);
+    if (m1) return m1[1].trim();
+    const m2 = text.match(/Published by\s+([^.,\n(]+)/i);
+    if (m2) return m2[1].trim();
+  }
+  return '';
+}
+
+function bookPublisher(b) {
+  if (!b || b.isCombo) return '';
+  const explicit = (lang === 'ta' ? b.publisherTa : b.publisherEn) || b.publisherTa || b.publisherEn || '';
+  if (String(explicit).trim()) return String(explicit).trim();
+  return lang === 'ta'
+    ? (extractPublisherFromDesc(b.descTa, true) || extractPublisherFromDesc(b.descEn, false))
+    : (extractPublisherFromDesc(b.descEn, false) || extractPublisherFromDesc(b.descTa, true));
+}
+
+function getAuthorParts(b) {
+  const raw = bookAuthor(b);
+  if (!raw) return [];
+  return raw.split('|').map(function (seg) {
+    const display = seg.trim();
+    return { display: display, term: cleanEntityName(display) };
+  }).filter(function (p) { return p.display && p.term; });
+}
+
+function normalizeSearchText(s) {
+  return String(s || '').toLowerCase().replace(/[.\s]+/g, ' ').trim();
+}
+
+function compactSearchText(s) {
+  return String(s || '').toLowerCase().replace(/[\s.\-_:;,|()]+/g, '');
+}
+
+function textMatchesQuery(text, normQ, compactQ) {
+  if (!text) return false;
+  const normT = normalizeSearchText(text);
+  if (normT.indexOf(normQ) !== -1) return true;
+  if (compactQ.length >= 3 && compactSearchText(text).indexOf(compactQ) !== -1) return true;
+  return false;
+}
 
 function getBookImages(b) {
   const list = [];
@@ -399,6 +473,125 @@ function applyLang() {
   }
 }
 
+function ensureSearchClearButton() {
+  const searchEl = document.getElementById('searchInput');
+  if (!searchEl || !searchEl.parentNode) return;
+  let btn = document.getElementById('searchClearBtn');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'searchClearBtn';
+    btn.className = 'search-clear-btn';
+    btn.title = 'Clear';
+    btn.textContent = '✕';
+    btn.onclick = clearSearchFilter;
+    searchEl.parentNode.appendChild(btn);
+  }
+  btn.classList.toggle('visible', Boolean(searchEl.value.trim()));
+}
+
+function renderEntityFilterBar() {
+  const catBox = document.getElementById('catPills');
+  if (!catBox || !catBox.parentNode) return;
+  let bar = document.getElementById('entityFilterBar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'entityFilterBar';
+    bar.className = 'entity-filter-bar';
+    catBox.insertAdjacentElement('afterend', bar);
+  }
+
+  const authorCounts = {};
+  const publisherCounts = {};
+  getBooksList().forEach(function (b) {
+    getAuthorParts(b).forEach(function (p) {
+      if (p.display.indexOf('மொழிபெயர்ப்பாளர்') !== -1 || /^Translator/i.test(p.display)) return;
+      authorCounts[p.term] = (authorCounts[p.term] || 0) + 1;
+    });
+    const pub = cleanEntityName(bookPublisher(b));
+    if (pub) {
+      publisherCounts[pub] = (publisherCounts[pub] || 0) + 1;
+    }
+  });
+
+  const authors = Object.keys(authorCounts).sort(function (a, b) { return a.localeCompare(b); });
+  const publishers = Object.keys(publisherCounts).sort(function (a, b) { return a.localeCompare(b); });
+
+  const searchEl = document.getElementById('searchInput');
+  const currentQ = searchEl ? searchEl.value.trim() : '';
+  const normCurrentQ = normalizeSearchText(currentQ);
+
+  const authorOpts = '<option value="">' + esc(t('allAuthors')) + '</option>' +
+    authors.map(function (a) {
+      const sel = (normCurrentQ && normalizeSearchText(a) === normCurrentQ) ? ' selected' : '';
+      return '<option value="' + escAttr(a) + '"' + sel + '>' + esc(a) + ' (' + authorCounts[a] + ')</option>';
+    }).join('');
+
+  const pubOpts = '<option value="">' + esc(t('allPublishers')) + '</option>' +
+    publishers.map(function (p) {
+      const sel = (normCurrentQ && normalizeSearchText(p) === normCurrentQ) ? ' selected' : '';
+      return '<option value="' + escAttr(p) + '"' + sel + '>' + esc(p) + ' (' + publisherCounts[p] + ')</option>';
+    }).join('');
+
+  const activeChipHtml = currentQ
+    ? '<button type="button" class="active-search-chip" onclick="clearSearchFilter()">🔍 ' + esc(t('searchPrefix')) + ' "' + esc(currentQ) + '" ✕</button>'
+    : '';
+
+  bar.innerHTML =
+    '<select id="authorFilterSelect" class="sort-select entity-select" onchange="onEntitySelectChange(this)">' + authorOpts + '</select>' +
+    (publishers.length > 0
+      ? '<select id="publisherFilterSelect" class="sort-select entity-select" onchange="onEntitySelectChange(this)">' + pubOpts + '</select>'
+      : '') +
+    activeChipHtml;
+}
+
+function onEntitySelectChange(selectEl) {
+  const val = selectEl ? selectEl.value.trim() : '';
+  if (!val) {
+    clearSearchFilter();
+    return;
+  }
+  searchByTerm(val);
+}
+
+function searchByTerm(term, pushState) {
+  const cleanTerm = cleanEntityName(term);
+  if (!cleanTerm) return;
+  const searchEl = document.getElementById('searchInput');
+  if (searchEl) searchEl.value = cleanTerm;
+
+  currentDetail = null;
+  activeCond = 'all';
+  activeCat = 'all';
+  activePage = 1;
+  showAllBooks = true;
+
+  document.getElementById('productView').style.display = 'none';
+  document.getElementById('collectionView').style.display = 'block';
+
+  if (pushState !== false) {
+    history.pushState({ q: cleanTerm }, '', window.location.pathname + '?q=' + encodeURIComponent(cleanTerm));
+  }
+
+  ensureSearchClearButton();
+  renderNavAndFilters();
+  renderBooks();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function clearSearchFilter() {
+  const searchEl = document.getElementById('searchInput');
+  if (searchEl) searchEl.value = '';
+  ensureSearchClearButton();
+  activePage = 1;
+  showAllBooks = (activeCond !== 'all' || activeCat !== 'all');
+  if (activeCond === 'all' && activeCat === 'all') {
+    history.pushState({}, '', window.location.pathname);
+  }
+  renderNavAndFilters();
+  renderBooks();
+}
+
 function renderNavAndFilters() {
   const nav = document.getElementById('navBar');
   if (nav) {
@@ -425,6 +618,9 @@ function renderNavAndFilters() {
     }).join('');
   }
 
+  ensureSearchClearButton();
+  renderEntityFilterBar();
+
   const condTitleMap = {
     all: t('condAll'),
     new: t('condNew'),
@@ -433,10 +629,13 @@ function renderNavAndFilters() {
     combo: t('condCombo')
   };
   const catLabelText = (activeCat !== 'all' && catsMap[activeCat]) ? (' — ' + catsMap[activeCat]) : '';
-  setText('collectionTitle', (condTitleMap[activeCond] || t('condAll')) + catLabelText);
+  const searchEl = document.getElementById('searchInput');
+  const qText = searchEl ? searchEl.value.trim() : '';
+  const headingSuffix = qText ? (' — "' + qText + '"') : '';
+  setText('collectionTitle', (condTitleMap[activeCond] || t('condAll')) + catLabelText + headingSuffix);
   const cb = document.getElementById('collectionBreadcrumb');
   if (cb) {
-    cb.innerHTML = '<span class="crumb-link" onclick="navigateHome()">' + t('navHome') + '</span> › ' + esc((condTitleMap[activeCond] || t('condAll')) + catLabelText);
+    cb.innerHTML = '<span class="crumb-link" onclick="navigateHome()">' + t('navHome') + '</span> › ' + esc((condTitleMap[activeCond] || t('condAll')) + catLabelText + headingSuffix);
   }
 }
 
@@ -497,12 +696,13 @@ function filterByCategory(catKey) {
 
 function onSearchInput() {
   activePage = 1;
+  ensureSearchClearButton();
   if (currentDetail) {
     currentDetail = null;
     document.getElementById('productView').style.display = 'none';
     document.getElementById('collectionView').style.display = 'block';
-    renderNavAndFilters();
   }
+  renderNavAndFilters();
   renderBooks();
 }
 
@@ -549,9 +749,20 @@ function renderCardHtml(b) {
   const catNames = b.isCombo
     ? t('comboTag')
     : getBookCats(b).map(function (c) { return catsMap[c] || c; }).join(' • ');
-  const authorText = bookAuthor(b);
+
+  const authorParts = getAuthorParts(b);
+  const authorLinksHtml = authorParts.map(function (p) {
+    return '<button type="button" class="meta-link" data-term="' + escAttr(p.term) + '" onclick="event.stopPropagation(); searchByTerm(this.dataset.term)">' + esc(p.display) + '</button>';
+  }).join(' | ');
   const yearText = b.year ? String(b.year).trim() : '';
-  const metaLine = [authorText, yearText].filter(Boolean).join(' • ');
+  const authorMetaHtml = authorLinksHtml
+    ? (authorLinksHtml + (yearText ? ' • ' + esc(yearText) : ''))
+    : esc(yearText);
+
+  const pubName = cleanEntityName(bookPublisher(b));
+  const pubHtml = pubName
+    ? '<div class="book-publisher">🏢 <button type="button" class="meta-link" data-term="' + escAttr(pubName) + '" onclick="event.stopPropagation(); searchByTerm(this.dataset.term)">' + esc(pubName) + '</button></div>'
+    : '';
 
   return '<div class="book-card ' + (isOut ? 'out-of-stock' : '') + '">' +
     '<div class="book-cover-wrap" onclick="' + openArg + '">' +
@@ -563,7 +774,8 @@ function renderCardHtml(b) {
     '<div class="book-info">' +
       '<span class="book-cat">' + esc(catNames) + '</span>' +
       '<div class="book-title" onclick="' + openArg + '">' + esc(bookTitle(b)) + '</div>' +
-      (metaLine ? '<div class="book-author">' + esc(metaLine) + '</div>' : '') +
+      (authorMetaHtml ? '<div class="book-author">' + authorMetaHtml + '</div>' : '') +
+      pubHtml +
       '<div class="price-row">' +
         '<span class="price-now">Rs. ' + b.price + '</span>' +
         (saveAmt > 0 ? '<span class="price-mrp">Rs. ' + b.mrp + '</span><span class="save-pill">' + t('saveTag') + saveAmt + '</span>' : '') +
@@ -627,7 +839,9 @@ function renderPagination(totalItems, totalPages) {
 
 function renderBooks() {
   const searchEl = document.getElementById('searchInput');
-  const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+  const q = searchEl ? searchEl.value.trim() : '';
+  const normQ = normalizeSearchText(q);
+  const compactQ = compactSearchText(q);
   const catalog = getAllCatalogItems();
 
   const shelvesEl = document.getElementById('homeShelves');
@@ -636,7 +850,7 @@ function renderBooks() {
   const paginationEl = document.getElementById('paginationBar');
   if (!grid) return;
 
-  const isHomeMode = activeCond === 'all' && activeCat === 'all' && !q && !showAllBooks;
+  const isHomeMode = activeCond === 'all' && activeCat === 'all' && !normQ && !showAllBooks;
 
   if (isHomeMode && shelvesEl) {
     renderHomeShelves(catalog);
@@ -655,11 +869,21 @@ function renderBooks() {
     const mc = activeCond === 'all' || b.condition === activeCond;
     const itemCats = getBookCats(b);
     const mcat = activeCat === 'all' || itemCats.indexOf(activeCat) !== -1 || (b.isCombo && activeCond === 'combo');
-    const mq = !q ||
-      (b.titleTa || '').toLowerCase().includes(q) || (b.titleEn || '').toLowerCase().includes(q) ||
-      (b.authorTa || '').toLowerCase().includes(q) || (b.authorEn || '').toLowerCase().includes(q) ||
-      (b.translatorTa || '').toLowerCase().includes(q) || (b.translatorEn || '').toLowerCase().includes(q) ||
-      String(b.year || '').toLowerCase().includes(q);
+    const mq = !normQ ||
+      textMatchesQuery(b.titleTa, normQ, compactQ) ||
+      textMatchesQuery(b.titleEn, normQ, compactQ) ||
+      textMatchesQuery(b.authorTa, normQ, compactQ) ||
+      textMatchesQuery(b.authorEn, normQ, compactQ) ||
+      textMatchesQuery(b.translatorTa, normQ, compactQ) ||
+      textMatchesQuery(b.translatorEn, normQ, compactQ) ||
+      textMatchesQuery(b.publisherTa, normQ, compactQ) ||
+      textMatchesQuery(b.publisherEn, normQ, compactQ) ||
+      textMatchesQuery(bookPublisher(b), normQ, compactQ) ||
+      textMatchesQuery(b.descTa, normQ, compactQ) ||
+      textMatchesQuery(b.descEn, normQ, compactQ) ||
+      textMatchesQuery(b.code, normQ, compactQ) ||
+      textMatchesQuery(b.isbn, normQ, compactQ) ||
+      textMatchesQuery(b.year, normQ, compactQ);
     return mc && mcat && mq;
   });
 
@@ -774,13 +998,24 @@ function renderProductDetail(item, startImgIdx) {
       }).join('')
     : '';
 
-  const translatorName = bookTranslator(item);
+  const authorParts = getAuthorParts(item);
+  const authorDetailHtml = authorParts.length > 0
+    ? '<div class="detail-author" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+        authorParts.map(function (p) {
+          return '<button type="button" class="detail-meta-pill" data-term="' + escAttr(p.term) + '" onclick="searchByTerm(this.dataset.term)">✍️ ' + esc(p.display) + '</button>';
+        }).join('') +
+      '</div>'
+    : '';
+
+  const translatorName = cleanEntityName(bookTranslator(item));
+  const publisherName = cleanEntityName(bookPublisher(item));
   const pubYear = item.year ? String(item.year).trim() : '';
   let metaDetailsHtml = '';
-  if (translatorName || pubYear) {
-    metaDetailsHtml = '<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:0.86rem;color:#475569;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;">' +
-      (translatorName ? '<span>🌐 <strong>' + t('translatorLabel') + '</strong> ' + esc(translatorName) + '</span>' : '') +
-      (pubYear ? '<span>📅 <strong>' + t('yearLabel') + '</strong> ' + esc(pubYear) + '</span>' : '') +
+  if (translatorName || publisherName || pubYear) {
+    metaDetailsHtml = '<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.86rem;color:#475569;background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e5e7eb;">' +
+      (translatorName ? '<button type="button" class="detail-meta-pill" data-term="' + escAttr(translatorName) + '" onclick="searchByTerm(this.dataset.term)">🌐 <strong>' + t('translatorLabel') + '</strong> ' + esc(translatorName) + '</button>' : '') +
+      (publisherName ? '<button type="button" class="detail-meta-pill" data-term="' + escAttr(publisherName) + '" onclick="searchByTerm(this.dataset.term)">🏢 <strong>' + t('publisherLabel') + '</strong> ' + esc(publisherName) + '</button>' : '') +
+      (pubYear ? '<button type="button" class="detail-meta-pill" data-term="' + escAttr(pubYear) + '" onclick="searchByTerm(this.dataset.term)">📅 <strong>' + t('yearLabel') + '</strong> ' + esc(pubYear) + '</button>' : '') +
     '</div>';
   }
 
@@ -795,7 +1030,7 @@ function renderProductDetail(item, startImgIdx) {
         catTagsHtml +
       '</div>' +
       '<h1 class="detail-title">' + esc(bookTitle(item)) + '</h1>' +
-      (bookAuthor(item) ? '<div class="detail-author">✍️ ' + esc(bookAuthor(item)) + '</div>' : '') +
+      authorDetailHtml +
       metaDetailsHtml +
       '<div class="detail-price-box">' +
         '<span class="detail-price-now">Rs. ' + item.price + '.00</span>' +
@@ -1140,6 +1375,7 @@ function handleRouteFromUrl() {
   const filter = params.get('filter');
   const catParam = params.get('cat');
   const allParam = params.get('all');
+  const qParam = params.get('q');
   const books = getBooksList();
 
   if (bundleIds) {
@@ -1193,7 +1429,9 @@ function handleRouteFromUrl() {
   activeCond = (filter && ['new', 'old', 'vintage', 'combo'].indexOf(filter) !== -1) ? filter : 'all';
   activeCat = (catParam && catsMap[catParam]) ? catParam : 'all';
   activePage = 1;
-  showAllBooks = allParam === '1';
+  const searchEl = document.getElementById('searchInput');
+  if (searchEl) searchEl.value = qParam || '';
+  showAllBooks = (allParam === '1') || Boolean(qParam);
   document.getElementById('productView').style.display = 'none';
   document.getElementById('collectionView').style.display = 'block';
   renderNavAndFilters();
