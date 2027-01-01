@@ -104,6 +104,16 @@ const CATEGORIES = [
     "key": "collectoritem",
     "ta": "சேகரிப்புப் பொருள்",
     "en": "Collector Item"
+  },
+  {
+    "key": "technical",
+    "ta": "தொழில்நுட்பம்",
+    "en": "Technical"
+  },
+  {
+    "key": "science",
+    "ta": "அறிவியல்",
+    "en": "Science"
   }
 ];
 
@@ -327,9 +337,9 @@ const BOOKS = [
   {
     "id": "b_1766820660002",
     "condition": "used",
-    "category": "spiritual",
+    "category": "spirituality",
     "categories": [
-      "spiritual"
+      "spirituality"
     ],
     "year": "",
     "titleTa": "ஸகல காரிய ஸித்தியும் ஸ்ரீமத் ராமாயண பாராயணமும் ஸ்ரீமத் திராவிட வேதங்களும் (ஸ்தோத்திரமாலையுடன்)",
@@ -356,7 +366,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spiritual"
+      "spirituality"
     ],
     "year": "1970",
     "titleTa": "கீதா வாஹினி (பிரச்னோத்தர வாஹினி உட்பட)",
@@ -383,7 +393,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spiritual"
+      "spirituality"
     ],
     "year": "1980",
     "titleTa": "யோகதா - செல்ஃப் ரியலைசேஷன் இதழ் (1980 பைண்டிங் தொகுப்பு)",
@@ -410,7 +420,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spiritual"
+      "spirituality"
     ],
     "year": "1981",
     "titleTa": "யோகதா - செல்ஃப் ரியலைசேஷன் இதழ் (1981 பைண்டிங் தொகுப்பு)",
@@ -437,7 +447,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spiritual"
+      "spirituality"
     ],
     "year": "1964",
     "titleTa": "யோகிக் பவர்ஸ் அண்ட் காட் ரியலைசேஷன்",
@@ -464,7 +474,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spiritual"
+      "spirituality"
     ],
     "year": "1970",
     "titleTa": "சத்ய சாய் ஸ்பீக்ஸ் (தொகுதி ஒன்று)",
@@ -488,9 +498,9 @@ const BOOKS = [
   {
     "id": "b_1766820660008",
     "condition": "used",
-    "category": "spiritual",
+    "category": "spirituality",
     "categories": [
-      "spiritual"
+      "spirituality"
     ],
     "year": "2001",
     "titleTa": "கடைசி வெற்றி (வெளிப்படுத்தினவிசேஷப் புத்தகத்தின் ஆழ்ந்த விளக்கவுரை அகராதி)",
