@@ -104,16 +104,6 @@ const CATEGORIES = [
     "key": "collectoritem",
     "ta": "சேகரிப்புப் பொருள்",
     "en": "Collector Item"
-  },
-  {
-    "key": "technical",
-    "ta": "தொழில்நுட்பம்",
-    "en": "Technical"
-  },
-  {
-    "key": "science",
-    "ta": "அறிவியல்",
-    "en": "Science"
   }
 ];
 
@@ -142,7 +132,7 @@ const BOOKS = [
     "publisherEn": "Dinamalar, Tirunelveli",
     "price": 1500,
     "mrp": 1500,
-    "stock": 0,
+    "stock": 1,
     "condNoteTa": "நல்ல நிலையில் உள்ளது",
     "condNoteEn": "Very good condition",
     "descTa": "தமிழக முன்னாள் முதல்வர் எம்.ஜி.ஆர் மறைந்த (டிசம்பர் 24, 1987) உடனடிப் பின்னணியில், தினமலர் திருநெல்வேலிப் பதிப்பில் டிசம்பர் 27, 28, 29, 30 (1987) ஆகிய தேதிகளில் வெளியான அசல் நாளிதழ் பக்கங்களின் அரிய தொகுப்பு. எம்.ஜி.ஆர் உடலை கண்ணாடிப் பேழையில் பாதுகாக்கும் திட்டம் கைவிடப்பட்ட பின்னணி, ஜானகி – ஜெயலலிதா அரசியல் நகர்வுகள், \"விழிகளில் நிறைந்தவன் நீ\" மற்றும் \"நினைந்து நினைந்து நெஞ்சம் உருகுதே\" சிறப்பு அஞ்சலிப் பக்கங்கள், மேலும் குல்தீப் நய்யார் எழுதிய ரஷ்ய அணு உலை இறக்குமதிக் கட்டுரை ஆகிய வரலாற்றுச் செய்திகள் இதில் இடம்பெற்றுள்ளன. சுமார் 39 ஆண்டுகள் பழமையான அசல் செய்தித்தாள் என்பதால் காகிதம் மஞ்சள் நிறமாக மாறியுள்ளது; மடிப்புக் கோடுகளும் சில ஓரங்களில் லேசான கிழிசல்களும் காணப்பட்டாலும், எழுத்துகளும் புகைப்படங்களும் தெளிவாகப் படிக்கக் கூடிய நிலையில் உள்ளன.",
@@ -337,9 +327,9 @@ const BOOKS = [
   {
     "id": "b_1766820660002",
     "condition": "used",
-    "category": "spirituality",
+    "category": "spiritual",
     "categories": [
-      "spirituality"
+      "spiritual"
     ],
     "year": "",
     "titleTa": "ஸகல காரிய ஸித்தியும் ஸ்ரீமத் ராமாயண பாராயணமும் ஸ்ரீமத் திராவிட வேதங்களும் (ஸ்தோத்திரமாலையுடன்)",
@@ -366,7 +356,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spirituality"
+      "spiritual"
     ],
     "year": "1970",
     "titleTa": "கீதா வாஹினி (பிரச்னோத்தர வாஹினி உட்பட)",
@@ -393,7 +383,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spirituality"
+      "spiritual"
     ],
     "year": "1980",
     "titleTa": "யோகதா - செல்ஃப் ரியலைசேஷன் இதழ் (1980 பைண்டிங் தொகுப்பு)",
@@ -420,7 +410,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spirituality"
+      "spiritual"
     ],
     "year": "1981",
     "titleTa": "யோகதா - செல்ஃப் ரியலைசேஷன் இதழ் (1981 பைண்டிங் தொகுப்பு)",
@@ -447,7 +437,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spirituality"
+      "spiritual"
     ],
     "year": "1964",
     "titleTa": "யோகிக் பவர்ஸ் அண்ட் காட் ரியலைசேஷன்",
@@ -474,7 +464,7 @@ const BOOKS = [
     "category": "vintage",
     "categories": [
       "vintage",
-      "spirituality"
+      "spiritual"
     ],
     "year": "1970",
     "titleTa": "சத்ய சாய் ஸ்பீக்ஸ் (தொகுதி ஒன்று)",
@@ -498,9 +488,9 @@ const BOOKS = [
   {
     "id": "b_1766820660008",
     "condition": "used",
-    "category": "spirituality",
+    "category": "spiritual",
     "categories": [
-      "spirituality"
+      "spiritual"
     ],
     "year": "2001",
     "titleTa": "கடைசி வெற்றி (வெளிப்படுத்தினவிசேஷப் புத்தகத்தின் ஆழ்ந்த விளக்கவுரை அகராதி)",
