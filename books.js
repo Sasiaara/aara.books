@@ -94,11 +94,57 @@ const CATEGORIES = [
     "key": "explanation",
     "ta": "உரை",
     "en": "Explanation"
+  },
+  {
+    "key": "politics",
+    "ta": "அரசியல்",
+    "en": "Politics"
+  },
+  {
+    "key": "collectoritem",
+    "ta": "சேகரிப்புப் பொருள்",
+    "en": "Collector Item"
   }
 ];
 
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
+  {
+    "id": "b_1798779232972",
+    "code": "V13",
+    "isbn": "",
+    "condition": "vintage",
+    "category": "history",
+    "categories": [
+      "history",
+      "essays",
+      "vintage",
+      "magazines",
+      "politics",
+      "collectoritem"
+    ],
+    "year": "1990",
+    "titleTa": "அரசு அதிகாரியின் டைரிக் குறிப்பு - முழுத் தொகுப்பு",
+    "titleEn": "Arasu Adhikariyin Diary Kurippu -Series",
+    "authorTa": "டாக்டர் பி.சி. அலெக்சாண்டர்",
+    "authorEn": "Dr. P.C. Alexander",
+    "translatorTa": "",
+    "translatorEn": "",
+    "publisherTa": "தினமலர்",
+    "publisherEn": "Dinamalar",
+    "price": 950,
+    "mrp": 950,
+    "stock": 1,
+    "condNoteTa": "நல்ல நிலையில் உள்ளது",
+    "condNoteEn": "Very good condition",
+    "descTa": "முன்னாள் பிரதமரின் முதன்மைச் செயலாளரும் முன்னாள் தமிழக ஆளுநருமான டாக்டர் பி.சி. அலெக்சாண்டர் 1990-ஆம் ஆண்டு தினமலர் (நெல்லை பதிப்பு) நாளிதழில் வாரம்தோறும் எழுதிய வரலாற்றுத் தொடர் கட்டுரைகளின் முழுத் தொகுப்பு (ஆகஸ்ட் 12, 1990 – நவம்பர் 18, 1990). இந்திரா காந்தி ஆட்சிக்காலம், மொரார்ஜி தேசாய், இந்திரா மறைவுக்குப் பிந்தைய நிகழ்வுகள் மற்றும் ராஜீவ் காந்தி பதவியேற்பு பற்றிய 1 முதல் 15 வரையிலான அனைத்துக் கட்டுரைகளும் ஒன்றுகூட விடுபடாமல் உள்ளன. நிலை: 36 ஆண்டுகள் பழமையான அசல் நியூஸ்பிரிண்ட் காகிதம்; இயற்கையான மஞ்சள் நிறம், மடிப்புத் தடங்கள் மற்றும் லேசான ஓரத் தேய்மானம் உள்ளது. எழுத்துகளும் கருப்பு-வெள்ளைப் புகைப்படங்களும் தெளிவாகப் படிக்கக்கூடிய நிலையில் உள்ளன.",
+    "descEn": "Complete 15-part vintage newspaper series titled \"Arasu Adhikariyin Diary Kurippu\" written by Dr. P.C. Alexander (former Principal Secretary to the Prime Minister and former Governor of Tamil Nadu), originally published weekly in Dinamalar (Nellai edition) from August 12, 1990 to November 18, 1990. Includes all 15 articles covering Indira Gandhi's era, Morarji Desai, the aftermath of Indira Gandhi's assassination, and Rajiv Gandhi taking office. Condition: 36-year-old original newsprint pages with natural yellowing, fold creases, and minor edge wear; text and black-and-white photographs remain clear and readable.",
+    "color": "#8c2d19",
+    "image": "./images/b_1798779232972_1.jpg",
+    "images": [
+      "./images/b_1798779232972_1.jpg"
+    ]
+  },
   {
     "id": "b_1798713355399",
     "code": "U29",
