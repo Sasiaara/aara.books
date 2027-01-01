@@ -904,3 +904,11 @@ body { background: var(--bg); color: var(--ink); line-height: 1.5; }
   }
 }
 
+
+/* Author / publisher filters */
+.entity-filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.main-content .entity-filter-bar select { width: 100%; min-width: 0; margin: 0; }
+@media (max-width: 580px) { .entity-filter-bar { grid-template-columns: 1fr; } }
+
+/* Hide the search clear button until there is text */
+.header-search-wrap .search-clear-btn:not(.visible) { display: none; }
