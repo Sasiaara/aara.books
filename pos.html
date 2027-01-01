@@ -580,21 +580,109 @@
   let toastTimer = null;
   let currentReceiptJpg = { dataUrl: '', file: null, bill: null, filename: '' };
 
+  function sanitizeText(val) {
+    return String(val === null || val === undefined ? '' : val)
+      .replace(/^\uFEFF/, '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/[\u2028\u2029]/g, '\n')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      .trim();
+  }
+
+  function sanitizeSingleLine(val) {
+    return sanitizeText(val).replace(/\s+/g, ' ').trim();
+  }
+
+  function parsePositiveNumber(val, fallback) {
+    const fb = (typeof fallback === 'number' && Number.isFinite(fallback)) ? fallback : 0;
+    if (typeof val === 'number') {
+      return (Number.isFinite(val) && val >= 0) ? val : fb;
+    }
+    const raw = String(val === null || val === undefined ? '' : val).replace(/,/g, '').trim();
+    const match = raw.match(/-?\d+(?:\.\d+)?/);
+    if (!match) return fb;
+    const n = Number(match[0]);
+    return (Number.isFinite(n) && n >= 0) ? n : fb;
+  }
+
+  function isValidIsbn(raw) {
+    const clean = String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
+    if (!clean) return { clean: '', empty: true, validLength: false, validChecksum: false };
+    if (clean.length === 10) {
+      if (!/^\d{9}[\dX]$/.test(clean)) return { clean, empty: false, validLength: true, validChecksum: false };
+      let sum = 0;
+      for (let i = 0; i < 10; i++) {
+        const ch = clean.charAt(i);
+        sum += (ch === 'X' ? 10 : Number(ch)) * (10 - i);
+      }
+      return { clean, empty: false, validLength: true, validChecksum: (sum % 11 === 0) };
+    }
+    if (clean.length === 13) {
+      if (!/^\d{13}$/.test(clean)) return { clean, empty: false, validLength: true, validChecksum: false };
+      let sum = 0;
+      for (let i = 0; i < 13; i++) {
+        sum += Number(clean.charAt(i)) * (i % 2 === 0 ? 1 : 3);
+      }
+      return { clean, empty: false, validLength: true, validChecksum: (sum % 10 === 0) };
+    }
+    return { clean, empty: false, validLength: false, validChecksum: false };
+  }
+
+  function safeJsonStringify(obj) {
+    return JSON.stringify(obj, null, 2)
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+  }
+
+  async function safeFetchJson(res, sourceLabel) {
+    let rawText = '';
+    try {
+      rawText = await res.text();
+    } catch (e) {
+      return { ok: res.ok, status: res.status, data: null, rawText: '', error: `${sourceLabel || 'API'} பதிலைப் படிக்க முடியவில்லை: ${e.message || e}` };
+    }
+    if (!rawText || !rawText.trim()) {
+      return { ok: res.ok, status: res.status, data: null, rawText: '', error: res.ok ? `${sourceLabel || 'API'} வெற்றுப் பதில் அனுப்பியது.` : `HTTP ${res.status}` };
+    }
+    try {
+      return { ok: res.ok, status: res.status, data: JSON.parse(rawText), rawText, error: null };
+    } catch (e) {
+      const snippet = rawText.replace(/\s+/g, ' ').trim().slice(0, 120);
+      return { ok: res.ok, status: res.status, data: null, rawText, error: `${sourceLabel || 'API'} சரியான JSON அனுப்பவில்லை (HTTP ${res.status}): ${snippet}` };
+    }
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     loadGhSettings();
     try {
       const savedBills = localStorage.getItem(LS_BILLS_KEY);
-      if (savedBills) bills = JSON.parse(savedBills);
-    } catch(e) {}
+      if (savedBills) {
+        const parsedBills = JSON.parse(savedBills);
+        if (Array.isArray(parsedBills)) bills = parsedBills.filter(x => x && typeof x === 'object');
+      }
+    } catch (e) {
+      console.warn('POS bills load error:', e);
+    }
 
     const savedData = localStorage.getItem(LS_DATA_KEY);
     if (savedData) {
       try {
-        store = JSON.parse(savedData);
-        normalizeStore();
-        refreshAllUI('தரவு தயார்');
-        return;
-      } catch(e) {}
+        const parsed = JSON.parse(savedData);
+        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.BOOKS)) {
+          store = {
+            STORE_CONFIG: (parsed.STORE_CONFIG && typeof parsed.STORE_CONFIG === 'object' && !Array.isArray(parsed.STORE_CONFIG)) ? parsed.STORE_CONFIG : store.STORE_CONFIG,
+            CATEGORIES: Array.isArray(parsed.CATEGORIES) ? parsed.CATEGORIES : [],
+            BOOKS: parsed.BOOKS,
+            COMBOS: Array.isArray(parsed.COMBOS) ? parsed.COMBOS : []
+          };
+          normalizeStore();
+          refreshAllUI('தரவு தயார்');
+          return;
+        }
+      } catch (e) {
+        console.warn('POS store load error:', e);
+      }
     }
 
     if (typeof BOOKS !== 'undefined' && Array.isArray(BOOKS)) {
@@ -614,10 +702,10 @@
 
   function loadFromGlobalObjects(msg) {
     store = {
-      STORE_CONFIG: typeof STORE_CONFIG !== 'undefined' ? structuredClone(STORE_CONFIG) : store.STORE_CONFIG,
-      CATEGORIES: typeof CATEGORIES !== 'undefined' ? structuredClone(CATEGORIES) : [],
-      BOOKS: typeof BOOKS !== 'undefined' ? structuredClone(BOOKS) : [],
-      COMBOS: typeof COMBOS !== 'undefined' ? structuredClone(COMBOS) : []
+      STORE_CONFIG: (typeof STORE_CONFIG !== 'undefined' && STORE_CONFIG && typeof STORE_CONFIG === 'object') ? structuredClone(STORE_CONFIG) : store.STORE_CONFIG,
+      CATEGORIES: (typeof CATEGORIES !== 'undefined' && Array.isArray(CATEGORIES)) ? structuredClone(CATEGORIES) : [],
+      BOOKS: (typeof BOOKS !== 'undefined' && Array.isArray(BOOKS)) ? structuredClone(BOOKS) : [],
+      COMBOS: (typeof COMBOS !== 'undefined' && Array.isArray(COMBOS)) ? structuredClone(COMBOS) : []
     };
     normalizeStore();
     saveStoreToLS();
@@ -632,22 +720,50 @@
   }
 
   function normalizeStore() {
+    if (!store || typeof store !== 'object') {
+      store = { STORE_CONFIG: {}, CATEGORIES: [], BOOKS: [], COMBOS: [] };
+    }
+    if (!store.STORE_CONFIG || typeof store.STORE_CONFIG !== 'object' || Array.isArray(store.STORE_CONFIG)) {
+      store.STORE_CONFIG = {};
+    }
+    store.CATEGORIES = Array.isArray(store.CATEGORIES) ? store.CATEGORIES.filter(c => c && typeof c === 'object') : [];
+    store.BOOKS = Array.isArray(store.BOOKS) ? store.BOOKS.filter(b => b && typeof b === 'object') : [];
+    store.COMBOS = Array.isArray(store.COMBOS) ? store.COMBOS.filter(c => c && typeof c === 'object') : [];
+
     store.BOOKS.forEach(b => {
       if (b.stock === undefined || b.stock === null || b.stock === '') b.stock = 1;
-      b.stock = Number(b.stock);
-      b.price = Number(b.price || 0);
-      b.mrp = Number(b.mrp || 0);
+      else if (typeof b.stock === 'number' && Number.isFinite(b.stock) && b.stock < 0) b.stock = 0;
+      else b.stock = Math.max(0, Math.round(parsePositiveNumber(b.stock, 1)));
+      b.price = parsePositiveNumber(b.price, 0);
+      b.mrp = parsePositiveNumber(b.mrp, b.price);
+      if (typeof b.isbn === 'string') b.isbn = b.isbn.toUpperCase().replace(/[^0-9X]/g, '');
     });
     store.COMBOS.forEach(c => {
       if (c.stock === undefined || c.stock === null || c.stock === '') c.stock = 1;
-      c.stock = Number(c.stock);
-      c.price = Number(c.price || 0);
-      c.mrp = Number(c.mrp || 0);
+      else if (typeof c.stock === 'number' && Number.isFinite(c.stock) && c.stock < 0) c.stock = 0;
+      else c.stock = Math.max(0, Math.round(parsePositiveNumber(c.stock, 1)));
+      c.price = parsePositiveNumber(c.price, 0);
+      c.mrp = parsePositiveNumber(c.mrp, c.price);
+      if (!Array.isArray(c.bookIds)) c.bookIds = [];
     });
   }
 
-  function saveStoreToLS() { localStorage.setItem(LS_DATA_KEY, JSON.stringify(store)); }
-  function saveBillsToLS() { localStorage.setItem(LS_BILLS_KEY, JSON.stringify(bills)); }
+  function saveStoreToLS() {
+    try {
+      localStorage.setItem(LS_DATA_KEY, JSON.stringify(store));
+    } catch (e) {
+      console.error('saveStoreToLS error:', e);
+      alert('⚠️ தரவை browser storage-இல் சேமிக்க முடியவில்லை (' + (e && e.message ? e.message : e) + ').\nஇப்போதே books.js Download அல்லது GitHub Push செய்யவும்.');
+    }
+  }
+  function saveBillsToLS() {
+    try {
+      localStorage.setItem(LS_BILLS_KEY, JSON.stringify(bills));
+    } catch (e) {
+      console.error('saveBillsToLS error:', e);
+      showToast('⚠️ பில் வரலாற்றைச் சேமிக்க முடியவில்லை (storage full)');
+    }
+  }
 
   function getConditionPrefix(condition) {
     const c = (condition || '').toLowerCase();
@@ -1478,14 +1594,36 @@
   function updateField(id, isCombo, field, val) {
     const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
     if (!obj) return;
-    obj[field] = val;
+    if (field === 'price' || field === 'mrp') {
+      const n = parsePositiveNumber(val, -1);
+      if (n < 0) {
+        showToast('⚠️ சரியான விலையை உள்ளிடவும்');
+        refreshAllUI();
+        return;
+      }
+      obj[field] = n;
+    } else if (field === 'stock') {
+      const n = parsePositiveNumber(val, -1);
+      if (n < 0) {
+        showToast('⚠️ சரியான ஸ்டாக் எண்ணை உள்ளிடவும்');
+        refreshAllUI();
+        return;
+      }
+      obj.stock = Math.max(0, Math.round(n));
+    } else if (field === 'code') {
+      obj.code = sanitizeSingleLine(val).toUpperCase();
+    } else if (typeof val === 'string') {
+      obj[field] = sanitizeSingleLine(val);
+    } else {
+      obj[field] = val;
+    }
     saveStoreToLS(); refreshAllUI(); showToast('💾 மாற்றம் சேமிக்கப்பட்டது');
   }
 
   function adjustStock(id, isCombo, delta) {
     const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
     if (!obj) return;
-    obj.stock = Math.max(0, Number(obj.stock || 0) + delta);
+    obj.stock = Math.max(0, Math.round(parsePositiveNumber(obj.stock, 0)) + delta);
     saveStoreToLS(); refreshAllUI();
   }
 
@@ -1541,37 +1679,69 @@
   }
 
   function saveBookModal() {
-    const titleTa = document.getElementById('fTitleTa').value.trim();
+    const titleTa = sanitizeSingleLine(document.getElementById('fTitleTa').value);
     if (!titleTa) { alert('புத்தகப் பெயர் (தமிழ்) அவசியம்!'); return; }
     const id = document.getElementById('editBookId').value;
     const cond = document.getElementById('fCondition').value;
-    let code = document.getElementById('fCode').value.trim().toUpperCase();
+    let code = sanitizeSingleLine(document.getElementById('fCode').value).toUpperCase();
     if (!code) code = getNextCodeForPrefix(getConditionPrefix(cond));
-    const cat = document.getElementById('fCategory').value;
-    const img = document.getElementById('fImage').value.trim();
+    const cat = sanitizeSingleLine(document.getElementById('fCategory').value);
+    const img = sanitizeSingleLine(document.getElementById('fImage').value);
+    const price = parsePositiveNumber(document.getElementById('fPrice').value, 0);
+    const mrp = parsePositiveNumber(document.getElementById('fMrp').value, 0) || price;
+    const stock = Math.max(0, Math.round(parsePositiveNumber(document.getElementById('fStock').value, 0)));
 
     if (id) {
       const b = store.BOOKS.find(x => x.id === id);
       if (b) {
-        b.code = code; b.condition = cond; b.category = cat; b.categories = [cat];
-        b.year = document.getElementById('fYear').value.trim();
-        b.titleTa = titleTa; b.titleEn = document.getElementById('fTitleEn').value.trim();
-        b.authorTa = document.getElementById('fAuthorTa').value.trim(); b.authorEn = document.getElementById('fAuthorEn').value.trim();
-        b.price = Number(document.getElementById('fPrice').value || 0); b.mrp = Number(document.getElementById('fMrp').value || 0);
-        b.stock = Math.max(0, Number(document.getElementById('fStock').value || 0));
-        b.image = img; b.images = img ? [img] : [];
-        b.condNoteTa = document.getElementById('fCondNoteTa').value.trim(); b.descTa = document.getElementById('fDescTa').value.trim();
+        b.code = code;
+        b.condition = cond;
+        // Preserve existing multi-category tags; ensure selected primary category is first
+        const existingCats = getBookCatsPos(b).filter(c => c !== cat);
+        b.category = cat;
+        b.categories = cat ? [cat, ...existingCats] : existingCats;
+
+        b.year = sanitizeSingleLine(document.getElementById('fYear').value);
+        b.titleTa = titleTa;
+        b.titleEn = sanitizeSingleLine(document.getElementById('fTitleEn').value);
+        b.authorTa = sanitizeSingleLine(document.getElementById('fAuthorTa').value);
+        b.authorEn = sanitizeSingleLine(document.getElementById('fAuthorEn').value);
+        b.price = price;
+        b.mrp = mrp;
+        b.stock = stock;
+
+        // Preserve existing additional gallery photos when editing only the cover URL
+        const prevImgs = Array.isArray(b.images) ? b.images.filter(Boolean) : [];
+        if (img) {
+          const rest = prevImgs.filter((src, i) => i > 0 && src !== img);
+          b.image = img;
+          b.images = [img, ...rest];
+        } else if (prevImgs.length > 1 && b.image === prevImgs[0]) {
+          // User cleared only the first image input — keep remaining gallery images
+          const remaining = prevImgs.slice(1);
+          b.image = remaining[0] || '';
+          b.images = remaining;
+        } else {
+          b.image = '';
+          b.images = [];
+        }
+
+        b.condNoteTa = sanitizeSingleLine(document.getElementById('fCondNoteTa').value);
+        b.descTa = sanitizeText(document.getElementById('fDescTa').value);
       }
     } else {
       store.BOOKS.unshift({
-        id: 'b_' + Date.now(), code, condition: cond, category: cat, categories: [cat],
-        year: document.getElementById('fYear').value.trim(), titleTa, titleEn: document.getElementById('fTitleEn').value.trim(),
-        authorTa: document.getElementById('fAuthorTa').value.trim(), authorEn: document.getElementById('fAuthorEn').value.trim(),
+        id: 'b_' + Date.now(), code, isbn: '', condition: cond, category: cat, categories: cat ? [cat] : [],
+        year: sanitizeSingleLine(document.getElementById('fYear').value),
+        titleTa,
+        titleEn: sanitizeSingleLine(document.getElementById('fTitleEn').value),
+        authorTa: sanitizeSingleLine(document.getElementById('fAuthorTa').value),
+        authorEn: sanitizeSingleLine(document.getElementById('fAuthorEn').value),
         translatorTa: '', translatorEn: '',
-        price: Number(document.getElementById('fPrice').value || 0), mrp: Number(document.getElementById('fMrp').value || 0),
-        stock: Math.max(0, Number(document.getElementById('fStock').value || 0)),
-        condNoteTa: document.getElementById('fCondNoteTa').value.trim(), condNoteEn: '',
-        descTa: document.getElementById('fDescTa').value.trim(), descEn: '',
+        publisherTa: '', publisherEn: '',
+        price, mrp, stock,
+        condNoteTa: sanitizeSingleLine(document.getElementById('fCondNoteTa').value), condNoteEn: '',
+        descTa: sanitizeText(document.getElementById('fDescTa').value), descEn: '',
         color: '#8c2d19', image: img, images: img ? [img] : []
       });
     }
@@ -1681,32 +1851,149 @@
     showToast(`🗑️ பில் ${billNo} நீக்கப்பட்டது`);
   }
 
+  function getBookCatsPos(b) {
+    const list = [];
+    if (b && Array.isArray(b.categories)) {
+      b.categories.forEach(c => { if (c && !list.includes(c)) list.push(c); });
+    }
+    if (b && b.category && !list.includes(b.category)) list.push(b.category);
+    return list;
+  }
+
   function parseBooksJsText(jsText) {
-    const fn = new Function(jsText + `
+    const cleanText = String(jsText || '').replace(/^\uFEFF/, '').trim();
+    if (!cleanText) {
+      throw new Error('books.js கோப்பு காலியாக உள்ளது.');
+    }
+    const fn = new Function(cleanText + `
       return {
-        STORE_CONFIG: typeof STORE_CONFIG !== 'undefined' ? STORE_CONFIG : {},
-        CATEGORIES: typeof CATEGORIES !== 'undefined' ? CATEGORIES : [],
-        BOOKS: typeof BOOKS !== 'undefined' ? BOOKS : [],
-        COMBOS: typeof COMBOS !== 'undefined' ? COMBOS : []
+        hasConfig: typeof STORE_CONFIG !== 'undefined',
+        hasCategories: typeof CATEGORIES !== 'undefined',
+        hasBooks: typeof BOOKS !== 'undefined',
+        hasCombos: typeof COMBOS !== 'undefined',
+        STORE_CONFIG: typeof STORE_CONFIG !== 'undefined' ? STORE_CONFIG : null,
+        CATEGORIES: typeof CATEGORIES !== 'undefined' ? CATEGORIES : null,
+        BOOKS: typeof BOOKS !== 'undefined' ? BOOKS : null,
+        COMBOS: typeof COMBOS !== 'undefined' ? COMBOS : null
       };
     `);
-    return fn();
+    const parsed = fn();
+    if (!parsed.hasBooks || !Array.isArray(parsed.BOOKS)) {
+      throw new Error('BOOKS பட்டியல் கிடைக்கவில்லை அல்லது சரியான array வடிவில் இல்லை.');
+    }
+    if (parsed.hasCategories && !Array.isArray(parsed.CATEGORIES)) {
+      throw new Error('CATEGORIES பட்டியல் சரியான array வடிவில் இல்லை.');
+    }
+    if (parsed.hasCombos && !Array.isArray(parsed.COMBOS)) {
+      throw new Error('COMBOS பட்டியல் சரியான array வடிவில் இல்லை.');
+    }
+    if (parsed.hasConfig && (!parsed.STORE_CONFIG || typeof parsed.STORE_CONFIG !== 'object' || Array.isArray(parsed.STORE_CONFIG))) {
+      throw new Error('STORE_CONFIG சரியான object வடிவில் இல்லை.');
+    }
+    return {
+      STORE_CONFIG: parsed.hasConfig ? parsed.STORE_CONFIG : (store.STORE_CONFIG || {}),
+      CATEGORIES: parsed.hasCategories ? parsed.CATEGORIES : [],
+      BOOKS: parsed.BOOKS,
+      COMBOS: parsed.hasCombos ? parsed.COMBOS : []
+    };
   }
 
   function generateBooksJsText() {
     return `// உங்கள் கடையின் அமைப்புகள் (Settings)
-const STORE_CONFIG = ${JSON.stringify(store.STORE_CONFIG, null, 2)};
+const STORE_CONFIG = ${safeJsonStringify(store.STORE_CONFIG)};
 
 // புத்தக வகைகள் (Categories)
-const CATEGORIES = ${JSON.stringify(store.CATEGORIES, null, 2)};
+const CATEGORIES = ${safeJsonStringify(store.CATEGORIES)};
 
 // புத்தகங்களின் பட்டியல்
-const BOOKS = ${JSON.stringify(store.BOOKS, null, 2)};
+const BOOKS = ${safeJsonStringify(store.BOOKS)};
 
 // காம்போ சலுகைகள் (Combos)
-const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
+const COMBOS = ${safeJsonStringify(store.COMBOS)};
 // END_OF_BOOKS_JS
 `;
+  }
+
+  function validateBooksData() {
+    const errors = [];
+    const warnings = [];
+    const catSet = new Set((Array.isArray(store.CATEGORIES) ? store.CATEGORIES : []).map(c => c && c.key).filter(Boolean));
+
+    const seenBookIds = new Set();
+    const seenCodes = new Set();
+    const seenIsbns = new Set();
+
+    (Array.isArray(store.BOOKS) ? store.BOOKS : []).forEach((b, idx) => {
+      const label = '[' + (b && b.code ? b.code : ('#' + (idx + 1))) + '] ' + (b && b.titleTa ? b.titleTa : (b && b.id ? b.id : 'Unknown'));
+      if (!b || typeof b !== 'object') {
+        errors.push(`புத்தகம் #${idx + 1} சரியான object இல்லை.`);
+        return;
+      }
+      if (!b.id || typeof b.id !== 'string') errors.push(`${label}: id இல்லை.`);
+      else if (seenBookIds.has(b.id)) errors.push(`${label}: duplicate id (${b.id}).`);
+      else seenBookIds.add(b.id);
+
+      if (!Number.isFinite(b.price) || b.price < 0) errors.push(`${label}: விற்பனை விலை (price) செல்லுபடியாகாதது.`);
+      if (b.mrp !== undefined && (!Number.isFinite(b.mrp) || b.mrp < 0)) errors.push(`${label}: MRP செல்லுபடியாகாதது.`);
+      if (!Number.isFinite(b.stock) || b.stock < 0) errors.push(`${label}: ஸ்டாக் (stock) செல்லுபடியாகாதது.`);
+
+      if (!b.titleTa && !b.titleEn) warnings.push(`${label}: புத்தகப் பெயர் காலியாக உள்ளது.`);
+      if (b.code) {
+        const uc = String(b.code).toUpperCase();
+        if (seenCodes.has(uc)) warnings.push(`${label}: duplicate code (${uc}).`);
+        else seenCodes.add(uc);
+      }
+      if (b.isbn && String(b.isbn).trim()) {
+        const ic = isValidIsbn(b.isbn);
+        if (!ic.validLength) warnings.push(`${label}: தவறான ISBN நீளம் (${b.isbn}).`);
+        else if (!ic.validChecksum) warnings.push(`${label}: ISBN checksum பொருந்தவில்லை (${ic.clean}).`);
+        if (seenIsbns.has(ic.clean)) warnings.push(`${label}: duplicate ISBN (${ic.clean}).`);
+        else seenIsbns.add(ic.clean);
+      }
+      if (catSet.size > 0) {
+        getBookCatsPos(b).forEach(ck => {
+          if (!catSet.has(ck)) warnings.push(`${label}: அறியாத category key "${ck}".`);
+        });
+      }
+    });
+
+    const seenComboIds = new Set();
+    (Array.isArray(store.COMBOS) ? store.COMBOS : []).forEach((c, idx) => {
+      const label = 'Combo [' + (c && c.code ? c.code : ('#' + (idx + 1))) + '] ' + (c && c.titleTa ? c.titleTa : (c && c.id ? c.id : 'Unknown'));
+      if (!c || typeof c !== 'object') {
+        errors.push(`Combo #${idx + 1} சரியான object இல்லை.`);
+        return;
+      }
+      if (!c.id || typeof c.id !== 'string') errors.push(`${label}: id இல்லை.`);
+      else if (seenComboIds.has(c.id)) errors.push(`${label}: duplicate id (${c.id}).`);
+      else seenComboIds.add(c.id);
+
+      if (!Number.isFinite(c.price) || c.price < 0) errors.push(`${label}: காம்போ விலை செல்லுபடியாகாதது.`);
+      if (!Number.isFinite(c.stock) || c.stock < 0) errors.push(`${label}: காம்போ ஸ்டாக் செல்லுபடியாகாதது.`);
+    });
+
+    [
+      ['STORE_CONFIG', store.STORE_CONFIG],
+      ['CATEGORIES', store.CATEGORIES],
+      ['BOOKS', store.BOOKS],
+      ['COMBOS', store.COMBOS]
+    ].forEach(([name, obj]) => {
+      try {
+        JSON.parse(safeJsonStringify(obj));
+      } catch (e) {
+        errors.push(`${name} JSON சரிபார்ப்பு தோல்வி: ${e && e.message ? e.message : String(e)}`);
+      }
+    });
+
+    let jsText = '';
+    try {
+      jsText = generateBooksJsText();
+      new Function(jsText);
+    } catch (e) {
+      errors.push(`books.js syntax பிழை: ${e && e.message ? e.message : String(e)}`);
+    }
+
+    return { ok: errors.length === 0, errors, warnings, jsText };
   }
 
   function handleLocalFileUpload(event) {
@@ -1715,10 +2002,11 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
     const reader = new FileReader();
     reader.onload = e => {
       try {
-        store = parseBooksJsText(e.target.result);
+        const parsed = parseBooksJsText(e.target.result);
+        store = parsed;
         normalizeStore(); saveStoreToLS();
         refreshAllUI(`${file.name} ஏற்றப்பட்டது`);
-        showToast(`📂 ${file.name} ஏற்றப்பட்டது!`);
+        showToast(`📂 ${file.name} ஏற்றப்பட்டது! (${store.BOOKS.length} நூல்கள்)`);
       } catch (err) { alert('books.js ஃபைலைப் படிக்க முடியவில்லை: ' + err.message); }
     };
     reader.readAsText(file, 'UTF-8');
@@ -1726,10 +2014,18 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
   }
 
   function downloadBooksJs() {
-    const blob = new Blob([generateBooksJsText()], { type: 'text/javascript;charset=utf-8' });
+    const check = validateBooksData();
+    if (!check.ok) {
+      alert('❌ JSON பிழை உள்ளதால் டவுன்லோட் செய்ய முடியாது:\n\n' + check.errors.slice(0, 6).join('\n'));
+      return;
+    }
+    const blob = new Blob([check.jsText], { type: 'text/javascript;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = 'books.js'; a.click();
     URL.revokeObjectURL(url);
+    if (check.warnings.length > 0) {
+      showToast(`books.js டவுன்லோட் ஆனது (⚠️ ${check.warnings.length} எச்சரிக்கைகள்)`);
+    }
   }
 
   function loadGhSettings() {
@@ -1758,7 +2054,11 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
       token: document.getElementById('ghToken').value.trim()
     };
     document.getElementById('ghPath').value = s.path;
-    localStorage.setItem(LS_GH_KEY, JSON.stringify(s));
+    try {
+      localStorage.setItem(LS_GH_KEY, JSON.stringify(s));
+    } catch (e) {
+      showToast('⚠️ GitHub அமைப்புகளைச் சேமிக்க முடியவில்லை');
+    }
     setGhStatus('ok', '✅ GitHub அமைப்புகள் சேமிக்கப்பட்டன.');
     return s;
   }
@@ -1804,47 +2104,86 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
       if (s.token) headers.Authorization = `Bearer ${s.token}`;
       const apiUrl = buildGhContentsUrl(s);
       const res = await fetch(`${apiUrl}?ref=${encodeURIComponent(s.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(formatGhError(res.status, json.message));
+      const payload = await safeFetchJson(res, 'GitHub API');
+      if (!res.ok) {
+        const msg = (payload.data && payload.data.message) || payload.error || '';
+        throw new Error(formatGhError(res.status, msg));
+      }
+      if (payload.error || !payload.data) {
+        throw new Error(payload.error || 'GitHub செல்லுபடியாகாத JSON பதிலை அனுப்பியது.');
+      }
 
+      const json = payload.data;
       let jsText = '';
       if (json.content) {
         jsText = base64ToUtf8(json.content);
       } else if (json.sha) {
         // Fallback for files > 1MB
         const blobRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(s.owner)}/${encodeURIComponent(s.repo)}/git/blobs/${json.sha}?t=${Date.now()}`, { headers, cache: 'no-store' });
-        const blobJson = await blobRes.json().catch(() => ({}));
-        if (!blobRes.ok) throw new Error(formatGhError(blobRes.status, blobJson.message));
-        jsText = base64ToUtf8(blobJson.content || '');
+        const blobPayload = await safeFetchJson(blobRes, 'GitHub Blob API');
+        if (!blobRes.ok) {
+          const msg = (blobPayload.data && blobPayload.data.message) || blobPayload.error || '';
+          throw new Error(formatGhError(blobRes.status, msg));
+        }
+        if (blobPayload.error || !blobPayload.data || !blobPayload.data.content) {
+          throw new Error(blobPayload.error || 'GitHub blob content காலியாக உள்ளது.');
+        }
+        jsText = base64ToUtf8(blobPayload.data.content);
+      } else {
+        throw new Error('GitHub பதிலில் books.js உள்ளடக்கம் கிடைக்கவில்லை (தற்போதைய தரவு பாதுகாக்கப்பட்டது).');
       }
 
-      store = parseBooksJsText(jsText);
+      const parsedStore = parseBooksJsText(jsText);
+      store = parsedStore;
       normalizeStore(); saveStoreToLS(); refreshAllUI('GitHub Pull வெற்றி');
       setGhStatus('ok', `✅ GitHub-லிருந்து <b>${escapeHtml(s.path)}</b> வெற்றிகரமாக ஏற்றப்பட்டது! (${store.BOOKS.length} நூல்கள்)`);
       showToast('✅ GitHub-லிருந்து Pull செய்யப்பட்டது');
     } catch (err) {
-      setGhStatus('err', '❌ Pull பிழை: ' + escapeHtml(err.message));
+      setGhStatus('err', '❌ Pull பிழை: ' + escapeHtml(err && err.message ? err.message : String(err)));
       showToast('❌ Pull தோல்வி');
     } finally {
       btn.disabled = false;
     }
   }
 
-  async function fetchLatestSha(apiUrl, branch, headers) {
+  async function fetchLatestMeta(apiUrl, branch, headers) {
     const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
       headers,
       cache: 'no-store'
     });
-    if (getRes.status === 404) return null; // File might not exist yet
-    const getJson = await getRes.json().catch(() => ({}));
-    if (!getRes.ok) throw new Error(formatGhError(getRes.status, getJson.message));
-    return getJson.sha || null;
+    if (getRes.status === 404) return { sha: null, content: null }; // File might not exist yet
+    const payload = await safeFetchJson(getRes, 'GitHub API');
+    if (!getRes.ok) {
+      const msg = (payload.data && payload.data.message) || payload.error || '';
+      throw new Error(formatGhError(getRes.status, msg));
+    }
+    if (payload.error || !payload.data) {
+      throw new Error(payload.error || 'GitHub SHA சரிபார்ப்பில் தவறான JSON பதில்.');
+    }
+    return { sha: payload.data.sha || null, content: payload.data.content || null };
   }
 
   async function pushToGitHub() {
     const s = saveGhSettings();
     if (!s.owner || !s.repo) { alert('GitHub Username மற்றும் Repository Name உள்ளிடவும்!'); return; }
     if (!s.token) { alert('GitHub-க்கு Push செய்ய Personal Access Token (PAT) அவசியம்!'); return; }
+
+    const preCheck = validateBooksData();
+    if (!preCheck.ok) {
+      setGhStatus('❌ JSON / தரவுப் பிழை உள்ளதால் Push நிறுத்தப்பட்டது: ' + escapeHtml(preCheck.errors.slice(0, 4).join(' | ')), 'err');
+      alert('❌ books.js சரிபார்ப்பில் பிழை:\n\n' + preCheck.errors.slice(0, 6).join('\n'));
+      showToast('❌ JSON பிழை — Push நிறுத்தப்பட்டது');
+      return;
+    }
+    if (preCheck.warnings.length > 0) {
+      const warnPreview = preCheck.warnings.slice(0, 5).join('\n');
+      const more = preCheck.warnings.length > 5 ? `\n... (+${preCheck.warnings.length - 5} எச்சரிக்கைகள்)` : '';
+      if (!confirm(`⚠️ சில எச்சரிக்கைகள் கண்டறியப்பட்டன:\n\n${warnPreview}${more}\n\nதொடர்ந்து GitHub-ல் Push செய்யவா?`)) {
+        setGhStatus('info', 'Push ரத்து செய்யப்பட்டது.');
+        return;
+      }
+    }
+
     if (!confirm('தற்போதைய ஸ்டாக் விவரங்களை GitHub books.js-ல் Update செய்யவா?')) return;
 
     setGhStatus('info', '⏳ GitHub-க்கு Push செய்யப்படுகிறது (சமீபத்திய SHA சரிபார்க்கப்படுகிறது)...');
@@ -1862,8 +2201,30 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
         'Content-Type': 'application/json'
       };
 
-      const encodedContent = utf8ToBase64(generateBooksJsText());
-      let sha = await fetchLatestSha(apiUrl, s.branch, getHeaders);
+      let meta = await fetchLatestMeta(apiUrl, s.branch, getHeaders);
+      if (meta.content) {
+        try {
+          const remoteStore = parseBooksJsText(base64ToUtf8(meta.content));
+          const remoteCount = remoteStore.BOOKS.length;
+          const localCount = store.BOOKS.length;
+          if (remoteCount > localCount) {
+            const proceed = confirm(
+              `⚠️ கவனம்: GitHub-இல் ${remoteCount} புத்தகங்கள் உள்ளன, ஆனால் உங்கள் POS-இல் ${localCount} புத்தகங்கள் மட்டுமே உள்ளன!\n` +
+              `(admin.html-இல் புதிதாகச் சேர்த்த புத்தகங்கள் அழியலாம்.)\n\n` +
+              `முதலில் "Pull" செய்வது சிறந்தது. அப்படியும் Push செய்யவா?`
+            );
+            if (!proceed) {
+              setGhStatus('info', 'ℹ️ Push ரத்து செய்யப்பட்டது. முதலில் GitHub Pull செய்யவும்.');
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn('Remote books.js pre-check skipped:', e);
+        }
+      }
+
+      const encodedContent = utf8ToBase64(preCheck.jsText);
+      let sha = meta.sha;
 
       const doPut = async (currentSha) => {
         return fetch(apiUrl, {
@@ -1884,13 +2245,21 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
       // Auto-retry once on 409 SHA conflict
       if (putRes.status === 409) {
         setGhStatus('info', '⏳ SHA Conflict — புதிய SHA எடுத்து மீண்டும் முயற்சிக்கிறது...');
-        sha = await fetchLatestSha(apiUrl, s.branch, getHeaders);
+        meta = await fetchLatestMeta(apiUrl, s.branch, getHeaders);
+        sha = meta.sha;
         putRes = await doPut(sha);
       }
 
-      const putJson = await putRes.json().catch(() => ({}));
-      if (!putRes.ok) throw new Error(formatGhError(putRes.status, putJson.message));
+      const putPayload = await safeFetchJson(putRes, 'GitHub API');
+      if (!putRes.ok) {
+        const msg = (putPayload.data && putPayload.data.message) || putPayload.error || '';
+        throw new Error(formatGhError(putRes.status, msg));
+      }
+      if (putPayload.error || !putPayload.data) {
+        throw new Error(putPayload.error || 'GitHub PUT பதில் சரியான JSON வடிவில் இல்லை.');
+      }
 
+      const putJson = putPayload.data;
       const commitShort = putJson.commit && putJson.commit.sha ? putJson.commit.sha.slice(0, 7) : '';
       const commitUrl = putJson.commit && putJson.commit.html_url ? putJson.commit.html_url : '';
       const linkHtml = commitUrl ? ` <a href="${escapeHtml(commitUrl)}" target="_blank" style="color:inherit; text-decoration:underline;">Commit ${escapeHtml(commitShort)} பார் ↗</a>` : '';
@@ -1901,9 +2270,10 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
       );
       showToast('✅ GitHub-க்கு Push செய்யப்பட்டது!');
     } catch (err) {
-      setGhStatus('err', '❌ Push பிழை: ' + escapeHtml(err.message));
+      const errMsg = err && err.message ? err.message : String(err);
+      setGhStatus('err', '❌ Push பிழை: ' + escapeHtml(errMsg));
       showToast('❌ Push தோல்வி');
-      alert('GitHub Push தோல்வி:\n' + err.message);
+      alert('GitHub Push தோல்வி:\n' + errMsg);
     } finally {
       btn.disabled = false;
     }
@@ -1918,11 +2288,11 @@ const COMBOS = ${JSON.stringify(store.COMBOS, null, 2)};
   }
 
   function saveStoreConfigUI() {
-    store.STORE_CONFIG.upiName = document.getElementById('cfgUpiName').value.trim();
-    store.STORE_CONFIG.whatsappNumber = document.getElementById('cfgWhatsapp').value.trim();
-    store.STORE_CONFIG.upiId = document.getElementById('cfgUpiId').value.trim();
-    store.STORE_CONFIG.freeShippingAbove = Number(document.getElementById('cfgFreeShip').value || 0);
-    store.STORE_CONFIG.shippingFee = Number(document.getElementById('cfgShipFee').value || 0);
+    store.STORE_CONFIG.upiName = sanitizeSingleLine(document.getElementById('cfgUpiName').value);
+    store.STORE_CONFIG.whatsappNumber = sanitizeSingleLine(document.getElementById('cfgWhatsapp').value).replace(/[^0-9]/g, '');
+    store.STORE_CONFIG.upiId = sanitizeSingleLine(document.getElementById('cfgUpiId').value);
+    store.STORE_CONFIG.freeShippingAbove = parsePositiveNumber(document.getElementById('cfgFreeShip').value, 0);
+    store.STORE_CONFIG.shippingFee = parsePositiveNumber(document.getElementById('cfgShipFee').value, 0);
     saveStoreToLS();
   }
 
