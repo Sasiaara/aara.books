@@ -110,6 +110,40 @@ const CATEGORIES = [
 // புத்தகங்களின் பட்டியல்
 const BOOKS = [
   {
+    "id": "b_1798789367450",
+    "code": "V14",
+    "isbn": "",
+    "condition": "vintage",
+    "category": "magazines",
+    "categories": [
+      "magazines",
+      "collectoritem",
+      "politics",
+      "vintage"
+    ],
+    "year": "1987",
+    "titleTa": "தினமலர் 1987 டிசம்பர் நாளிதழ் தொகுப்பு - எம்.ஜி.ஆர் மறைவு சிறப்புப் பக்கங்கள்",
+    "titleEn": "Dinamalar December 1987 Vintage Newspaper Collection - MGR Demise Special Pages",
+    "authorTa": "தினமலர்",
+    "authorEn": "Dhinamalar",
+    "translatorTa": "",
+    "translatorEn": "",
+    "publisherTa": "தினமலர், திருநெல்வேலி",
+    "publisherEn": "Dinamalar, Tirunelveli",
+    "price": 1500,
+    "mrp": 1500,
+    "stock": 1,
+    "condNoteTa": "நல்ல நிலையில் உள்ளது",
+    "condNoteEn": "Very good condition",
+    "descTa": "தமிழக முன்னாள் முதல்வர் எம்.ஜி.ஆர் மறைந்த (டிசம்பர் 24, 1987) உடனடிப் பின்னணியில், தினமலர் திருநெல்வேலிப் பதிப்பில் டிசம்பர் 27, 28, 29, 30 (1987) ஆகிய தேதிகளில் வெளியான அசல் நாளிதழ் பக்கங்களின் அரிய தொகுப்பு. எம்.ஜி.ஆர் உடலை கண்ணாடிப் பேழையில் பாதுகாக்கும் திட்டம் கைவிடப்பட்ட பின்னணி, ஜானகி – ஜெயலலிதா அரசியல் நகர்வுகள், \"விழிகளில் நிறைந்தவன் நீ\" மற்றும் \"நினைந்து நினைந்து நெஞ்சம் உருகுதே\" சிறப்பு அஞ்சலிப் பக்கங்கள், மேலும் குல்தீப் நய்யார் எழுதிய ரஷ்ய அணு உலை இறக்குமதிக் கட்டுரை ஆகிய வரலாற்றுச் செய்திகள் இதில் இடம்பெற்றுள்ளன. சுமார் 39 ஆண்டுகள் பழமையான அசல் செய்தித்தாள் என்பதால் காகிதம் மஞ்சள் நிறமாக மாறியுள்ளது; மடிப்புக் கோடுகளும் சில ஓரங்களில் லேசான கிழிசல்களும் காணப்பட்டாலும், எழுத்துகளும் புகைப்படங்களும் தெளிவாகப் படிக்கக் கூடிய நிலையில் உள்ளன.",
+    "descEn": "A rare original vintage newspaper collection from the Dinamalar Tirunelveli edition dated December 27, 28, 29, and 30, 1987, published in the immediate aftermath of former Tamil Nadu Chief Minister M.G. Ramachandran's demise (December 24, 1987). The pages feature historic coverage including why the plan to preserve MGR's body in a glass casket was dropped, Janaki–Jayalalithaa political developments, special tribute photo pages (\"Vizhigalil Nirainthavan Nee\" and \"Ninainthu Ninainthu Nenjam Uruguthe\"), and Kuldip Nayar's article on India importing nuclear reactors from Russia. As an original 39-year-old newsprint archive, the paper shows natural yellowing with fold lines and minor edge tears, while all text and photographs remain clear and readable.",
+    "color": "#8c2d19",
+    "image": "./images/b_1798789367450_1.jpg",
+    "images": [
+      "./images/b_1798789367450_1.jpg"
+    ]
+  },
+  {
     "id": "b_1798779232972",
     "code": "V13",
     "isbn": "",
