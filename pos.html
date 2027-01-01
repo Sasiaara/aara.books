@@ -8,6 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <title>Aara Books — Billing & Stock POS</title>
   <script src="./books.js" onerror="window.__BOOKS_JS_MISSING = true;"></script>
+  <script src="./local-books.js" onerror="window.__LOCAL_BOOKS_JS_MISSING = true;"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     :root {
@@ -92,6 +93,7 @@
     .code-U { background: var(--blue-bg); color: var(--blue); }
     .code-V { background: var(--amber-bg); color: var(--amber); }
     .code-C { background: #f3e8ff; color: #7e22ce; }
+    .code-L { background: #ccfbf1; color: #0f766e; }
     .book-title {
       font-weight: 700; font-size: 0.85rem; color: #111827; display: -webkit-box;
       -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;
@@ -233,7 +235,7 @@
       <div class="card">
         <div class="search-sticky">
           <div class="search-box">
-            <input type="text" id="billSearch" placeholder="தேடு: u2, n1, v1 அல்லது பெயர்..." oninput="renderBillCatalog()" onkeydown="handleSearchEnter(event)" />
+            <input type="text" id="billSearch" placeholder="தேடு: u2, n1, v1, l1 அல்லது பெயர்..." oninput="renderBillCatalog()" onkeydown="handleSearchEnter(event)" />
             <button class="btn" onclick="document.getElementById('billSearch').value=''; renderBillCatalog();">✖</button>
           </div>
           <div class="filter-pills" id="billFilterPills">
@@ -243,6 +245,7 @@
             <button class="pill" onclick="setBillFilter('used', this)">Used (U)</button>
             <button class="pill" onclick="setBillFilter('vintage', this)">Vintage (V)</button>
             <button class="pill" onclick="setBillFilter('combo', this)">Combos (C)</button>
+            <button class="pill" onclick="setBillFilter('local', this)">🔒 Local (L)</button>
           </div>
           <button class="btn btn-sm btn-amber" style="width:100%; margin-top:4px; padding:7px;" onclick="openCustomItemModal()">➕ பட்டியலில் இல்லாத புத்தகம் சேர் (Unlisted Book)</button>
         </div>
@@ -329,6 +332,7 @@
             <option value="used">Used/Old (U)</option>
             <option value="vintage">Vintage (V)</option>
             <option value="combo">Combos (C)</option>
+            <option value="local">🔒 Local Only (L)</option>
             <option value="zero">Out of Stock (0)</option>
             <option value="nocode">Code இல்லாதவை</option>
           </select>
@@ -336,6 +340,8 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap; width:100%;">
           <button class="btn btn-sm" style="flex:1;" onclick="openStickerModal()">🏷️ Print Labels</button>
           <button class="btn btn-sm btn-primary" style="flex:1;" onclick="openBookModal()">➕ புதிய புத்தகம்</button>
+          <button class="btn btn-sm" style="flex:1; background:#0f766e; color:#fff; border-color:#0f766e;" onclick="openBookModal(null, true)">🔒 + Local (L)</button>
+          <a href="./local-admin.html" class="btn btn-sm" style="text-decoration:none; border-color:#5eead4; color:#0f766e; background:#f0fdfa;">🛠️ Local Admin</a>
         </div>
       </div>
 
@@ -428,6 +434,21 @@
         </div>
       </div>
     </div>
+
+    <div class="card" style="margin-top:12px; border-color:#5eead4; background:#f0fdfa;">
+      <h2 style="font-size:1rem; margin-bottom:6px; color:#0f766e;">🔒 Local Only புத்தகங்கள் (<code>local-books.js</code> — Code: L1, L2...)</h2>
+      <p style="font-size:0.8rem; color:#115e59; margin-bottom:10px;">
+        இவை வெப்சைட்டிலோ GitHub <code>books.js</code>-லோ <b>ஒருபோதும் சேராது</b>. <code>local-admin.html</code>-இல் சேர்க்கும் புத்தகங்கள் இந்த பிரவுசரின் POS-இல் உடனே தோன்றும்.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="./local-admin.html" class="btn" style="background:#0f766e; color:#fff; border-color:#0f766e; text-decoration:none;">🛠️ Local Admin திற (L Books)</a>
+        <label class="btn" style="cursor:pointer;">
+          📂 Import local-books.js
+          <input type="file" accept=".js" style="display:none" onchange="handleLocalOnlyFileUpload(event)" />
+        </label>
+        <button class="btn btn-green" onclick="downloadLocalBooksJs()">⬇️ Download local-books.js</button>
+      </div>
+    </div>
   </section>
 
 </div>
@@ -480,13 +501,15 @@
       <button class="btn btn-sm" onclick="closeModal('bookModal')">✖</button>
     </div>
     <input type="hidden" id="editBookId" />
+    <input type="hidden" id="editBookIsLocal" value="0" />
     <div class="form-grid">
-      <div class="form-group"><label>Short Code (N1, U2, V1)</label><input type="text" id="fCode" placeholder="Auto" /></div>
+      <div class="form-group"><label>Short Code (N1, U2, V1, L1)</label><input type="text" id="fCode" placeholder="Auto" /></div>
       <div class="form-group">
         <label>நிலை (Condition)</label>
         <select id="fCondition" onchange="suggestCodeForModal()">
           <option value="new">New (N)</option><option value="used">Used (U)</option>
           <option value="old">Old (U)</option><option value="vintage">Vintage (V)</option>
+          <option value="local">🔒 Local Only (L — Website-ல் வராது)</option>
         </select>
       </div>
       <div class="form-group"><label>பிரிவு (Category)</label><select id="fCategory"></select></div>
@@ -557,6 +580,7 @@
   const LS_DATA_KEY = 'aara_pos_data_v1';
   const LS_BILLS_KEY = 'aara_pos_bills_v1';
   const LS_GH_KEY = 'aara_pos_gh_v1';
+  const LS_LOCAL_KEY = 'aara_pos_local_books_v1'; // Shared with local-admin.html (never pushed to GitHub)
 
   let store = {
     STORE_CONFIG: {
@@ -572,6 +596,7 @@
     COMBOS: []
   };
 
+  let localBooks = [];
   let bills = [];
   let cart = [];
   let editingBillNo = null;
@@ -653,8 +678,125 @@
     }
   }
 
+  function normalizeLocalBook(b) {
+    if (!b || typeof b !== 'object' || !b.id) return null;
+    const price = parsePositiveNumber(b.price, 0);
+    const mrp = parsePositiveNumber(b.mrp, price) || price;
+    let stock = 1;
+    if (b.stock === undefined || b.stock === null || b.stock === '') stock = 1;
+    else if (typeof b.stock === 'number' && Number.isFinite(b.stock) && b.stock < 0) stock = 0;
+    else stock = Math.max(0, Math.round(parsePositiveNumber(b.stock, 1)));
+    const cat = sanitizeSingleLine(b.category || (Array.isArray(b.categories) && b.categories[0]) || 'novel');
+    return {
+      id: String(b.id),
+      code: sanitizeSingleLine(b.code).toUpperCase(),
+      isbn: isValidIsbn(b.isbn).clean,
+      condition: 'local',
+      category: cat,
+      categories: Array.isArray(b.categories) && b.categories.length > 0 ? b.categories.slice() : [cat],
+      year: sanitizeSingleLine(b.year),
+      titleTa: sanitizeSingleLine(b.titleTa || b.titleEn),
+      titleEn: sanitizeSingleLine(b.titleEn),
+      authorTa: sanitizeSingleLine(b.authorTa),
+      authorEn: sanitizeSingleLine(b.authorEn),
+      publisherTa: sanitizeSingleLine(b.publisherTa),
+      publisherEn: sanitizeSingleLine(b.publisherEn),
+      price, mrp, stock,
+      condNoteTa: sanitizeSingleLine(b.condNoteTa),
+      descTa: sanitizeText(b.descTa),
+      localOnly: true
+    };
+  }
+
+  function loadLocalBooksFromStorageOrGlobal() {
+    let loaded = null;
+    try {
+      const raw = localStorage.getItem(LS_LOCAL_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) loaded = parsed;
+      }
+    } catch (e) {
+      console.warn('POS local books load error:', e);
+    }
+    if (!loaded && typeof LOCAL_BOOKS !== 'undefined' && Array.isArray(LOCAL_BOOKS)) {
+      loaded = LOCAL_BOOKS;
+    }
+    localBooks = Array.isArray(loaded) ? loaded.map(normalizeLocalBook).filter(Boolean) : [];
+  }
+
+  function saveLocalBooksToLS() {
+    try {
+      localStorage.setItem(LS_LOCAL_KEY, JSON.stringify(localBooks));
+    } catch (e) {
+      console.error('saveLocalBooksToLS error:', e);
+      showToast('⚠️ Local புத்தகங்களைச் சேமிக்க முடியவில்லை (storage full)');
+    }
+  }
+
+  function buildLocalBooksJsText() {
+    return '// லோக்கல் / கடை மட்டும் புத்தகங்கள் (Website / GitHub-ல் சேர்க்கப்படக் கூடாது)\n' +
+      '// Code prefix: L (L1, L2, L3...)\n' +
+      'const LOCAL_BOOKS = ' + safeJsonStringify(localBooks) + ';\n' +
+      '// END_OF_LOCAL_BOOKS_JS\n';
+  }
+
+  function parseLocalBooksJsText(jsText) {
+    const clean = String(jsText || '').replace(/^\uFEFF/, '').trim();
+    if (!clean) throw new Error('local-books.js கோப்பு காலியாக உள்ளது.');
+    const fn = new Function(clean + '\nreturn { has: typeof LOCAL_BOOKS !== "undefined", list: typeof LOCAL_BOOKS !== "undefined" ? LOCAL_BOOKS : null };');
+    const res = fn();
+    if (!res.has || !Array.isArray(res.list)) {
+      throw new Error('LOCAL_BOOKS பட்டியல் கிடைக்கவில்லை அல்லது சரியான array வடிவில் இல்லை.');
+    }
+    return res.list.map(normalizeLocalBook).filter(Boolean);
+  }
+
+  function handleLocalOnlyFileUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        localBooks = parseLocalBooksJsText(e.target.result);
+        saveLocalBooksToLS();
+        refreshAllUI(`${file.name} ஏற்றப்பட்டது`);
+        showToast(`🔒 ${file.name} ஏற்றப்பட்டது! (${localBooks.length} Local புத்தகங்கள்)`);
+      } catch (err) {
+        alert('local-books.js ஃபைலைப் படிக்க முடியவில்லை: ' + err.message);
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    event.target.value = '';
+  }
+
+  function downloadLocalBooksJs() {
+    try {
+      const txt = buildLocalBooksJsText();
+      new Function(txt);
+      const blob = new Blob([txt], { type: 'text/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'local-books.js';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`⬇️ local-books.js டவுன்லோட் ஆனது (${localBooks.length})`);
+    } catch (err) {
+      alert('local-books.js பிழை: ' + err.message);
+    }
+  }
+
+  window.addEventListener('storage', (ev) => {
+    if (ev && ev.key === LS_LOCAL_KEY) {
+      loadLocalBooksFromStorageOrGlobal();
+      refreshAllUI();
+    }
+  });
+
   window.addEventListener('DOMContentLoaded', () => {
     loadGhSettings();
+    loadLocalBooksFromStorageOrGlobal();
     try {
       const savedBills = localStorage.getItem(LS_BILLS_KEY);
       if (savedBills) {
@@ -770,12 +912,13 @@
     if (c === 'new') return 'N';
     if (c === 'vintage') return 'V';
     if (c === 'combo') return 'C';
+    if (c === 'local') return 'L';
     return 'U';
   }
 
   function getNextCodeForPrefix(prefix) {
     const usedNums = new Set();
-    [...store.BOOKS, ...store.COMBOS].forEach(item => {
+    [...store.BOOKS, ...store.COMBOS, ...localBooks].forEach(item => {
       if (item.code) {
         const m = String(item.code).toUpperCase().match(new RegExp('^' + prefix + '(\\d+)$'));
         if (m) usedNums.add(Number(m[1]));
@@ -788,6 +931,7 @@
 
   function autoAssignAllCodes() {
     let assigned = 0;
+    let localAssigned = 0;
     store.BOOKS.forEach(b => {
       if (!b.code || !String(b.code).trim()) { b.code = getNextCodeForPrefix(getConditionPrefix(b.condition)); assigned++; }
       else { b.code = String(b.code).toUpperCase().trim(); }
@@ -796,13 +940,21 @@
       if (!c.code || !String(c.code).trim()) { c.code = getNextCodeForPrefix('C'); assigned++; }
       else { c.code = String(c.code).toUpperCase().trim(); }
     });
-    saveStoreToLS();
+    localBooks.forEach(lb => {
+      if (!lb.code || !String(lb.code).trim()) { lb.code = getNextCodeForPrefix('L'); localAssigned++; }
+      else { lb.code = String(lb.code).toUpperCase().trim(); }
+    });
+    if (assigned > 0) saveStoreToLS();
+    if (localAssigned > 0) saveLocalBooksToLS();
+    if (assigned === 0 && localAssigned === 0) { saveStoreToLS(); saveLocalBooksToLS(); }
     refreshAllUI();
-    showToast(assigned > 0 ? `🏷️ ${assigned} Code உருவாக்கப்பட்டது!` : '✅ அனைத்திற்கும் Code உள்ளது');
+    const totalAssigned = assigned + localAssigned;
+    showToast(totalAssigned > 0 ? `🏷️ ${totalAssigned} Code உருவாக்கப்பட்டது!` : '✅ அனைத்திற்கும் Code உள்ளது');
   }
 
-  function getDisplayCode(item, isCombo) {
+  function getDisplayCode(item, isCombo, isLocal) {
     if (item.code) return item.code;
+    if (isLocal) return 'L?';
     return isCombo ? 'C?' : getConditionPrefix(item.condition) + '?';
   }
 
@@ -824,8 +976,9 @@
   function refreshAllUI(statusMsg) {
     const totalBooks = store.BOOKS.length;
     const totalStock = store.BOOKS.reduce((s, b) => s + (b.stock || 0), 0);
-    const noCodeCount = store.BOOKS.filter(b => !b.code).length + store.COMBOS.filter(c => !c.code).length;
-    let html = `<strong>நூல்கள்:</strong> ${totalBooks}+${store.COMBOS.length} | <strong>ஸ்டாக்:</strong> ${totalStock}`;
+    const localCount = localBooks.length;
+    const noCodeCount = store.BOOKS.filter(b => !b.code).length + store.COMBOS.filter(c => !c.code).length + localBooks.filter(b => !b.code).length;
+    let html = `<strong>நூல்கள்:</strong> ${totalBooks}+${store.COMBOS.length} | <strong>Local (L):</strong> ${localCount} | <strong>ஸ்டாக்:</strong> ${totalStock}`;
     if (noCodeCount > 0) html += ` | <span style="color:var(--red); font-weight:700;">Code இல்லை: ${noCodeCount}</span>`;
     if (statusMsg) html += ` • ${escapeHtml(statusMsg)}`;
     document.getElementById('statusSummary').innerHTML = html;
@@ -847,23 +1000,25 @@
 
   function getAllSellableItems() {
     return [
-      ...store.BOOKS.map(b => ({ ...b, _isCombo: false })),
-      ...store.COMBOS.map(c => ({ ...c, condition: 'combo', _isCombo: true }))
+      ...store.BOOKS.map(b => ({ ...b, _isCombo: false, _isLocal: false })),
+      ...store.COMBOS.map(c => ({ ...c, condition: 'combo', _isCombo: true, _isLocal: false })),
+      ...localBooks.map(lb => ({ ...lb, condition: 'local', _isCombo: false, _isLocal: true }))
     ];
   }
 
   function getFilteredCatalog() {
     const q = (document.getElementById('billSearch').value || '').trim().toLowerCase();
     return getAllSellableItems().filter(item => {
-      if (billFilter === 'new' && item.condition !== 'new') return false;
-      if (billFilter === 'used' && item.condition !== 'used' && item.condition !== 'old') return false;
-      if (billFilter === 'vintage' && item.condition !== 'vintage') return false;
+      if (billFilter === 'new' && (item._isLocal || item.condition !== 'new')) return false;
+      if (billFilter === 'used' && (item._isLocal || (item.condition !== 'used' && item.condition !== 'old'))) return false;
+      if (billFilter === 'vintage' && (item._isLocal || item.condition !== 'vintage')) return false;
       if (billFilter === 'combo' && !item._isCombo) return false;
+      if (billFilter === 'local' && !item._isLocal) return false;
       if (billFilter === 'instock' && (item.stock || 0) <= 0) return false;
       if (!q) return true;
       const code = (item.code || '').toLowerCase();
       if (code === q) return true;
-      return [code, item.titleTa, item.titleEn, item.authorTa, item.authorEn, item.id].filter(Boolean).join(' ').toLowerCase().includes(q);
+      return [code, item.titleTa, item.titleEn, item.authorTa, item.authorEn, item.isbn, item.id].filter(Boolean).join(' ').toLowerCase().includes(q);
     });
   }
 
@@ -882,19 +1037,20 @@
     }
 
     container.innerHTML = list.map(item => {
-      const code = getDisplayCode(item, item._isCombo);
-      const prefix = code.charAt(0);
+      const code = getDisplayCode(item, item._isCombo, item._isLocal);
+      const prefix = item._isLocal ? 'L' : code.charAt(0);
+      const isLocalArg = item._isLocal ? 'true' : 'false';
       const out = (item.stock || 0) <= 0;
-      const inCartItem = cart.find(c => c.id === item.id && c.isCombo === item._isCombo && !c.isCustom);
+      const inCartItem = cart.find(c => c.id === item.id && Boolean(c.isCombo) === Boolean(item._isCombo) && Boolean(c.isLocal) === Boolean(item._isLocal) && !c.isCustom);
       return `
-        <div class="book-card ${out ? 'out' : ''} ${inCartItem ? 'in-cart' : ''}" onclick="addToCart('${escapeHtml(item.id)}', ${item._isCombo})">
+        <div class="book-card ${out ? 'out' : ''} ${inCartItem ? 'in-cart' : ''}" onclick="addToCart('${escapeHtml(item.id)}', ${item._isCombo}, ${isLocalArg})">
           <div>
             <div class="card-top">
               <span class="code-badge code-${prefix}">${escapeHtml(code)}</span>
               ${inCartItem ? `<span class="cart-qty-pill">Bill: ${inCartItem.qty}</span>` : `<span class="stock-tag ${out ? 'stock-zero' : 'stock-ok'}">${out ? '0' : 'Stk: ' + item.stock}</span>`}
             </div>
             <div class="book-title" style="margin-top:4px;">${escapeHtml(item.titleTa || item.titleEn)}</div>
-            <div class="book-sub">${escapeHtml(item.authorTa || item.authorEn || '')}</div>
+            <div class="book-sub">${escapeHtml(item.authorTa || item.authorEn || (item._isLocal ? '🔒 Local Only' : ''))}</div>
           </div>
           <div class="book-meta">
             <div><span class="price">₹${item.price}</span>${item.mrp > item.price ? `<span class="mrp">₹${item.mrp}</span>` : ''}</div>
@@ -912,40 +1068,52 @@
     if (!q) return;
     const exact = getAllSellableItems().find(x => (x.code || '').toLowerCase() === q);
     if (exact) {
-      addToCart(exact.id, exact._isCombo);
+      addToCart(exact.id, exact._isCombo, exact._isLocal);
       document.getElementById('billSearch').value = '';
       renderBillCatalog();
       return;
     }
     const filtered = getFilteredCatalog();
     if (filtered.length === 1) {
-      addToCart(filtered[0].id, filtered[0]._isCombo);
+      addToCart(filtered[0].id, filtered[0]._isCombo, filtered[0]._isLocal);
       document.getElementById('billSearch').value = '';
       renderBillCatalog();
     }
   }
 
-  function getOriginalQtyInEditingBill(id, isCombo) {
+  function getOriginalQtyInEditingBill(id, isCombo, isLocal) {
     if (!editingBillNo) return 0;
     const b = bills.find(x => x.billNo === editingBillNo);
     if (!b) return 0;
     return b.items
-      .filter(it => !it.isCustom && it.id === id && it.isCombo === isCombo)
+      .filter(it => !it.isCustom && it.id === id && Boolean(it.isCombo) === Boolean(isCombo) && Boolean(it.isLocal) === Boolean(isLocal))
       .reduce((s, it) => s + Number(it.qty || 0), 0);
   }
 
-  function addToCart(id, isCombo) {
-    const src = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
+  function addToCart(id, isCombo, isLocal) {
+    const src = isLocal
+      ? localBooks.find(b => b.id === id)
+      : (isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id));
     if (!src) return;
-    const availStock = Number(src.stock || 0) + getOriginalQtyInEditingBill(id, isCombo);
+    const availStock = Number(src.stock || 0) + getOriginalQtyInEditingBill(id, isCombo, isLocal);
     if (availStock <= 0 && !confirm(`"${src.titleTa}" ஸ்டாக் 0 ஆக உள்ளது! இருந்தாலும் பில்லில் சேர்க்கவா?`)) return;
 
-    const existing = cart.find(c => c.id === id && c.isCombo === isCombo && !c.isCustom);
+    const existing = cart.find(c => c.id === id && Boolean(c.isCombo) === Boolean(isCombo) && Boolean(c.isLocal) === Boolean(isLocal) && !c.isCustom);
     if (existing) {
       if (availStock > 0 && existing.qty >= availStock && !confirm(`ஸ்டாக்கில் ${availStock} மட்டுமே உள்ளது. மேலும் 1 சேர்க்கவா?`)) return;
       existing.qty += 1;
     } else {
-      cart.push({ id: src.id, isCombo, isCustom: false, titleTa: src.titleTa || src.titleEn, price: Number(src.price || 0), mrp: Number(src.mrp || 0), qty: 1 });
+      cart.push({
+        id: src.id,
+        code: src.code || '',
+        isCombo: Boolean(isCombo),
+        isLocal: Boolean(isLocal),
+        isCustom: false,
+        titleTa: src.titleTa || src.titleEn,
+        price: Number(src.price || 0),
+        mrp: Number(src.mrp || 0),
+        qty: 1
+      });
     }
     renderCart();
     renderBillCatalog();
@@ -1121,6 +1289,7 @@
           <div style="font-size:0.74rem; color:var(--muted); margin-top:3px; display:flex; align-items:center; gap:6px;">
             <span>₹<input type="number" value="${item.price}" oninput="changeCartPrice(${i}, this.value)" style="width:58px; border:1px solid #ddd; border-radius:4px; padding:2px 4px; font-size:0.76rem;" /></span>
             ${item.isCustom ? '<span style="background:#fef3c7; color:#92400e; padding:1px 4px; border-radius:3px; font-size:0.68rem;">Custom</span>' : ''}
+            ${item.isLocal ? `<span class="code-badge code-L" style="padding:1px 5px; font-size:0.68rem;">${escapeHtml(item.code || 'L')} • Local</span>` : ''}
           </div>
         </div>
         <div class="qty-ctrl">
@@ -1194,6 +1363,9 @@
 
     let savedBill;
 
+    let localChanged = false;
+    let webChanged = false;
+
     if (editingBillNo) {
       const idx = bills.findIndex(b => b.billNo === editingBillNo);
       if (idx === -1) {
@@ -1208,8 +1380,13 @@
       // 2) Deduct stock for the edited cart
       cart.forEach(item => {
         if (item.isCustom) return;
+        if (item.isLocal) {
+          const target = localBooks.find(b => b.id === item.id);
+          if (target) { target.stock = Math.max(0, Math.round(parsePositiveNumber(target.stock, 0)) - item.qty); localChanged = true; }
+          return;
+        }
         const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
-        if (target) target.stock = Math.max(0, Number(target.stock || 0) - item.qty);
+        if (target) { target.stock = Math.max(0, Number(target.stock || 0) - item.qty); webChanged = true; }
       });
       // 3) Update existing bill record
       savedBill = {
@@ -1239,15 +1416,21 @@
 
       cart.forEach(item => {
         if (item.isCustom) return;
+        if (item.isLocal) {
+          const target = localBooks.find(b => b.id === item.id);
+          if (target) { target.stock = Math.max(0, Math.round(parsePositiveNumber(target.stock, 0)) - item.qty); localChanged = true; }
+          return;
+        }
         const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
-        if (target) target.stock = Math.max(0, Number(target.stock || 0) - item.qty);
+        if (target) { target.stock = Math.max(0, Number(target.stock || 0) - item.qty); webChanged = true; }
       });
 
       bills.unshift(savedBill);
       showToast(`✅ பில் ${billNo} சேமிக்கப்பட்டது!`);
     }
 
-    saveStoreToLS();
+    if (webChanged) saveStoreToLS();
+    if (localChanged) saveLocalBooksToLS();
     saveBillsToLS();
 
     cart = [];
@@ -1542,21 +1725,24 @@
     const nCount = store.BOOKS.filter(b => b.condition === 'new').length;
     const uCount = store.BOOKS.filter(b => b.condition === 'used' || b.condition === 'old').length;
     const vCount = store.BOOKS.filter(b => b.condition === 'vintage').length;
-    const zeroCount = store.BOOKS.filter(b => (b.stock || 0) <= 0).length;
+    const lCount = localBooks.length;
+    const zeroCount = store.BOOKS.filter(b => (b.stock || 0) <= 0).length + localBooks.filter(b => (b.stock || 0) <= 0).length;
 
     document.getElementById('stockStats').innerHTML = `
       <span class="code-badge code-N">New: ${nCount}</span>
       <span class="code-badge code-U">Used: ${uCount}</span>
       <span class="code-badge code-V">Vintage: ${vCount}</span>
       <span class="code-badge code-C">Combos: ${store.COMBOS.length}</span>
+      <span class="code-badge code-L">Local (L): ${lCount}</span>
       <span class="stock-tag stock-zero">Out: ${zeroCount}</span>
     `;
 
     const all = getAllSellableItems().filter(item => {
-      if (filter === 'new' && item.condition !== 'new') return false;
-      if (filter === 'used' && item.condition !== 'used' && item.condition !== 'old') return false;
-      if (filter === 'vintage' && item.condition !== 'vintage') return false;
+      if (filter === 'new' && (item._isLocal || item.condition !== 'new')) return false;
+      if (filter === 'used' && (item._isLocal || (item.condition !== 'used' && item.condition !== 'old'))) return false;
+      if (filter === 'vintage' && (item._isLocal || item.condition !== 'vintage')) return false;
       if (filter === 'combo' && !item._isCombo) return false;
+      if (filter === 'local' && !item._isLocal) return false;
       if (filter === 'zero' && (item.stock || 0) > 0) return false;
       if (filter === 'nocode' && item.code) return false;
       if (!q) return true;
@@ -1564,26 +1750,28 @@
     });
 
     tbody.innerHTML = all.map(item => {
-      const code = getDisplayCode(item, item._isCombo);
-      const prefix = code.charAt(0);
+      const code = getDisplayCode(item, item._isCombo, item._isLocal);
+      const prefix = item._isLocal ? 'L' : code.charAt(0);
+      const isLocalArg = item._isLocal ? 'true' : 'false';
+      const badgeLabel = item._isLocal ? 'Local' : item.condition;
       return `
         <tr>
-          <td><input class="inline-input" style="width:58px; font-weight:800;" value="${escapeHtml(item.code || '')}" placeholder="${prefix}?" onchange="updateField('${item.id}', ${item._isCombo}, 'code', this.value.toUpperCase().trim())" /></td>
-          <td><span class="code-badge code-${prefix}">${escapeHtml(item.condition)}</span></td>
-          <td><strong>${escapeHtml(item.titleTa || item.titleEn)}</strong><div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(item.authorTa || item.authorEn || '')}</div></td>
-          <td><input type="number" class="inline-input" value="${item.price}" onchange="updateField('${item.id}', ${item._isCombo}, 'price', Number(this.value))" /></td>
-          <td><input type="number" class="inline-input" value="${item.mrp}" onchange="updateField('${item.id}', ${item._isCombo}, 'mrp', Number(this.value))" /></td>
+          <td><input class="inline-input" style="width:58px; font-weight:800;" value="${escapeHtml(item.code || '')}" placeholder="${prefix}?" onchange="updateField('${escapeHtml(item.id)}', ${item._isCombo}, 'code', this.value.toUpperCase().trim(), ${isLocalArg})" /></td>
+          <td><span class="code-badge code-${prefix}">${escapeHtml(badgeLabel)}</span></td>
+          <td><strong>${escapeHtml(item.titleTa || item.titleEn)}</strong><div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(item.authorTa || item.authorEn || '')}${item._isLocal ? ' • 🔒 Website-ல் வராது' : ''}</div></td>
+          <td><input type="number" class="inline-input" value="${item.price}" onchange="updateField('${escapeHtml(item.id)}', ${item._isCombo}, 'price', Number(this.value), ${isLocalArg})" /></td>
+          <td><input type="number" class="inline-input" value="${item.mrp}" onchange="updateField('${escapeHtml(item.id)}', ${item._isCombo}, 'mrp', Number(this.value), ${isLocalArg})" /></td>
           <td>
             <div style="display:flex; align-items:center; gap:4px;">
-              <button class="btn btn-sm" onclick="adjustStock('${item.id}', ${item._isCombo}, -1)">-</button>
-              <input type="number" class="inline-input" style="width:46px; font-weight:700; ${item.stock <= 0 ? 'background:#fee2e2;color:#b91c1c;' : ''}" value="${item.stock}" onchange="updateField('${item.id}', ${item._isCombo}, 'stock', Math.max(0, Number(this.value)))" />
-              <button class="btn btn-sm" onclick="adjustStock('${item.id}', ${item._isCombo}, 1)">+</button>
+              <button class="btn btn-sm" onclick="adjustStock('${escapeHtml(item.id)}', ${item._isCombo}, -1, ${isLocalArg})">-</button>
+              <input type="number" class="inline-input" style="width:46px; font-weight:700; ${item.stock <= 0 ? 'background:#fee2e2;color:#b91c1c;' : ''}" value="${item.stock}" onchange="updateField('${escapeHtml(item.id)}', ${item._isCombo}, 'stock', Math.max(0, Number(this.value)), ${isLocalArg})" />
+              <button class="btn btn-sm" onclick="adjustStock('${escapeHtml(item.id)}', ${item._isCombo}, 1, ${isLocalArg})">+</button>
             </div>
           </td>
           <td>
             <div style="display:flex; gap:4px;">
-              ${!item._isCombo ? `<button class="btn btn-sm" onclick="openBookModal('${item.id}')">✏️</button>` : ''}
-              <button class="btn btn-sm" onclick="addToCart('${item.id}', ${item._isCombo}); switchTab('billing');">🧾</button>
+              ${!item._isCombo ? `<button class="btn btn-sm" onclick="openBookModal('${escapeHtml(item.id)}', ${isLocalArg})">✏️</button>` : ''}
+              <button class="btn btn-sm" onclick="addToCart('${escapeHtml(item.id)}', ${item._isCombo}, ${isLocalArg}); switchTab('billing');">🧾</button>
             </div>
           </td>
         </tr>
@@ -1591,8 +1779,10 @@
     }).join('');
   }
 
-  function updateField(id, isCombo, field, val) {
-    const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
+  function updateField(id, isCombo, field, val, isLocal) {
+    const obj = isLocal
+      ? localBooks.find(b => b.id === id)
+      : (isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id));
     if (!obj) return;
     if (field === 'price' || field === 'mrp') {
       const n = parsePositiveNumber(val, -1);
@@ -1617,27 +1807,36 @@
     } else {
       obj[field] = val;
     }
-    saveStoreToLS(); refreshAllUI(); showToast('💾 மாற்றம் சேமிக்கப்பட்டது');
+    if (isLocal) saveLocalBooksToLS();
+    else saveStoreToLS();
+    refreshAllUI(); showToast('💾 மாற்றம் சேமிக்கப்பட்டது');
   }
 
-  function adjustStock(id, isCombo, delta) {
-    const obj = isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id);
+  function adjustStock(id, isCombo, delta, isLocal) {
+    const obj = isLocal
+      ? localBooks.find(b => b.id === id)
+      : (isCombo ? store.COMBOS.find(c => c.id === id) : store.BOOKS.find(b => b.id === id));
     if (!obj) return;
     obj.stock = Math.max(0, Math.round(parsePositiveNumber(obj.stock, 0)) + delta);
-    saveStoreToLS(); refreshAllUI();
+    if (isLocal) saveLocalBooksToLS();
+    else saveStoreToLS();
+    refreshAllUI();
   }
 
-  function openBookModal(bookId) {
+  function openBookModal(bookId, isLocal) {
     const catSelect = document.getElementById('fCategory');
-    catSelect.innerHTML = store.CATEGORIES.map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.ta)} (${escapeHtml(c.en)})</option>`).join('');
+    catSelect.innerHTML = (store.CATEGORIES.length > 0 ? store.CATEGORIES : [{ key: 'novel', ta: 'நாவல் & இலக்கியம்', en: 'Novel' }])
+      .map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.ta)} (${escapeHtml(c.en || '')})</option>`).join('');
+    const localFlagEl = document.getElementById('editBookIsLocal');
+    if (localFlagEl) localFlagEl.value = isLocal ? '1' : '0';
 
     if (bookId) {
-      const b = store.BOOKS.find(x => x.id === bookId);
+      const b = isLocal ? localBooks.find(x => x.id === bookId) : store.BOOKS.find(x => x.id === bookId);
       if (!b) return;
-      document.getElementById('bookModalTitle').textContent = 'புத்தகம் திருத்து';
+      document.getElementById('bookModalTitle').textContent = isLocal ? '🔒 Local புத்தகம் திருத்து (Website-ல் வராது)' : 'புத்தகம் திருத்து';
       document.getElementById('editBookId').value = b.id;
       document.getElementById('fCode').value = b.code || '';
-      document.getElementById('fCondition').value = b.condition || 'old';
+      document.getElementById('fCondition').value = isLocal ? 'local' : (b.condition || 'old');
       if (![...catSelect.options].some(o => o.value === b.category)) {
         catSelect.innerHTML += `<option value="${escapeHtml(b.category)}">${escapeHtml(b.category)}</option>`;
       }
@@ -1654,10 +1853,10 @@
       document.getElementById('fCondNoteTa').value = b.condNoteTa || '';
       document.getElementById('fDescTa').value = b.descTa || '';
     } else {
-      document.getElementById('bookModalTitle').textContent = 'புதிய புத்தகம் சேர்';
+      document.getElementById('bookModalTitle').textContent = isLocal ? '🔒 புதிய Local புத்தகம் சேர் (Code: L — Website-ல் வராது)' : 'புதிய புத்தகம் சேர்';
       document.getElementById('editBookId').value = '';
-      document.getElementById('fCondition').value = 'old';
-      document.getElementById('fCode').value = getNextCodeForPrefix('U');
+      document.getElementById('fCondition').value = isLocal ? 'local' : 'old';
+      document.getElementById('fCode').value = getNextCodeForPrefix(isLocal ? 'L' : 'U');
       document.getElementById('fYear').value = '';
       document.getElementById('fTitleTa').value = '';
       document.getElementById('fTitleEn').value = '';
@@ -1667,7 +1866,7 @@
       document.getElementById('fMrp').value = '';
       document.getElementById('fStock').value = 1;
       document.getElementById('fImage').value = '';
-      document.getElementById('fCondNoteTa').value = 'நல்ல நிலையில் உள்ளது';
+      document.getElementById('fCondNoteTa').value = isLocal ? 'கடை மட்டும் (Local Only)' : 'நல்ல நிலையில் உள்ளது';
       document.getElementById('fDescTa').value = '';
     }
     document.getElementById('bookModal').classList.add('open');
@@ -1675,7 +1874,10 @@
 
   function suggestCodeForModal() {
     if (document.getElementById('editBookId').value) return;
-    document.getElementById('fCode').value = getNextCodeForPrefix(getConditionPrefix(document.getElementById('fCondition').value));
+    const cond = document.getElementById('fCondition').value;
+    const localFlagEl = document.getElementById('editBookIsLocal');
+    if (localFlagEl) localFlagEl.value = cond === 'local' ? '1' : '0';
+    document.getElementById('fCode').value = getNextCodeForPrefix(getConditionPrefix(cond));
   }
 
   function saveBookModal() {
@@ -1683,13 +1885,54 @@
     if (!titleTa) { alert('புத்தகப் பெயர் (தமிழ்) அவசியம்!'); return; }
     const id = document.getElementById('editBookId').value;
     const cond = document.getElementById('fCondition').value;
+    const isLocal = cond === 'local' || (document.getElementById('editBookIsLocal') && document.getElementById('editBookIsLocal').value === '1');
     let code = sanitizeSingleLine(document.getElementById('fCode').value).toUpperCase();
-    if (!code) code = getNextCodeForPrefix(getConditionPrefix(cond));
+    if (!code) code = getNextCodeForPrefix(isLocal ? 'L' : getConditionPrefix(cond));
     const cat = sanitizeSingleLine(document.getElementById('fCategory').value);
     const img = sanitizeSingleLine(document.getElementById('fImage').value);
     const price = parsePositiveNumber(document.getElementById('fPrice').value, 0);
     const mrp = parsePositiveNumber(document.getElementById('fMrp').value, 0) || price;
     const stock = Math.max(0, Math.round(parsePositiveNumber(document.getElementById('fStock').value, 0)));
+
+    if (isLocal) {
+      if (id) {
+        const b = localBooks.find(x => x.id === id);
+        if (b) {
+          b.code = code;
+          b.condition = 'local';
+          b.localOnly = true;
+          b.category = cat;
+          b.categories = cat ? [cat] : [];
+          b.year = sanitizeSingleLine(document.getElementById('fYear').value);
+          b.titleTa = titleTa;
+          b.titleEn = sanitizeSingleLine(document.getElementById('fTitleEn').value);
+          b.authorTa = sanitizeSingleLine(document.getElementById('fAuthorTa').value);
+          b.authorEn = sanitizeSingleLine(document.getElementById('fAuthorEn').value);
+          b.price = price;
+          b.mrp = mrp;
+          b.stock = stock;
+          b.condNoteTa = sanitizeSingleLine(document.getElementById('fCondNoteTa').value);
+          b.descTa = sanitizeText(document.getElementById('fDescTa').value);
+        }
+      } else {
+        localBooks.unshift({
+          id: 'lb_' + Date.now(), code, isbn: '', condition: 'local', category: cat, categories: cat ? [cat] : [],
+          year: sanitizeSingleLine(document.getElementById('fYear').value),
+          titleTa,
+          titleEn: sanitizeSingleLine(document.getElementById('fTitleEn').value),
+          authorTa: sanitizeSingleLine(document.getElementById('fAuthorTa').value),
+          authorEn: sanitizeSingleLine(document.getElementById('fAuthorEn').value),
+          publisherTa: '', publisherEn: '',
+          price, mrp, stock,
+          condNoteTa: sanitizeSingleLine(document.getElementById('fCondNoteTa').value),
+          descTa: sanitizeText(document.getElementById('fDescTa').value),
+          localOnly: true
+        });
+      }
+      saveLocalBooksToLS(); closeModal('bookModal'); refreshAllUI();
+      showToast(`🔒 Local புத்தகம் [${code}] சேமிக்கப்பட்டது! (Website-ல் சேராது)`);
+      return;
+    }
 
     if (id) {
       const b = store.BOOKS.find(x => x.id === id);
@@ -1815,13 +2058,20 @@
   }
 
   function restoreStockFromBill(bill) {
-    let changed = false;
+    let webChanged = false;
+    let localChanged = false;
     bill.items.forEach(item => {
       if (item.isCustom) return;
+      if (item.isLocal) {
+        const target = localBooks.find(b => b.id === item.id);
+        if (target) { target.stock = Math.max(0, Math.round(parsePositiveNumber(target.stock, 0)) + Number(item.qty || 0)); localChanged = true; }
+        return;
+      }
       const target = item.isCombo ? store.COMBOS.find(c => c.id === item.id) : store.BOOKS.find(b => b.id === item.id);
-      if (target) { target.stock = Number(target.stock || 0) + item.qty; changed = true; }
+      if (target) { target.stock = Number(target.stock || 0) + item.qty; webChanged = true; }
     });
-    if (changed) saveStoreToLS();
+    if (webChanged) saveStoreToLS();
+    if (localChanged) saveLocalBooksToLS();
   }
 
   function cancelBill(billNo) {

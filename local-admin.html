@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ஆரா புத்தகங்கள் — Local Only Admin (L1, L2...)</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, "Noto Sans Tamil", sans-serif; }
+    body { background: #f0fdfa; color: #1e293b; padding: 16px; line-height: 1.5; }
+    .wrap { max-width: 940px; margin: 0 auto; display: grid; gap: 14px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .top h1 { font-size: 1.25rem; color: #0f766e; }
+    .badge-local { display: inline-block; background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; border-radius: 99px; padding: 2px 10px; font-size: 0.76rem; font-weight: 800; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card h2 { font-size: 1.04rem; margin-bottom: 10px; color: #0f172a; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stat-box { padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .stat-box strong { display: block; font-size: 1.28rem; }
+    .stat-box span { font-size: 0.78rem; color: #64748b; }
+    .fg { margin-bottom: 10px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+    .btn { padding: 9px 13px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-teal { background: #0f766e; color: #fff; }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-blue { background: #1d4ed8; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-red { background: #fee2e2; color: #dc2626; }
+    .btn-gray { background: #e2e8f0; color: #1e293b; }
+    .status-box { margin-top: 10px; padding: 9px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; display: none; word-break: break-word; }
+    .status-box.info { display: block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .status-box.ok { display: block; background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
+    .status-box.warn { display: block; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .status-box.err { display: block; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .isbn-box { background: #f0f9ff; border: 1px dashed #38bdf8; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+    .isbn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .isbn-reader-wrap { margin-top: 10px; width: 100%; max-width: 340px; border-radius: 8px; overflow: hidden; display: none; border: 2px solid #0284c7; background: #000; }
+    .book-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .code-L { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 0.76rem; font-weight: 800; background: #ccfbf1; color: #0f766e; margin-right: 6px; }
+    .stock-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; margin-top: 3px; }
+    .st-ok { background: #dcfce7; color: #15803d; }
+    .st-low { background: #fef3c7; color: #b45309; }
+    .st-out { background: #fee2e2; color: #dc2626; }
+    .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .qty-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; font-weight: 800; cursor: pointer; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; font-weight: 600; display: none; z-index: 99; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+    .toast.show { display: block; }
+    .note-box { background: #f0fdfa; border: 1px solid #99f6e4; color: #115e59; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; }
+    @media (max-width: 600px) {
+      .grid2, .grid3 { grid-template-columns: 1fr; }
+      .grid4 { grid-template-columns: 1fr 1fr; }
+      .book-row { flex-direction: column; align-items: stretch; }
+      .row-actions { justify-content: flex-end; border-top: 1px dashed #e2e8f0; padding-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>🔒 ஆரா புத்தகங்கள் — Local Only Admin</h1>
+        <span class="badge-local">Code: L1, L2... • வெப்சைட்டிலும் GitHub-லும் சேராது</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="./pos.html" class="btn btn-teal">🧾 POS பில்லிங் திற</a>
+        <a href="./admin.html" class="btn btn-gray">🌐 Website Admin</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="note-box">
+        <strong>💾 லோக்கல் சேமிப்பு (GitHub Push இல்லை):</strong> இங்கே சேர்க்கும் <b>L</b> குறியீட்டுப் புத்தகங்கள் உங்கள் பிரவுசரின் <b>IndexedDB / localStorage</b>-இல் உடனே சேமிக்கப்பட்டு <b>POS (`pos.html`)</b>-இல் நேரடியாகத் தோன்றும். கணினியில் (Chrome/Edge) கீழே உள்ள <b>“Save to local-books.js”</b> மூலம் நேரடியாகக் கோப்பிலும் சேமிக்கலாம்.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="btn btn-teal" onclick="saveToLocalFile()">💾 Save to local-books.js</button>
+        <button type="button" class="btn btn-blue" onclick="openLocalFile()">📂 Open / Import local-books.js</button>
+        <button type="button" class="btn btn-green" onclick="downloadLocalBooksJs()">⬇️ Download local-books.js</button>
+        <button type="button" class="btn btn-gray" onclick="copyLocalBooksJs()">📋 Copy JS</button>
+        <button type="button" class="btn btn-gray" onclick="reloadBundledLocalBooks()">🔄 ./local-books.js மீள ஏற்று</button>
+      </div>
+      <input type="file" id="fallbackFileInput" accept=".js" style="display:none;" onchange="handleFallbackImport(event)" />
+      <div id="fileStatus" class="status-box"></div>
+      <small id="fileHandleInfo" style="display:block;color:#64748b;margin-top:6px;">இணைக்கப்பட்ட கோப்பு: இல்லை (IndexedDB / localStorage மட்டும் இயங்குகிறது)</small>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle">➕ புதிய லோக்கல் புத்தகம் சேர்க்க (Code: L)</h2>
+      <form id="localBookForm" onsubmit="saveLocalBook(event)">
+        <div class="isbn-box">
+          <label style="color:#0369a1;">📷 ISBN பார் கோடு ஸ்கேன் / Auto-Fill (விருப்பம் — Google Books / Open Library)</label>
+          <div class="isbn-row">
+            <input id="lbIsbn" placeholder="ISBN-10 / ISBN-13" style="flex:1;min-width:180px;font-family:monospace;font-weight:700;" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchLocalIsbn();}" />
+            <button type="button" id="isbnScanBtn" class="btn btn-blue" onclick="toggleIsbnScanner()">📷 ஸ்கேன்</button>
+            <button type="button" id="isbnFetchBtn" class="btn btn-green" onclick="fetchLocalIsbn()">🔍 விவரம் எடு</button>
+            <button type="button" class="btn btn-gray" onclick="clearIsbnBox()">✕</button>
+          </div>
+          <div id="isbnReader" class="isbn-reader-wrap"></div>
+          <div id="isbnStatus" class="status-box"></div>
+        </div>
+
+        <div class="grid4">
+          <div class="fg">
+            <label>🏷️ Local Code (Auto)</label>
+            <div style="display:flex;gap:4px;">
+              <input id="lbCode" placeholder="L1" style="font-weight:800;text-transform:uppercase;" />
+              <button type="button" class="btn btn-gray" style="padding:6px 9px;" onclick="suggestLocalCode(true)" title="புதிய L Code">🔄</button>
+            </div>
+          </div>
+          <div class="fg">
+            <label>வகை (Category)</label>
+            <select id="lbCat"></select>
+          </div>
+          <div class="fg">
+            <label>பதிப்பு ஆண்டு (Year)</label>
+            <input id="lbYear" maxlength="15" placeholder="உதா: 2024" />
+          </div>
+          <div class="fg">
+            <label>ஸ்டாக் (Stock) *</label>
+            <input type="number" id="lbStock" value="1" min="0" required />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="fg"><label>புத்தகப் பெயர் (தமிழ்) *</label><input id="lbTitleTa" required /></div>
+          <div class="fg"><label>Book Title (English)</label><input id="lbTitleEn" /></div>
+          <div class="fg"><label>ஆசிரியர் (தமிழ்)</label><input id="lbAuthorTa" /></div>
+          <div class="fg"><label>Author (English)</label><input id="lbAuthorEn" /></div>
+          <div class="fg"><label>🏢 பதிப்பகம் (தமிழ்)</label><input id="lbPublisherTa" /></div>
+          <div class="fg"><label>🏢 Publisher (English)</label><input id="lbPublisherEn" /></div>
+          <div class="fg"><label>விற்பனை விலை (₹) *</label><input type="number" id="lbPrice" min="1" required /></div>
+          <div class="fg"><label>MRP (₹)</label><input id="lbMrp" min="0" /></div>
+        </div>
+
+        <div class="fg"><label>நிலை குறிப்பு (Condition Note)</label><input id="lbNoteTa" placeholder="உதா: கடை மட்டும் / வெளி வாங்குதல்" /></div>
+        <div class="fg"><label>விளக்கம் (விருப்பம்)</label><textarea id="lbDescTa" rows="2"></textarea></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-teal" id="lbSubmitBtn">💾 லோக்கல் புத்தகத்தைச் சேர்</button>
+          <button type="button" class="btn btn-gray" id="lbCancelBtn" style="display:none;" onclick="resetForm()">ரத்து</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin-bottom:0;">📋 லோக்கல் புத்தகப் பட்டியல் (Local Only — Website-ல் வராது)</h2>
+        <button type="button" class="btn btn-amber" onclick="autoAssignMissingLocalCodes()">🏷️ L Code உருவாக்கு</button>
+      </div>
+      <div class="grid3" id="summaryGrid" style="margin-bottom:12px;"></div>
+      <div class="fg"><input id="localSearch" placeholder="🔍 Code (L1, L2), ISBN, ஆசிரியர் அல்லது பெயர் தேட..." oninput="renderList()" /></div>
+      <div id="localList"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./books.js" onerror="window.__BOOKS_JS_MISSING = true;"></script>
+  <script src="./local-books.js" onerror="window.__LOCAL_BOOKS_JS_MISSING = true;"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>
+    const IDB_NAME = 'aara_local_admin';
+    const IDB_KEY = 'aara_local_books_v1';
+    const LS_LOCAL_KEY = 'aara_pos_local_books_v1'; // Shared with pos.html
+
+    const DEFAULT_CATS = [
+      { key: 'novel', ta: 'நாவல் & இலக்கியம்', en: 'Novel & Literature' },
+      { key: 'shortstories', ta: 'சிறுகதைகள்', en: 'Short Stories' },
+      { key: 'essays', ta: 'கட்டுரைகள்', en: 'Essays' },
+      { key: 'poetry', ta: 'கவிதைகள்', en: 'Poetry' },
+      { key: 'translation', ta: 'மொழிபெயர்ப்பு', en: 'Translation' },
+      { key: 'spirituality', ta: 'ஆன்மீகம்', en: 'Spirituality' },
+      { key: 'selfhelp', ta: 'சுயமுன்னேற்றம்', en: 'Self-Help' },
+      { key: 'education', ta: 'கல்வி & தேர்வு', en: 'Education & Exams' },
+      { key: 'history', ta: 'வரலாறு & மரபு', en: 'History & Heritage' },
+      { key: 'biography', ta: 'வாழ்க்கை வரலாறு', en: 'Biography' },
+      { key: 'law', ta: 'சட்டம்', en: 'Law' },
+      { key: 'kids', ta: 'சிறுவர் நூல்கள்', en: 'Kids Books' },
+      { key: 'vintage', ta: 'விண்டேஜ்', en: 'Vintage' },
+      { key: 'english', ta: 'English', en: 'English' },
+      { key: 'malayalam', ta: 'Malayalam', en: 'Malayalam' },
+      { key: 'science', ta: 'அறிவியல்', en: 'Science' },
+      { key: 'technical', ta: 'தொழில்நுட்பம்', en: 'Technical' }
+    ];
+
+    let localBooks = [];
+    let editId = null;
+    let fileHandle = null;
+    let isbnScanner = null;
+    let isScanning = false;
+    let toastTimer = null;
+
+    function sanitizeText(val) {
+      return String(val === null || val === undefined ? '' : val)
+        .replace(/^\uFEFF/, '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\r\n?/g, '\n')
+        .replace(/[\u2028\u2029]/g, '\n')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .trim();
+    }
+
+    function sanitizeSingleLine(val) {
+      return sanitizeText(val).replace(/\s+/g, ' ').trim();
+    }
+
+    function parsePositiveNumber(val, fallback) {
+      const fb = (typeof fallback === 'number' && Number.isFinite(fallback)) ? fallback : 0;
+      if (typeof val === 'number') return (Number.isFinite(val) && val >= 0) ? val : fb;
+      const raw = String(val === null || val === undefined ? '' : val).replace(/,/g, '').trim();
+      const m = raw.match(/-?\d+(?:\.\d+)?/);
+      if (!m) return fb;
+      const n = Number(m[0]);
+      return (Number.isFinite(n) && n >= 0) ? n : fb;
+    }
+
+    function isValidIsbn(raw) {
+      const clean = String(raw || '').toUpperCase().replace(/[^0-9X]/g, '');
+      if (!clean) return { clean: '', empty: true, validLength: false, validChecksum: false };
+      if (clean.length === 10) {
+        if (!/^\d{9}[\dX]$/.test(clean)) return { clean, empty: false, validLength: true, validChecksum: false };
+        let sum = 0;
+        for (let i = 0; i < 10; i++) sum += (clean.charAt(i) === 'X' ? 10 : Number(clean.charAt(i))) * (10 - i);
+        return { clean, empty: false, validLength: true, validChecksum: (sum % 11 === 0) };
+      }
+      if (clean.length === 13) {
+        if (!/^\d{13}$/.test(clean)) return { clean, empty: false, validLength: true, validChecksum: false };
+        let sum = 0;
+        for (let i = 0; i < 13; i++) sum += Number(clean.charAt(i)) * (i % 2 === 0 ? 1 : 3);
+        return { clean, empty: false, validLength: true, validChecksum: (sum % 10 === 0) };
+      }
+      return { clean, empty: false, validLength: false, validChecksum: false };
+    }
+
+    function safeJsonStringify(obj) {
+      return JSON.stringify(obj, null, 2)
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+    }
+
+    async function safeFetchJson(res, sourceLabel) {
+      let rawText = '';
+      try { rawText = await res.text(); } catch (e) {
+        return { ok: res.ok, status: res.status, data: null, error: (sourceLabel || 'API') + ' படிக்க முடியவில்லை: ' + (e.message || e) };
+      }
+      if (!rawText || !rawText.trim()) {
+        return { ok: res.ok, status: res.status, data: null, error: res.ok ? 'வெற்றுப் பதில்' : ('HTTP ' + res.status) };
+      }
+      try { return { ok: res.ok, status: res.status, data: JSON.parse(rawText), error: null }; }
+      catch (e) { return { ok: res.ok, status: res.status, data: null, error: (sourceLabel || 'API') + ' தவறான JSON (HTTP ' + res.status + ')' }; }
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function setBoxStatus(id, msg, type) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!msg) { el.className = 'status-box'; el.textContent = ''; return; }
+      el.textContent = msg;
+      el.className = 'status-box ' + (type || 'info');
+    }
+
+    function getCategories() {
+      if (typeof CATEGORIES !== 'undefined' && Array.isArray(CATEGORIES) && CATEGORIES.length > 0) {
+        return CATEGORIES.filter(c => c && c.key).map(c => ({ key: String(c.key), ta: String(c.ta || c.key), en: String(c.en || '') }));
+      }
+      return DEFAULT_CATS;
+    }
+
+    function renderCategorySelect() {
+      const sel = document.getElementById('lbCat');
+      const cats = getCategories();
+      sel.innerHTML = cats.map(c => `<option value="${esc(c.key)}">${esc(c.ta)}${c.en ? ' (' + esc(c.en) + ')' : ''}</option>`).join('');
+    }
+
+    function normalizeLocalBook(b) {
+      if (!b || typeof b !== 'object' || !b.id) return null;
+      const price = parsePositiveNumber(b.price, 0);
+      const mrp = parsePositiveNumber(b.mrp, price) || price;
+      let stock = 1;
+      if (b.stock === undefined || b.stock === null || b.stock === '') stock = 1;
+      else if (typeof b.stock === 'number' && Number.isFinite(b.stock) && b.stock < 0) stock = 0;
+      else stock = Math.max(0, Math.round(parsePositiveNumber(b.stock, 1)));
+      const cat = sanitizeSingleLine(b.category || (Array.isArray(b.categories) && b.categories[0]) || 'novel');
+      return {
+        id: String(b.id),
+        code: sanitizeSingleLine(b.code).toUpperCase(),
+        isbn: isValidIsbn(b.isbn).clean,
+        condition: 'local',
+        category: cat,
+        categories: Array.isArray(b.categories) && b.categories.length > 0 ? b.categories.slice() : [cat],
+        year: sanitizeSingleLine(b.year),
+        titleTa: sanitizeSingleLine(b.titleTa || b.titleEn),
+        titleEn: sanitizeSingleLine(b.titleEn),
+        authorTa: sanitizeSingleLine(b.authorTa),
+        authorEn: sanitizeSingleLine(b.authorEn),
+        publisherTa: sanitizeSingleLine(b.publisherTa),
+        publisherEn: sanitizeSingleLine(b.publisherEn),
+        price,
+        mrp,
+        stock,
+        condNoteTa: sanitizeSingleLine(b.condNoteTa),
+        descTa: sanitizeText(b.descTa),
+        localOnly: true
+      };
+    }
+
+    function getNextLocalCode(ignoreId) {
+      const used = new Set();
+      const extra = (typeof BOOKS !== 'undefined' && Array.isArray(BOOKS) ? BOOKS : []);
+      localBooks.concat(extra).forEach(item => {
+        if (ignoreId && item.id === ignoreId) return;
+        if (item.code) {
+          const m = String(item.code).toUpperCase().match(/^L(\d+)$/);
+          if (m) used.add(Number(m[1]));
+        }
+      });
+      let n = 1;
+      while (used.has(n)) n++;
+      return 'L' + n;
+    }
+
+    function suggestLocalCode(force) {
+      const el = document.getElementById('lbCode');
+      if (force || !editId || !el.value.trim()) el.value = getNextLocalCode(editId);
+    }
+
+    function autoAssignMissingLocalCodes() {
+      let count = 0;
+      localBooks.forEach(b => {
+        if (!b.code || !String(b.code).trim()) { b.code = getNextLocalCode(b.id); count++; }
+        else b.code = String(b.code).toUpperCase().trim();
+      });
+      persistLocalBooks();
+      renderList();
+      if (!editId) suggestLocalCode(true);
+      showToast(count > 0 ? `🏷️ ${count} L Code உருவாக்கப்பட்டது!` : '✅ அனைத்திற்கும் L Code உள்ளது');
+    }
+
+    function idb(mode, action) {
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open(IDB_NAME, 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('kv');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('kv', mode);
+          const req = action(tx.objectStore('kv'));
+          tx.oncomplete = () => { db.close(); resolve(req.result); };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+        };
+      });
+    }
+
+    function persistLocalBooks() {
+      // Mirror to localStorage so pos.html on the same browser sees L books immediately
+      try {
+        localStorage.setItem(LS_LOCAL_KEY, JSON.stringify(localBooks));
+      } catch (e) {
+        console.warn('localStorage mirror warning:', e);
+      }
+      idb('readwrite', st => st.put(localBooks, IDB_KEY)).catch(e => {
+        console.warn('IndexedDB save warning:', e);
+      });
+    }
+
+    async function loadInitialLocalBooks() {
+      let loaded = null;
+      try {
+        const lsRaw = localStorage.getItem(LS_LOCAL_KEY);
+        if (lsRaw) {
+          const parsed = JSON.parse(lsRaw);
+          if (Array.isArray(parsed)) loaded = parsed;
+        }
+      } catch (e) {}
+
+      if (!loaded) {
+        try {
+          const fromIdb = await idb('readonly', st => st.get(IDB_KEY));
+          if (Array.isArray(fromIdb)) loaded = fromIdb;
+        } catch (e) {}
+      }
+
+      if (!loaded && typeof LOCAL_BOOKS !== 'undefined' && Array.isArray(LOCAL_BOOKS)) {
+        loaded = LOCAL_BOOKS;
+      }
+
+      localBooks = Array.isArray(loaded) ? loaded.map(normalizeLocalBook).filter(Boolean) : [];
+      persistLocalBooks();
+    }
+
+    function buildLocalBooksJsText() {
+      return '// லோக்கல் / கடை மட்டும் புத்தகங்கள் (Website / GitHub-ல் சேர்க்கப்படக் கூடாது)\n' +
+        '// Code prefix: L (L1, L2, L3...)\n' +
+        'const LOCAL_BOOKS = ' + safeJsonStringify(localBooks) + ';\n' +
+        '// END_OF_LOCAL_BOOKS_JS\n';
+    }
+
+    function parseLocalBooksJsText(jsText) {
+      const clean = String(jsText || '').replace(/^\uFEFF/, '').trim();
+      if (!clean) throw new Error('local-books.js கோப்பு காலியாக உள்ளது.');
+      const fn = new Function(clean + '\nreturn { has: typeof LOCAL_BOOKS !== "undefined", list: typeof LOCAL_BOOKS !== "undefined" ? LOCAL_BOOKS : null };');
+      const res = fn();
+      if (!res.has || !Array.isArray(res.list)) {
+        throw new Error('LOCAL_BOOKS பட்டியல் கிடைக்கவில்லை அல்லது சரியான array வடிவில் இல்லை.');
+      }
+      return res.list.map(normalizeLocalBook).filter(Boolean);
+    }
+
+    function validateLocalBooks() {
+      const errors = [];
+      const warnings = [];
+      const seenIds = new Set();
+      const seenCodes = new Set();
+      const seenIsbns = new Set();
+
+      localBooks.forEach((b, i) => {
+        const label = `[${b.code || ('#' + (i + 1))}] ${b.titleTa || b.id}`;
+        if (!b.id) errors.push(`${label}: id இல்லை.`);
+        else if (seenIds.has(b.id)) errors.push(`${label}: duplicate id (${b.id}).`);
+        else seenIds.add(b.id);
+        if (!Number.isFinite(b.price) || b.price < 0) errors.push(`${label}: price செல்லுபடியாகாதது.`);
+        if (!Number.isFinite(b.stock) || b.stock < 0) errors.push(`${label}: stock செல்லுபடியாகாதது.`);
+        if (b.code) {
+          if (seenCodes.has(b.code)) warnings.push(`${label}: duplicate code (${b.code}).`);
+          else seenCodes.add(b.code);
+        }
+        if (b.isbn) {
+          const ic = isValidIsbn(b.isbn);
+          if (!ic.validLength) warnings.push(`${label}: தவறான ISBN நீளம் (${b.isbn}).`);
+          else if (!ic.validChecksum) warnings.push(`${label}: ISBN checksum பொருந்தவில்லை (${ic.clean}).`);
+          if (seenIsbns.has(ic.clean)) warnings.push(`${label}: duplicate ISBN (${ic.clean}).`);
+          else seenIsbns.add(ic.clean);
+        }
+      });
+
+      let jsText = '';
+      try {
+        JSON.parse(safeJsonStringify(localBooks));
+        jsText = buildLocalBooksJsText();
+        new Function(jsText);
+      } catch (e) {
+        errors.push('JSON/JS சரிபார்ப்பு பிழை: ' + (e.message || e));
+      }
+      return { ok: errors.length === 0, errors, warnings, jsText };
+    }
+
+    async function saveToLocalFile() {
+      const check = validateLocalBooks();
+      if (!check.ok) {
+        setBoxStatus('fileStatus', '❌ JSON பிழை: ' + check.errors.slice(0, 4).join(' | '), 'err');
+        alert('❌ Save நிறுத்தப்பட்டது:\n\n' + check.errors.slice(0, 6).join('\n'));
+        return;
+      }
+      persistLocalBooks();
+
+      if (window.showSaveFilePicker) {
+        try {
+          if (!fileHandle) {
+            fileHandle = await window.showSaveFilePicker({
+              suggestedName: 'local-books.js',
+              types: [{ description: 'JavaScript File', accept: { 'text/javascript': ['.js'] } }]
+            });
+          }
+          const writable = await fileHandle.createWritable();
+          await writable.write(check.jsText);
+          await writable.close();
+          document.getElementById('fileHandleInfo').textContent = 'இணைக்கப்பட்ட கோப்பு: ' + fileHandle.name + ' (நேரடி Save தயார்)';
+          setBoxStatus('fileStatus', `✅ "${fileHandle.name}" கோப்பில் நேரடியாகச் சேமிக்கப்பட்டது! (${localBooks.length} புத்தகங்கள்)`, 'ok');
+          showToast('💾 local-books.js சேமிக்கப்பட்டது!');
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          fileHandle = null;
+          setBoxStatus('fileStatus', '⚠️ நேரடி கோப்பு Save தோல்வி (' + (e.message || e) + '). Download fallback பயன்படுத்தப்படுகிறது.', 'warn');
+        }
+      }
+      downloadLocalBooksJs();
+    }
+
+    async function openLocalFile() {
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'JavaScript File', accept: { 'text/javascript': ['.js'] } }]
+          });
+          const file = await handle.getFile();
+          const text = await file.text();
+          localBooks = parseLocalBooksJsText(text);
+          fileHandle = handle;
+          persistLocalBooks();
+          renderList();
+          suggestLocalCode(true);
+          document.getElementById('fileHandleInfo').textContent = 'இணைக்கப்பட்ட கோப்பு: ' + handle.name + ' (நேரடி Save தயார்)';
+          setBoxStatus('fileStatus', `✅ "${handle.name}" ஏற்றப்பட்டது! (${localBooks.length} லோக்கல் புத்தகங்கள்)`, 'ok');
+          showToast('📂 local-books.js ஏற்றப்பட்டது!');
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          setBoxStatus('fileStatus', '❌ கோப்பைப் படிக்க முடியவில்லை: ' + (e.message || e), 'err');
+          return;
+        }
+      }
+      document.getElementById('fallbackFileInput').click();
+    }
+
+    function handleFallbackImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          localBooks = parseLocalBooksJsText(e.target.result);
+          persistLocalBooks();
+          renderList();
+          suggestLocalCode(true);
+          setBoxStatus('fileStatus', `✅ "${file.name}" ஏற்றப்பட்டது! (${localBooks.length} புத்தகங்கள்)`, 'ok');
+          showToast('📂 local-books.js ஏற்றப்பட்டது!');
+        } catch (err) {
+          setBoxStatus('fileStatus', '❌ Import பிழை: ' + err.message, 'err');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    function downloadLocalBooksJs() {
+      const check = validateLocalBooks();
+      if (!check.ok) {
+        alert('❌ JSON பிழை:\n\n' + check.errors.slice(0, 6).join('\n'));
+        return;
+      }
+      const blob = new Blob([check.jsText], { type: 'text/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'local-books.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setBoxStatus('fileStatus', `⬇️ local-books.js டவுன்லோட் ஆனது (${localBooks.length} புத்தகங்கள்).`, 'ok');
+      showToast('⬇️ local-books.js டவுன்லோட்!');
+    }
+
+    function copyLocalBooksJs() {
+      const check = validateLocalBooks();
+      if (!check.ok) { alert('❌ JSON பிழை:\n\n' + check.errors.slice(0, 6).join('\n')); return; }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(check.jsText).then(() => showToast('📋 local-books.js காப்பி செய்யப்பட்டது!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = check.jsText;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast('📋 local-books.js காப்பி செய்யப்பட்டது!');
+      }
+    }
+
+    function reloadBundledLocalBooks() {
+      if (typeof LOCAL_BOOKS === 'undefined' || !Array.isArray(LOCAL_BOOKS)) {
+        alert('./local-books.js கிடைக்கவில்லை.');
+        return;
+      }
+      if (!confirm('தற்போதைய லோக்கல் draft நீங்கி ./local-books.js-இலிருந்து மீண்டும் ஏற்றப்படும். தொடரவா?')) return;
+      localBooks = LOCAL_BOOKS.map(normalizeLocalBook).filter(Boolean);
+      persistLocalBooks();
+      renderList();
+      suggestLocalCode(true);
+      setBoxStatus('fileStatus', '🔄 ./local-books.js மீண்டும் ஏற்றப்பட்டது.', 'info');
+    }
+
+    function saveLocalBook(e) {
+      e.preventDefault();
+      const id = editId || ('lb_' + Date.now());
+      let code = sanitizeSingleLine(document.getElementById('lbCode').value).toUpperCase();
+      if (!code) code = getNextLocalCode(id);
+      if (!/^L/i.test(code) && !confirm(`"${code}" என்பது "L" எழுத்தில் தொடங்கவில்லை (லோக்கல் புத்தகங்களுக்கு L1, L2... பரிந்துரை). அப்படியே சேமிக்கவா?`)) return;
+
+      const isbnCheck = isValidIsbn(document.getElementById('lbIsbn').value);
+      document.getElementById('lbIsbn').value = isbnCheck.clean;
+      if (!isbnCheck.empty) {
+        if (!isbnCheck.validLength && !confirm(`⚠️ "${isbnCheck.clean}" சரியான 10/13 இலக்க ISBN அல்ல. சேமிக்கவா?`)) return;
+        if (isbnCheck.validLength && !isbnCheck.validChecksum && !confirm(`⚠️ "${isbnCheck.clean}" ISBN checksum பொருந்தவில்லை. சேமிக்கவா?`)) return;
+        const dupIsbn = localBooks.find(x => x.id !== id && isValidIsbn(x.isbn).clean === isbnCheck.clean);
+        if (dupIsbn && !confirm(`⚠️ இந்த ISBN ஏற்கனவே [${dupIsbn.code}] ${dupIsbn.titleTa} புத்தகத்தில் உள்ளது. சேமிக்கவா?`)) return;
+      }
+
+      const price = parsePositiveNumber(document.getElementById('lbPrice').value, -1);
+      if (price <= 0) { alert('சரியான விற்பனை விலை (Price > 0) உள்ளிடவும்!'); return; }
+      const mrp = parsePositiveNumber(document.getElementById('lbMrp').value, 0) || price;
+      const stock = Math.max(0, Math.round(parsePositiveNumber(document.getElementById('lbStock').value, 0)));
+      const cat = sanitizeSingleLine(document.getElementById('lbCat').value) || 'novel';
+
+      const item = {
+        id,
+        code,
+        isbn: isbnCheck.clean,
+        condition: 'local',
+        category: cat,
+        categories: [cat],
+        year: sanitizeSingleLine(document.getElementById('lbYear').value),
+        titleTa: sanitizeSingleLine(document.getElementById('lbTitleTa').value),
+        titleEn: sanitizeSingleLine(document.getElementById('lbTitleEn').value),
+        authorTa: sanitizeSingleLine(document.getElementById('lbAuthorTa').value),
+        authorEn: sanitizeSingleLine(document.getElementById('lbAuthorEn').value),
+        publisherTa: sanitizeSingleLine(document.getElementById('lbPublisherTa').value),
+        publisherEn: sanitizeSingleLine(document.getElementById('lbPublisherEn').value),
+        price,
+        mrp,
+        stock,
+        condNoteTa: sanitizeSingleLine(document.getElementById('lbNoteTa').value),
+        descTa: sanitizeText(document.getElementById('lbDescTa').value),
+        localOnly: true
+      };
+
+      const wasEdit = Boolean(editId);
+      if (wasEdit) {
+        const idx = localBooks.findIndex(x => x.id === editId);
+        if (idx !== -1) localBooks[idx] = item;
+      } else {
+        localBooks.unshift(item);
+      }
+
+      persistLocalBooks();
+      renderList();
+      resetForm();
+      showToast((wasEdit ? `✅ [${code}] புதுப்பிக்கப்பட்டது!` : `✅ [${code}] சேர்க்கப்பட்டது!`) + ' (POS-இல் உடனே கிடைக்கும்)');
+    }
+
+    function editLocalBook(id) {
+      const b = localBooks.find(x => x.id === id);
+      if (!b) return;
+      stopIsbnScanner();
+      editId = id;
+      document.getElementById('lbIsbn').value = b.isbn || '';
+      document.getElementById('lbCode').value = b.code || getNextLocalCode(id);
+      document.getElementById('lbCat').value = b.category || 'novel';
+      document.getElementById('lbYear').value = b.year || '';
+      document.getElementById('lbStock').value = b.stock ?? 1;
+      document.getElementById('lbTitleTa').value = b.titleTa || '';
+      document.getElementById('lbTitleEn').value = b.titleEn || '';
+      document.getElementById('lbAuthorTa').value = b.authorTa || '';
+      document.getElementById('lbAuthorEn').value = b.authorEn || '';
+      document.getElementById('lbPublisherTa').value = b.publisherTa || '';
+      document.getElementById('lbPublisherEn').value = b.publisherEn || '';
+      document.getElementById('lbPrice').value = b.price || '';
+      document.getElementById('lbMrp').value = b.mrp || '';
+      document.getElementById('lbNoteTa').value = b.condNoteTa || '';
+      document.getElementById('lbDescTa').value = b.descTa || '';
+      document.getElementById('formTitle').textContent = `✏️ லோக்கல் புத்தகம் [${b.code || ''}] திருத்து`;
+      document.getElementById('lbSubmitBtn').textContent = '💾 மாற்றத்தைச் சேமி';
+      document.getElementById('lbCancelBtn').style.display = 'inline-flex';
+      window.scrollTo({ top: 120, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      stopIsbnScanner();
+      setBoxStatus('isbnStatus', '', '');
+      editId = null;
+      document.getElementById('localBookForm').reset();
+      document.getElementById('lbStock').value = '1';
+      suggestLocalCode(true);
+      document.getElementById('formTitle').textContent = '➕ புதிய லோக்கல் புத்தகம் சேர்க்க (Code: L)';
+      document.getElementById('lbSubmitBtn').textContent = '💾 லோக்கல் புத்தகத்தைச் சேர்';
+      document.getElementById('lbCancelBtn').style.display = 'none';
+    }
+
+    function quickStock(id, delta) {
+      const b = localBooks.find(x => x.id === id);
+      if (!b) return;
+      b.stock = Math.max(0, Math.round(parsePositiveNumber(b.stock, 0)) + delta);
+      persistLocalBooks();
+      renderList();
+    }
+
+    function delLocalBook(id) {
+      if (!confirm('இந்த லோக்கல் புத்தகத்தை நீக்கவா?')) return;
+      localBooks = localBooks.filter(x => x.id !== id);
+      persistLocalBooks();
+      renderList();
+      if (!editId) suggestLocalCode(true);
+      showToast('🗑️ லோக்கல் புத்தகம் நீக்கப்பட்டது');
+    }
+
+    function renderList() {
+      const total = localBooks.length;
+      const out = localBooks.filter(b => (b.stock || 0) <= 0).length;
+      const inStock = total - out;
+      document.getElementById('summaryGrid').innerHTML =
+        `<div class="stat-box"><strong>${total}</strong><span>மொத்த Local (L)</span></div>` +
+        `<div class="stat-box" style="color:#15803d;"><strong>${inStock}</strong><span>ஸ்டாக் உள்ளவை</span></div>` +
+        `<div class="stat-box" style="color:#dc2626;"><strong>${out}</strong><span>Out of Stock</span></div>`;
+
+      const q = (document.getElementById('localSearch').value || '').trim().toLowerCase();
+      const filtered = localBooks.filter(b => {
+        if (!q) return true;
+        return [b.code, b.isbn, b.titleTa, b.titleEn, b.authorTa, b.authorEn, b.publisherTa, b.publisherEn, b.year].filter(Boolean).join(' ').toLowerCase().includes(q);
+      });
+
+      const box = document.getElementById('localList');
+      if (filtered.length === 0) {
+        box.innerHTML = '<div style="text-align:center;color:#64748b;padding:18px;font-size:0.88rem;">லோக்கல் புத்தகங்கள் இல்லை. மேலே புதிய புத்தகத்தைச் சேர்க்கவும்.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(b => {
+        const st = b.stock || 0;
+        const badgeCls = st <= 0 ? 'st-out' : (st <= 2 ? 'st-low' : 'st-ok');
+        const badgeTxt = st <= 0 ? 'Out of Stock (0)' : `ஸ்டாக்: ${st}`;
+        const meta = [`₹${b.price}`];
+        if (b.mrp > b.price) meta.push(`MRP ₹${b.mrp}`);
+        if (b.year) meta.push(`📅 ${b.year}`);
+        if (b.isbn) meta.push(`ISBN: ${b.isbn}`);
+        if (b.publisherTa || b.publisherEn) meta.push(`🏢 ${b.publisherTa || b.publisherEn}`);
+        return `<div class="book-row">
+          <div style="min-width:0;flex:1;">
+            <div><span class="code-L">${esc(b.code || 'L?')}</span><strong>${esc(b.titleTa || b.titleEn)}</strong></div>
+            <div style="font-size:0.8rem;color:#64748b;">${esc(b.authorTa || b.authorEn || '')}${b.authorTa || b.authorEn ? ' • ' : ''}${esc(meta.join(' • '))}</div>
+            <span class="stock-badge ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="qty-btn" onclick="quickStock('${esc(b.id)}', -1)">-</button>
+            <strong>${st}</strong>
+            <button type="button" class="qty-btn" onclick="quickStock('${esc(b.id)}', 1)">+</button>
+            <button type="button" class="btn btn-gray" onclick="editLocalBook('${esc(b.id)}')">✏️</button>
+            <button type="button" class="btn btn-red" onclick="delLocalBook('${esc(b.id)}')">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ---------- ISBN SCANNER & AUTO-FILL ----------
+    function clearIsbnBox() {
+      stopIsbnScanner();
+      document.getElementById('lbIsbn').value = '';
+      setBoxStatus('isbnStatus', '', '');
+    }
+
+    async function stopIsbnScanner() {
+      const reader = document.getElementById('isbnReader');
+      const btn = document.getElementById('isbnScanBtn');
+      if (isbnScanner && isScanning) {
+        try { await isbnScanner.stop(); } catch (e) {}
+        try { await isbnScanner.clear(); } catch (e) {}
+      }
+      isScanning = false;
+      if (reader) reader.style.display = 'none';
+      if (btn) { btn.textContent = '📷 ஸ்கேன்'; btn.className = 'btn btn-blue'; }
+    }
+
+    async function toggleIsbnScanner() {
+      if (isScanning) { await stopIsbnScanner(); return; }
+      if (typeof Html5Qrcode === 'undefined') {
+        setBoxStatus('isbnStatus', 'ஸ்கேனர் லைப்ரரி இன்னும் லோட் ஆகவில்லை.', 'err');
+        return;
+      }
+      const reader = document.getElementById('isbnReader');
+      const btn = document.getElementById('isbnScanBtn');
+      reader.style.display = 'block';
+      btn.textContent = '⏹ நிறுத்து';
+      btn.className = 'btn btn-red';
+      setBoxStatus('isbnStatus', 'பார் கோடைக் கேமராவுக்கு நேராகக் காட்டவும்...', 'info');
+      try {
+        isbnScanner = new Html5Qrcode('isbnReader');
+        await isbnScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 110 } },
+          decodedText => {
+            const ic = isValidIsbn(decodedText);
+            if (ic.validLength) {
+              document.getElementById('lbIsbn').value = ic.clean;
+              stopIsbnScanner();
+              fetchLocalIsbn();
+            }
+          },
+          () => {}
+        );
+        isScanning = true;
+      } catch (err) {
+        await stopIsbnScanner();
+        setBoxStatus('isbnStatus', 'கேமராவைத் திறக்க முடியவில்லை: ' + (err && err.message ? err.message : ''), 'err');
+      }
+    }
+
+    function extractYear(str) {
+      const m = String(str || '').match(/\b(1[5-9]\d{2}|20\d{2})\b/);
+      return m ? m[1] : '';
+    }
+
+    async function fetchLocalIsbn() {
+      const inp = document.getElementById('lbIsbn');
+      const ic = isValidIsbn(inp.value);
+      inp.value = ic.clean;
+      if (!ic.validLength) {
+        setBoxStatus('isbnStatus', 'சரியான 10 அல்லது 13 இலக்க ISBN எண்ணை உள்ளிடவும்.', 'warn');
+        return;
+      }
+      const btn = document.getElementById('isbnFetchBtn');
+      btn.disabled = true;
+      setBoxStatus('isbnStatus', '⏳ Google Books / Open Library-இல் தேடுகிறது...', 'info');
+      try {
+        let found = null;
+        try {
+          const gRes = await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(ic.clean));
+          const gp = await safeFetchJson(gRes, 'Google Books');
+          if (gRes.ok && gp.data && gp.data.items && gp.data.items[0] && gp.data.items[0].volumeInfo) {
+            const v = gp.data.items[0].volumeInfo;
+            found = {
+              source: 'Google Books',
+              title: v.title || '',
+              authors: Array.isArray(v.authors) ? v.authors.join(', ') : '',
+              publisher: v.publisher || '',
+              year: extractYear(v.publishedDate),
+              desc: v.description || ''
+            };
+          }
+        } catch (e) {}
+
+        if (!found || !found.title) {
+          try {
+            const oRes = await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:' + encodeURIComponent(ic.clean) + '&format=json&jscmd=data');
+            const op = await safeFetchJson(oRes, 'Open Library');
+            const info = op.data && op.data['ISBN:' + ic.clean];
+            if (oRes.ok && info) {
+              found = {
+                source: 'Open Library',
+                title: info.title || '',
+                authors: Array.isArray(info.authors) ? info.authors.map(a => a.name).join(', ') : '',
+                publisher: Array.isArray(info.publishers) ? info.publishers.map(p => p.name || p).join(', ') : '',
+                year: extractYear(info.publish_date),
+                desc: typeof info.notes === 'string' ? info.notes : ''
+              };
+            }
+          } catch (e) {}
+        }
+
+        if (found && (found.title || found.authors)) {
+          const setIfEmpty = (id, val, multi) => {
+            const el = document.getElementById(id);
+            const clean = multi ? sanitizeText(val) : sanitizeSingleLine(val);
+            if (el && clean && !el.value.trim()) el.value = clean;
+          };
+          if (found.title) { setIfEmpty('lbTitleEn', found.title); setIfEmpty('lbTitleTa', found.title); }
+          if (found.authors) { setIfEmpty('lbAuthorEn', found.authors); setIfEmpty('lbAuthorTa', found.authors); }
+          if (found.publisher) { setIfEmpty('lbPublisherEn', found.publisher); setIfEmpty('lbPublisherTa', found.publisher); }
+          if (found.year) setIfEmpty('lbYear', found.year);
+          if (found.desc) setIfEmpty('lbDescTa', found.desc, true);
+          setBoxStatus('isbnStatus', `✅ ${found.source}-லிருந்து விவரங்கள் நிரப்பப்பட்டன! விலை & ஸ்டாக்கை மட்டும் சரிபார்க்கவும்.`, 'ok');
+          showToast('✨ ISBN விவரங்கள் நிரப்பப்பட்டன!');
+        } else {
+          setBoxStatus('isbnStatus', `ℹ️ ISBN (${ic.clean}) விவரம் API-இல் கிடைக்கவில்லை. நீங்களே உள்ளிடவும்.`, 'warn');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    (async function init() {
+      renderCategorySelect();
+      await loadInitialLocalBooks();
+      renderList();
+      suggestLocalCode(true);
+    })();
+  </script>
+</body>
+</html>
